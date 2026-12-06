@@ -73,9 +73,8 @@ const visuals = {
   },
 };
 
-function photo([key,label,version,caption],e,detail) {
+function photo([key,label,version,caption],e,detail,root='../../assets/projects/') {
   const [name,width,height,alt]=pictures[key];
-  const root='../../assets/projects/';
   const src=root+name+'.webp';
   const video=key==='tutti';
   return `<figure class="evidence-plate${detail?' evidence-detail':''}"><figcaption class="plate-heading"><span>${e(label)}</span><small>${e(version)}</small></figcaption>
@@ -83,6 +82,11 @@ function photo([key,label,version,caption],e,detail) {
       ? `<video controls playsinline preload="none" poster="${src}" width="${width}" height="${height}" aria-label="${e(alt)}"><source src="${root}tutti-handoff.mp4" type="video/mp4"><track kind="captions" srclang="ko" label="장면 설명" src="${root}tutti-handoff.ko.vtt"></video>`
       : `<a class="zoom-image" href="${src}" aria-label="${e(label)} 확대"><img src="${src}" width="${width}" height="${height}" alt="${e(alt)}" ${detail?'loading="lazy"':'fetchpriority="high"'}><span class="zoom-glyph" aria-hidden="true">⤢</span></a>`}</div>
     <p class="plate-caption">${e(caption)}</p></figure>`;
+}
+
+export function featurePreview(slug,esc) {
+  const entry = visuals[slug];
+  return photo(slug === 'note-pilot' ? entry.detail : entry.main,esc,true,'assets/projects/');
 }
 
 const wires = {

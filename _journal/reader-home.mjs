@@ -1,6 +1,7 @@
 import { architectures } from './architecture.mjs';
 import { projectProof, readings } from './reading.mjs';
 import { voryveQueueDemo } from './projects/voryve-queue.mjs';
+import { features, featureView } from './feature.mjs';
 
 const views = [['diagram', '설계도'], ['technology', '기술 선택'], ['examples', '동작 예시']];
 const projectUrl = project => 'projects/' + encodeURIComponent(project.slug) + '/';
@@ -64,8 +65,16 @@ function dossier(project, first, esc) {
   const design = architectures[project.slug], reading = readings[project.slug];
   if (!design || !reading) throw Error('열람실 자료를 확인하세요: ' + project.slug);
   const content = { diagram: diagram(design,esc), technology: choices(project,design,esc), examples: examples(reading,esc) };
-  const projectViews = project.slug === 'voryve' ? [...views, ['playback','추천·재생']] : views;
-  if (project.slug === 'voryve') content.playback = voryvePlayback(url, esc);
+  const feature = features.get(project.slug);
+  const projectViews = [...views];
+  if (feature) {
+    projectViews.unshift(['feature',feature.tab]);
+    content.feature = featureView(feature,esc,true);
+  }
+  if (project.slug === 'voryve') {
+    projectViews.push(['playback','추천·재생']);
+    content.playback = voryvePlayback(url, esc);
+  }
   return `<article class="rd-dossier tint-${esc(project.accent)}" data-dossier="${esc(project.slug)}" aria-labelledby="${id}-name"${first?'':' hidden'}>
     <header class="rd-cover"><div><p class="rd-kind">${esc(project.kind)}</p><h3 id="${id}-name" tabindex="-1">${esc(project.name)}</h3>
       <p class="rd-headline">${esc(project.headline)}</p></div><a class="rd-deep" href="${url}">전체 글 <span aria-hidden="true">↗</span></a></header>

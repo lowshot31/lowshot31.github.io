@@ -11,6 +11,7 @@ import { archiveProjects } from './projects/archive.mjs';
 import { moreProjects } from './projects/more.mjs';
 import { otherProjects } from './projects/other.mjs';
 import { updateLab } from './lab-theme.mjs';
+import { features } from './feature.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const domain = 'https://lowshot31.github.io';
@@ -20,7 +21,7 @@ const lead = ['note-pilot','voryve','orchestra','gidne','pre-dairy','crypto-cs-a
 const projects = [...lead.map(s=>cases.find(p=>p.slug===s)), ...cases.filter(p=>!lead.includes(p.slug))];
 if (projects.some(p=>!p) || new Set(projects.map(p=>p.slug)).size !== cases.length) throw Error('프로젝트 목록과 주소를 확인하세요.');
 
-function documentFor({ title, description, path = '', content, type = 'home', image = 'note-pilot' }) {
+function documentFor({ title, description, path = '', content, type = 'home', image = 'note-pilot', featureStyles = false }) {
   const base = path ? '../../' : './';
   const canonical = domain + '/' + path;
   return `<!doctype html>
@@ -28,7 +29,7 @@ function documentFor({ title, description, path = '', content, type = 'home', im
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f6f2">
 <script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
-<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}
+<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
 <script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {
@@ -38,7 +39,7 @@ async function write(path, options) {
 }
 await write('', {title:'lowshot Journal · 프로젝트 아카이브', description:'lowshot31이 만든 앱, 업무 자동화, 오픈소스 확장을 최신 공개 구현과 함께 읽는 프로젝트 아카이브.',content:atlasHome(projects,notes)});
 for (const [i, p] of projects.entries()) {
-  await write('projects/'+p.slug+'/', {title:p.name+' · '+p.headline+' | lowshot Journal',description:p.summary,content:casePage(p,projects[(i+1)%projects.length]),type:'case',image:featured.includes(p.slug)?p.slug:'glass'});
+  await write('projects/'+p.slug+'/', {title:p.name+' · '+p.headline+' | lowshot Journal',description:p.summary,content:casePage(p,projects[(i+1)%projects.length]),type:'case',image:featured.includes(p.slug)?p.slug:'glass',featureStyles:features.has(p.slug)});
 }
 for (const post of notes) {
   await write('notes/'+post.slug+'/', {title:post.title+' · lowshot Journal',description:post.deck,content:articleBody(post,notes),type:'note',image:'glass'});

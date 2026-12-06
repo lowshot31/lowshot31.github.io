@@ -11,8 +11,14 @@
   const small = matchMedia('(max-width: 760px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active = options[0].dataset.rdProject;
-  let view = 'diagram';
+  let view = dossiers.get(active).querySelector('[data-rd-view]').dataset.rdView;
   let transition;
+  function hidePanel(panel, hidden) {
+    if (hidden && !panel.hidden) {
+      for (const video of panel.querySelectorAll('video')) video.pause();
+    }
+    panel.hidden = hidden;
+  }
   function saveSelection() {
     const url = new URL(location.href);
     url.searchParams.set('project',active);
@@ -32,14 +38,14 @@
 
   function showView(dossier, nextView, animate) {
     const buttons = [...dossier.querySelectorAll('[data-rd-view]')];
-    view = buttons.some(button=>button.dataset.rdView === nextView) ? nextView : 'diagram';
+    view = buttons.some(button=>button.dataset.rdView === nextView) ? nextView : buttons[0].dataset.rdView;
     for (const button of buttons) {
       const selected = button.dataset.rdView === view;
       button.setAttribute('aria-selected',String(selected));
       button.tabIndex = selected ? 0 : -1;
     }
     for (const panel of dossier.querySelectorAll('[data-rd-pane]')) {
-      panel.hidden = panel.dataset.rdPane !== view;
+      hidePanel(panel,panel.dataset.rdPane !== view);
       if (!panel.hidden && animate) enter(panel);
     }
   }
@@ -52,7 +58,7 @@
       if (link === option) link.setAttribute('aria-current','true');
       else link.removeAttribute('aria-current');
     }
-    for (const [slug,article] of dossiers) article.hidden = slug !== next;
+    for (const [slug,article] of dossiers) hidePanel(article,slug !== next);
     active = next;
     empty.hidden = true;
     const title = current.querySelector('h3');
@@ -114,7 +120,7 @@
       showProject(option,false);
       if (changed) saveSelection();
     } else {
-      for (const dossier of dossiers.values()) dossier.hidden = true;
+      for (const dossier of dossiers.values()) hidePanel(dossier,true);
       empty.hidden = false;
     }
     status.textContent = '검색 결과 ' + results.length + '개';
@@ -125,7 +131,7 @@
   const requested = new URLSearchParams(location.search);
   const initial = options.find(option=>option.dataset.rdProject === requested.get('project'));
   if (initial) {
-    view = requested.get('view') || 'diagram';
+    view = requested.get('view');
     showProject(initial,false);
   }
 })();
