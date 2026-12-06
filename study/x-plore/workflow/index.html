@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>업무 자동화 — 실패한 단계부터 다시 시작하기 | X-Plore 학습실</title><meta name="description" content="상태, 재시도, 멱등성과 사람 승인을 연결하는 작은 워크플로."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/workflow/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">한국어 학습 해설과 실습</p><h1>업무 자동화 — 실패한 단계부터 다시 시작하기</h1><p>상태, 재시도, 멱등성과 사람 승인을 연결하는 작은 워크플로.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>자동화의 어려움은 성공 경로보다 중간 실패에 있습니다. 파일을 읽고, 결과를 저장하고, 알림을 보내는 작업에서 마지막 단계만 실패했는데 전체를 다시 실행하면 같은 결과와 알림이 중복될 수 있습니다.</p>
+<h2 id="먼저-상태를-정의하기">먼저 상태를 정의하기</h2><p>한 번의 실행에는 실행 ID가 있고, 각 단계에는 단계 ID가 있습니다. 실행 전체의 상태와 단계 하나의 상태를 섞지 않습니다. 사용자가 중지를 요청했다는 사실도 실제 처리가 중단됐다는 사실과 다릅니다.</p>
+<table>
+<thead>
+<tr>
+<th>상태</th>
+<th>의미</th>
+<th>다음 상태의 예</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pending</td>
+<td>아직 시작하지 않음</td>
+<td>running</td>
+</tr>
+<tr>
+<td>running</td>
+<td>처리 중</td>
+<td>succeeded, failed</td>
+</tr>
+<tr>
+<td>waiting_approval</td>
+<td>사람의 결정을 기다림</td>
+<td>running, cancelled</td>
+</tr>
+<tr>
+<td>succeeded</td>
+<td>결과 저장까지 완료</td>
+<td>유지</td>
+</tr>
+<tr>
+<td>failed</td>
+<td>실패 기록이 남음</td>
+<td>running</td>
+</tr>
+<tr>
+<td>cancelled</td>
+<td>취소 처리를 완료</td>
+<td>유지</td>
+</tr>
+</tbody></table>
+<p>상태를 바꾸는 주체도 정합니다. 브라우저의 버튼이 곧바로 성공 상태를 쓰는 대신 실행기가 결과를 확인한 뒤 상태를 갱신해야 합니다.</p>
+<h2 id="재시도와-멱등성">재시도와 멱등성</h2><p>읽기 요청은 대체로 재시도하기 쉽지만, 이메일 발송이나 결제처럼 외부 상태를 바꾸는 작업은 중복 실행의 영향을 따져야 합니다. 요청 ID를 붙여도 상대 서비스가 이를 지원하지 않으면 동일한 보장을 얻지 못합니다.</p>
+<p>일시적인 실패는 제한된 횟수와 간격을 두고 재시도할 수 있습니다. 입력 형식 오류처럼 같은 요청을 다시 보내도 고쳐지지 않는 문제는 즉시 실패로 남깁니다. 마지막 오류 메시지만 저장하지 말고 시도 횟수와 실패 단계를 함께 기록합니다.</p>
+<h2 id="실행-흐름을-코드로-관찰하기">실행 흐름을 코드로 관찰하기</h2><p>아래 예제는 같은 프로세스 안에서 완료된 단계를 건너뛰는 구조입니다. 프로세스 재시작에 견디는 체크포인트가 아니므로 실제 자동화에서는 상태를 데이터베이스에 저장해야 합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>javascript</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> state</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Map</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> events</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#D73A49;--shiki-dark:#F97583"> function</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> runStep</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">id</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">operation</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">get</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id)?.status </span><span style="color:#D73A49;--shiki-dark:#F97583">===</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'succeeded'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">get</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id).result;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  state.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id, { status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'running'</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  events.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ id, status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'running'</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  try</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> await</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> operation</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    state.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id, { status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'succeeded'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, result });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    events.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ id, status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'succeeded'</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="color:#D73A49;--shiki-dark:#F97583">catch</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (error) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    state.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(id, { status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'failed'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, reason: error.message });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    events.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ id, status: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'failed'</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    throw</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> error;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">let</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> writes </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> runStep</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'save'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#D73A49;--shiki-dark:#F97583"> ++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">writes);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">await</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> runStep</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'save'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#D73A49;--shiki-dark:#F97583"> ++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">writes);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (writes </span><span style="color:#D73A49;--shiki-dark:#F97583">!==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">throw</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'완료된 저장을 중복 실행했습니다'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">console.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">log</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(events);</span></span></code></pre></div><p>이 코드는 동시에 들어온 두 요청을 조정하지 않습니다. 둘 다 첫 실행을 시작할 수 있으므로 분산 환경에서는 잠금, 고유 제약, 작업 임대 같은 별도 설계가 필요합니다. 학습 예제의 보장 범위를 정확히 말하는 것이 구현 자체만큼 중요합니다.</p>
+<h2 id="사람-승인도-입력의-일부">사람 승인도 입력의 일부</h2><p>사람이 “승인”을 누른 뒤 원본 데이터가 바뀌면 무엇을 실행해야 할까요? 승인한 입력의 버전과 실행할 작업의 버전을 연결해야 합니다. 승인 버튼의 클릭 기록만 남기면 어떤 내용을 승인했는지 재현할 수 없습니다.</p>
+<p>승인 기록에는 작업 ID, 제안 리비전, 입력 해시, 결정과 시간을 연결합니다. 실행 직전 버전이 일치하는지 확인하고, 일치하지 않으면 다시 검토하도록 돌려보냅니다.</p>
+<h2 id="완료-기준">완료 기준</h2><ul>
+<li><input disabled="" type="checkbox"> 마지막 단계 실패 후 이미 끝난 저장 단계가 다시 실행되지 않는다.</li>
+<li><input disabled="" type="checkbox"> 일시적인 오류와 입력 오류의 재시도 정책이 다르다.</li>
+<li><input disabled="" type="checkbox"> 중지 요청과 중지 완료를 화면에서 구분한다.</li>
+<li><input disabled="" type="checkbox"> 승인한 버전이 바뀌면 예전 승인을 재사용하지 않는다.</li>
+</ul>
+<h2 id="출처와-작성-범위">출처와 작성 범위</h2><p><a href="https://github.com/lvy010/X-Plore/tree/d45d18d05ac57df4050e87bbc1f5eeeb227c27c8">X-Plore</a>의 테스트·자동화·n8n 및 Coflux 관련 주제를 응용한 자체 해설입니다. 코드와 보장 범위는 이 글의 작은 예제를 기준으로 합니다.</p>
+</div><label class="complete-control" hidden><input type="checkbox" data-book-complete="workflow"><span>이 단계의 완료 기준을 확인했어요</span></label><nav class="book-next" aria-label="이어서 읽기"><a href="../rag/">← 이전 글<span>RAG — 근거가 있는 답과 보류할 답을 나누기</span></a><a href="../agents/">다음 글 →<span>에이전트와 MCP — 판단과 실행 권한을 나누기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#먼저-상태를-정의하기">먼저 상태를 정의하기</a><a href="#재시도와-멱등성">재시도와 멱등성</a><a href="#실행-흐름을-코드로-관찰하기">실행 흐름을 코드로 관찰하기</a><a href="#사람-승인도-입력의-일부">사람 승인도 입력의 일부</a><a href="#완료-기준">완료 기준</a><a href="#출처와-작성-범위">출처와 작성 범위</a></nav></details><a class="toc-home" href="../#book">전체 10편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

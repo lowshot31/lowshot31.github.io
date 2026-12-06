@@ -3,11 +3,14 @@
   const media = matchMedia('(prefers-color-scheme:dark)');
   const selects = [...document.querySelectorAll('[data-theme-select]')];
   function apply(value) {
+    root.setAttribute('data-theme-changing','');
     const choice = ['light','dark'].includes(value) ? value : 'auto';
     root.dataset.theme = choice;
     root.dataset.mode = choice === 'auto' ? (media.matches ? 'dark':'light') : choice;
     for (const select of selects) select.value = choice;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.mode === 'dark' ? '#1a191f':'#f8f6f2');
+    void root.offsetHeight;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.removeAttribute('data-theme-changing')));
   }
   apply(root.dataset.theme);
   for (const select of selects) {

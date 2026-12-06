@@ -1,0 +1,20 @@
+{
+  "name": "lowshot-journal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node _journal/build.mjs",
+    "check": "node tools/web-pipeline.mjs check",
+    "export:obsidian": "node _journal/export-obsidian.mjs",
+    "web": "node tools/web-pipeline.mjs",
+    "check:sync": "node tools/check-sync.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@openai/codex": "0.174.0",
+    "marked": "18.4.0",
+    "shiki": "4.6.0"
+  }
+}

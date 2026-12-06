@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검색과 지식 구조 — 답변보다 문서를 먼저 찾기 | X-Plore 학습실</title><meta name="description" content="청크, 역색인, 메타데이터와 검색 평가를 작은 예제로 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/retrieval/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">한국어 학습 해설과 실습</p><h1>검색과 지식 구조 — 답변보다 문서를 먼저 찾기</h1><p>청크, 역색인, 메타데이터와 검색 평가를 작은 예제로 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>검색은 질문과 관련 있는 문서를 후보로 좁히는 과정입니다. 생성 모델이 아무리 문장을 잘 만들더라도 필요한 문서를 찾지 못하면 근거 있는 답을 만들기 어렵습니다. 이번에는 세 문서짜리 검색기를 만들고 어떤 오류를 측정할지 정합니다.</p>
+<h2 id="문서를-조각낼-때-잃지-말아야-할-것">문서를 조각낼 때 잃지 말아야 할 것</h2><p>긴 문서는 한 번에 검색하기보다 제목이나 절 단위의 청크로 나눌 수 있습니다. 청크에는 본문 외에도 원문 ID, 제목, 문서 버전, 위치, 접근 권한 같은 정보가 필요합니다. 이 정보가 없으면 어떤 버전에서 답을 가져왔는지 설명하기 어렵습니다.</p>
+<p>단순히 글자 수만 맞추면 표의 헤더와 내용, 함수의 설명과 코드가 분리될 수 있습니다. 문서의 구조를 먼저 보존하고, 너무 긴 구간만 다시 나누는 방식부터 시작합니다. 겹치는 구간은 문맥을 유지하는 데 도움이 되지만 저장량과 중복 검색을 늘립니다.</p>
+<h2 id="역색인을-직접-만들기">역색인을 직접 만들기</h2><p>역색인은 단어에서 해당 단어가 등장한 문서를 찾아가는 구조입니다. 다음 코드는 이해를 위한 단순한 공백 토큰화 예제입니다. 한국어 조사와 복합어를 처리하는 실제 검색 품질을 보장하는 구현은 아닙니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> collections </span><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> defaultdict</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">docs </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "d1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"API 요청 중복 방지 멱등성"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "d2"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"검색 문서 청크 인덱스"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "d3"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"API 오류 재시도 중복"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">index </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> defaultdict(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> doc_id, text </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> docs.items():</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> term </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(text.lower().split()):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        index[term].add(doc_id)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> search</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(query, limit</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    scores </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> defaultdict(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> term </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(query.lower().split()):</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> doc_id </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> index.get(term, ()):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            scores[doc_id] </span><span style="color:#D73A49;--shiki-dark:#F97583">+=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> sorted</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(scores, </span><span style="color:#E36209;--shiki-dark:#FFAB70">key</span><span style="color:#D73A49;--shiki-dark:#F97583">=lambda</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> key: (</span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8">scores[key], key))[:limit]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> search(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"API 중복"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"d1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"d3"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> search(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"없는단어"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> []</span></span></code></pre></div><p>검색어마다 일치한 문서의 점수를 올리고, 동점은 문서 ID 순서로 정렬합니다. 결과 순서를 고정하면 테스트를 반복해도 같은 결과를 비교할 수 있습니다.</p>
+<h2 id="키워드-검색과-벡터-검색">키워드 검색과 벡터 검색</h2><p>키워드 검색은 제품명, 오류 코드, 함수명처럼 정확히 일치해야 하는 정보를 찾기 좋습니다. 벡터 검색은 표현이 다른 문장을 의미상 가까운 후보로 찾는 데 도움이 됩니다. 어느 하나가 모든 질문에 적합하지는 않습니다.</p>
+<p>예를 들어 <code>E_CONN_RESET</code>을 찾는 질문은 코드의 정확한 존재 여부가 중요합니다. 반면 “중간에 끊긴 작업을 이어 하려면?”은 재시도나 체크포인트라는 단어 없이도 관련 문서를 찾고 싶을 수 있습니다. 하이브리드 검색은 여러 검색 결과를 합치고 재정렬하는 방법이며, 결합 규칙도 평가해야 합니다.</p>
+<h2 id="검색-품질을-눈으로만-판단하지-않기">검색 품질을 눈으로만 판단하지 않기</h2><p>질문마다 관련 문서 ID를 정해 작은 평가 세트를 만듭니다. 정답 문서를 모르는 질문은 임의로 정답을 만들어 넣지 말고 검토 대기 상태로 둡니다.</p>
+<table>
+<thead>
+<tr>
+<th>질문</th>
+<th>관련 문서</th>
+<th>확인할 실패</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API 중복 요청을 막으려면?</td>
+<td>d1</td>
+<td>관련 문서가 후보에 없는가</td>
+</tr>
+<tr>
+<td>문서를 검색하려면?</td>
+<td>d2</td>
+<td>비슷한 단어의 다른 문서를 우선하는가</td>
+</tr>
+<tr>
+<td>지원하지 않는 주제</td>
+<td>없음</td>
+<td>빈 결과를 정상적으로 반환하는가</td>
+</tr>
+</tbody></table>
+<p>Recall@k는 관련 문서 중 상위 k개 결과에서 찾은 비율입니다. 관련 문서가 둘인데 하나만 찾으면 1/2입니다. 정답 문서가 없는 질문은 분모가 0이므로 이 지표와 분리해 불필요한 검색 결과를 반환하는지 평가합니다.</p>
+<h2 id="완료-기준">완료 기준</h2><ul>
+<li><input disabled="" type="checkbox"> 원문 ID와 문서 버전으로 검색 결과를 되짚을 수 있다.</li>
+<li><input disabled="" type="checkbox"> 정확한 식별자와 다른 표현의 질문을 나누어 시험했다.</li>
+<li><input disabled="" type="checkbox"> 정답이 없는 질문에서 빈 결과를 반환한다.</li>
+<li><input disabled="" type="checkbox"> 검색 실패와 이후 답변 생성 실패를 별도로 기록한다.</li>
+</ul>
+<h2 id="출처와-작성-범위">출처와 작성 범위</h2><p><a href="https://github.com/lvy010/X-Plore/tree/d45d18d05ac57df4050e87bbc1f5eeeb227c27c8">X-Plore</a>의 Elasticsearch·Boost 검색 엔진·RAG 관련 분류를 참고해 작성한 학습 해설입니다. 외부 기사에 없는 구현 세부사항을 해당 기사의 설명인 것처럼 옮기지 않았습니다.</p>
+</div><label class="complete-control" hidden><input type="checkbox" data-book-complete="retrieval"><span>이 단계의 완료 기준을 확인했어요</span></label><nav class="book-next" aria-label="이어서 읽기"><a href="../service/">← 이전 글<span>API와 데이터 — 요청 한 건이 저장되기까지</span></a><a href="../rag/">다음 글 →<span>RAG — 근거가 있는 답과 보류할 답을 나누기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#문서를-조각낼-때-잃지-말아야-할-것">문서를 조각낼 때 잃지 말아야 할 것</a><a href="#역색인을-직접-만들기">역색인을 직접 만들기</a><a href="#키워드-검색과-벡터-검색">키워드 검색과 벡터 검색</a><a href="#검색-품질을-눈으로만-판단하지-않기">검색 품질을 눈으로만 판단하지 않기</a><a href="#완료-기준">완료 기준</a><a href="#출처와-작성-범위">출처와 작성 범위</a></nav></details><a class="toc-home" href="../#book">전체 10편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

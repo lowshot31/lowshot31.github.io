@@ -14,6 +14,7 @@ import { updateLab } from './lab-theme.mjs';
 import { features } from './feature.mjs';
 import { settlementPage } from './settlement-page.mjs';
 import { buildXplore } from './xplore-page.mjs';
+import { buildStudyBook } from './study-book.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const domain = 'https://lowshot31.github.io';
@@ -32,7 +33,7 @@ function documentFor({ title, description, path = '', content, type = 'home', im
 <script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
 <link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
-${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
+${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<link rel="stylesheet" href="${base}assets/journal-lab.css"><link rel="stylesheet" href="${base}assets/journal-motion.css"><script defer src="${base}assets/journal-motion.js"></script><script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {
   const target = resolve(root, path, 'index.html');
@@ -48,5 +49,6 @@ for (const post of notes) {
   await write('notes/'+post.slug+'/', {title:post.title+' · lowshot Journal',description:post.deck,content:articleBody(post,notes),type:'note',image:'glass'});
 }
 await updateLab(root);
+await buildStudyBook();
 await buildXplore(root);
 console.log(`프로젝트 ${projects.length}편, 기존 개발 노트 ${notes.length}편, 홈과 데모를 빌드했습니다.`);

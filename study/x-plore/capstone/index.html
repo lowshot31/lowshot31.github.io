@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>하나의 완성된 사례 — 문서 검토 도우미 만들기 | X-Plore 학습실</title><meta name="description" content="앞선 일곱 단계의 결과를 작은 서비스 하나로 연결한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/capstone/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">한국어 학습 해설과 실습</p><h1>하나의 완성된 사례 — 문서 검토 도우미 만들기</h1><p>앞선 일곱 단계의 결과를 작은 서비스 하나로 연결한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>최종 과제는 기능을 많이 붙이는 일이 아니라, 처음 정한 문제를 처음부터 끝까지 해결하고 그 한계를 설명하는 일입니다. 예를 들어 Markdown 문서에서 배포 점검 항목을 찾고, 근거와 함께 검토 초안을 만드는 도구를 구성할 수 있습니다.</p>
+<h2 id="사용할-사람과-끝나는-지점">사용할 사람과 끝나는 지점</h2><p>사용자는 프로젝트 문서를 관리하는 개발자입니다. 문서 폴더를 지정하고 “배포 전에 확인할 내용을 정리해줘”라고 요청합니다. 도구는 허용된 문서를 검색하고 근거 위치가 붙은 초안을 제안합니다. 사용자가 검토한 뒤에만 결과 파일을 저장합니다.</p>
+<p>이 과제의 완료 지점은 근거가 연결된 검토 초안을 저장하는 것입니다. 실제 운영 시스템의 배포 승인이나 보안 검토 전체를 대체한다고 주장하지 않습니다.</p>
+<h2 id="각-단계에서-가져올-것">각 단계에서 가져올 것</h2><table>
+<thead>
+<tr>
+<th>앞선 학습</th>
+<th>이번 프로젝트의 역할</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>파일·예외·Git</td>
+<td>허용된 Markdown을 읽고 실패 파일을 기록</td>
+</tr>
+<tr>
+<td>API·DB</td>
+<td>실행 상태와 요청 ID를 저장</td>
+</tr>
+<tr>
+<td>검색</td>
+<td>질문에 맞는 문서 청크를 선택</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>근거 ID가 있는 초안을 생성</td>
+</tr>
+<tr>
+<td>워크플로</td>
+<td>검색·생성·검토·저장 상태를 관리</td>
+</tr>
+<tr>
+<td>도구 권한</td>
+<td>읽기와 승인 후 저장을 구분</td>
+</tr>
+<tr>
+<td>평가·운영</td>
+<td>근거 누락과 복구 상황을 시험</td>
+</tr>
+</tbody></table>
+<h2 id="먼저-만들-한-가지-경로">먼저 만들 한 가지 경로</h2><p>처음에는 로컬 문서 세 개와 질문 세 개만 사용합니다. 검색은 키워드 방식으로 시작하고, 모델 호출 전에 고정된 예시 응답으로 저장과 승인 흐름을 먼저 확인할 수 있습니다. 모의 응답은 화면과 기록에 표시해 실제 모델 실행과 구분합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>문서 선택 → 검색 결과 확인 → 초안 생성 → 변경 내용 검토</span></span>
+<span class="line"><span>                                          ├ 승인 → 파일 저장</span></span>
+<span class="line"><span>                                          └ 취소 → 저장하지 않음</span></span></code></pre></div><p>다음에는 모델 호출을 연결하고, 실제로 전달한 근거 목록과 반환된 인용을 비교합니다. 근거가 부족한 질문에서 저장 가능한 완성본처럼 보이게 만들지 않습니다.</p>
+<h2 id="실패-시나리오를-먼저-정하기">실패 시나리오를 먼저 정하기</h2><p>파일이 삭제됐거나 읽기 권한이 없는 경우, 검색 결과가 없는 경우, 모델 호출이 중단된 경우, 승인 대기 중 원문이 바뀐 경우를 시험합니다. 사용자는 무엇이 끝났고 무엇이 끝나지 않았는지 알아야 합니다.</p>
+<p>저장 도중 실패하면 재시도에 사용할 요청 ID와 대상 파일을 남깁니다. 부분 저장이 발생할 수 있는 환경이라면 임시 파일에 완성한 뒤 교체하는 방식을 검토하고, 운영체제와 파일시스템에서 실제로 제공하는 보장을 확인합니다.</p>
+<h2 id="설명-자료를-만드는-방법">설명 자료를 만드는 방법</h2><p>README에는 문제, 사용 흐름, 실행 방법, 검증 범위와 한계를 씁니다. 구성도에는 실제로 존재하는 구성 요소만 넣습니다. 계획 중인 외부 검색이나 다중 에이전트 기능은 구현된 기능과 따로 표시합니다.</p>
+<p>시연은 정상 경로 하나와 실패에서 복구하는 경로 하나를 보여줍니다. 성능이나 비용을 제시한다면 측정 입력, 환경과 표본 수를 함께 적습니다. 개인 프로젝트라면 사용자 수나 업무 절감 시간을 근거 없이 덧붙이지 않습니다.</p>
+<h2 id="완료-기준">완료 기준</h2><ul>
+<li><input disabled="" type="checkbox"> README만 읽은 사람이 실행할 수 있다.</li>
+<li><input disabled="" type="checkbox"> 입력부터 저장까지의 경로를 실제 코드와 연결해 설명한다.</li>
+<li><input disabled="" type="checkbox"> 승인 취소 시 파일이 저장되지 않는 것을 확인한다.</li>
+<li><input disabled="" type="checkbox"> 원문 변경, 근거 부족, 모델 오류를 각각 재현한다.</li>
+<li><input disabled="" type="checkbox"> 구현한 내용과 다음에 만들 내용을 구분해 기록한다.</li>
+</ul>
+<h2 id="출처와-작성-범위">출처와 작성 범위</h2><p>X-Plore의 폭넓은 주제를 응용 개발 프로젝트로 연결하기 위해 새로 설계한 과제입니다. 원저자가 제시한 공식 커리큘럼이나 원본 프로젝트의 구현 결과는 아닙니다.</p>
+</div><label class="complete-control" hidden><input type="checkbox" data-book-complete="capstone"><span>이 단계의 완료 기준을 확인했어요</span></label><nav class="book-next" aria-label="이어서 읽기"><a href="../operations/">← 이전 글<span>평가와 운영 — 좋아졌다는 말을 결과로 확인하기</span></a><a href="../algorithm/">다음 글 →<span>Re Algo 읽기 — 문제를 분류하고 풀이를 설명하기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#사용할-사람과-끝나는-지점">사용할 사람과 끝나는 지점</a><a href="#각-단계에서-가져올-것">각 단계에서 가져올 것</a><a href="#먼저-만들-한-가지-경로">먼저 만들 한 가지 경로</a><a href="#실패-시나리오를-먼저-정하기">실패 시나리오를 먼저 정하기</a><a href="#설명-자료를-만드는-방법">설명 자료를 만드는 방법</a><a href="#완료-기준">완료 기준</a><a href="#출처와-작성-범위">출처와 작성 범위</a></nav></details><a class="toc-home" href="../#book">전체 10편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>
