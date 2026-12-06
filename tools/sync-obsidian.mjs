@@ -50,7 +50,9 @@ if(mode==='sync-out'){
  for(const p of [...archive.projects,{path:archive.hubPath}])map.push({kind:'snapshot',source:'.pipeline/obsidian/'+p.path,target:p.path,body:readFileSync(safe(exportRoot,p.path),'utf8')});
  map.push({kind:'guide',source:'docs/web-pipeline.md',target:'Wiki/웹 제작 파이프라인.md',body:readFileSync(safe(root,'docs/web-pipeline.md'),'utf8')});
  const links=entries.map(e=>`- [[01. Projects/X-Plore/${e.file.replace(/\.md$/,'')}|${e.title}]]`).join('\n');
- const hub='---\ntags: [x-plore, moc, study]\ncreated: 2026-12-06\ncssclasses: [blog-reader]\n---\n\n# X-Plore 학습실\n\n> 웹과 같은 한국어 본문을 읽고 수정하는 공부 노트.\n\n'+links+'\n\n## 작성과 게시\n\n[[Wiki/웹 제작 파이프라인|웹 제작 파이프라인]] · [[01. Projects/프로젝트 블로그 MOC|기존 프로젝트 13개]]\n\n이 폴더의 학습 글은 명시적 sync-in과 build 명령으로 블로그에 반영합니다. 자동 게시되지 않습니다.\n';
+ const route=entries.filter(e=>Number(e.order)>0&&Number(e.order)<9);
+ const roadmap='```mermaid\nflowchart TD\n'+route.map((e,i)=>'  s'+i+'["'+e.title.replaceAll('"','&quot;')+'"]').join('\n')+'\n'+route.slice(1).map((_,i)=>'  s'+i+' --> s'+(i+1)).join('\n')+'\n```\n\n';
+ const hub='---\ntags: [x-plore, moc, study]\ncreated: 2026-12-06\ncssclasses: [blog-reader]\n---\n\n# X-Plore 학습실\n\n> 웹과 같은 한국어 본문을 읽고 수정하는 공부 노트.\n\n## 학습 로드맵\n\n'+roadmap+'## 본문 읽기\n\n'+links+'\n\n## 작성과 게시\n\n[[Wiki/웹 제작 파이프라인|웹 제작 파이프라인]] · [[01. Projects/프로젝트 블로그 MOC|기존 프로젝트 13개]]\n\n이 폴더의 학습 글은 명시적 sync-in과 build 명령으로 블로그에 반영합니다. 자동 게시되지 않습니다.\n';
  map.push({kind:'generated',source:'generated:xplore-hub',target:'01. Projects/X-Plore/X-Plore MOC.md',body:hub});
  for(const entry of map)stageOut(entry);
  // Append only concise links to existing MOCs; preserve all existing content.
