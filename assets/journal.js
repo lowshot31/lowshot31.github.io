@@ -45,5 +45,88 @@ if ('IntersectionObserver' in window && Element.prototype.animate) {
       if (!noMotion.matches) entry.target.animate([{opacity:.66, transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}], {duration:390,easing:'cubic-bezier(.18,.7,.3,1)'});
     }
   }, {threshold:.13});
-  document.querySelectorAll('.index-entry,.project-flow,.case-section,.secondary-notes li').forEach(el => reveal.observe(el));
+  document.querySelectorAll('.index-entry,.case-section,.secondary-notes li').forEach(el => reveal.observe(el));
+}
+const plates = document.querySelectorAll('.diagram-plate');
+if (plates.length && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    }
+  }, {threshold:.25});
+  plates.forEach(plate => observer.observe(plate));
+}
+const article = document.querySelector('.case-page article');
+if (article) {
+  const line = article.querySelector('.reading-line');
+  const chapters = [...article.querySelectorAll('.case-toc a')].map(link => ({
+    link, section: document.getElementById(link.hash.slice(1))
+  }));
+  let scheduled = false;
+  let current = null;
+  function updateReadingPosition() {
+    scheduled = false;
+    const end = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+    const progress = end > 0 ? Math.min(1,Math.max(0,scrollY/end)) : 1;
+    line.style.transform = 'scaleX(' + progress + ')';
+    const boundary = Math.max(86,innerHeight*.28);
+    const active = chapters.filter(({section})=>section.getBoundingClientRect().top <= boundary).at(-1)?.link;
+    if (current !== active) {
+      current?.removeAttribute('aria-current');
+      active?.setAttribute('aria-current','location');
+      current = active;
+    }
+  }
+  function queueReadingPosition() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(updateReadingPosition);
+  }
+  line.hidden = false;
+  updateReadingPosition();
+  addEventListener('scroll',queueReadingPosition,{passive:true});
+  addEventListener('resize',queueReadingPosition);
+  addEventListener('pageshow',queueReadingPosition);
+  if ('ResizeObserver' in window) new ResizeObserver(queueReadingPosition).observe(article);
+}
+const zoomLinks = document.querySelectorAll('.zoom-image');
+if (zoomLinks.length && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'media-dialog';
+  dialog.setAttribute('aria-labelledby','media-title');
+  const heading = document.createElement('header');
+  const title = document.createElement('span');
+  title.id = 'media-title';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '닫기';
+  const image = document.createElement('img');
+  heading.append(title,close);
+  dialog.append(heading,image);
+  document.body.append(dialog);
+  let opener;
+  for (const link of zoomLinks) {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',event => {
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button !== 0) return;
+      event.preventDefault();
+      opener = link;
+      title.textContent = link.closest('figure').querySelector('figcaption span').textContent;
+      image.src = link.href;
+      image.alt = link.querySelector('img').alt;
+      dialog.showModal();
+      close.focus();
+    });
+  }
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event => {
+    if (event.target === dialog) {
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    }
+  });
+  dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
 }

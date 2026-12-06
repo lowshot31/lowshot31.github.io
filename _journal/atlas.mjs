@@ -1,10 +1,6 @@
+import { caseFigures } from './visuals.mjs';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const featured = ['note-pilot','orchestra','gidne'];
-const coverCaption = {
-  'note-pilot': '겹쳐진 노트와 편집 제안을 표현한 유리 책 표지',
-  orchestra: '역할 사이의 인계를 지휘 악보처럼 표현한 금속 모빌 표지',
-  gidne: '시세의 수집과 변화를 푸른 아크릴 조형물로 표현한 표지',
-};
 const themePicker = `<label class="theme-picker" hidden><span aria-hidden="true">◐</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label>`;
 const brand = `<span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span>`;
 export function header(base) {
@@ -18,8 +14,15 @@ export function footer(base) {
 const url = p => 'projects/' + encodeURIComponent(p.slug) + '/';
 const pad = n => String(n).padStart(2,'0');
 function lead(p,index) {
+  const previews = {
+    'note-pilot':['note-review',560,336],
+    orchestra:['tutti-poster',780,990],
+    gidne:['gidne-market',1274,717],
+  };
+  const [file,width,height] = previews[p.slug];
   return `<a class="lead-slide" data-slide href="${url(p)}"${index ? ' hidden' : ''}>
-    <img src="assets/covers/${p.slug}.webp" width="1200" height="800" alt="" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+    <img class="lead-art" src="assets/covers/${p.slug}.webp" width="1200" height="800" alt="" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+    <span class="lead-proof proof-${p.slug}"><img src="assets/projects/${file}.webp" width="${width}" height="${height}" alt="" ${index?'loading="lazy"':''}></span>
     <span class="lead-caption"><span><small>${esc(p.kind)}</small><strong>${esc(p.name)}</strong></span><i aria-hidden="true">↗</i></span></a>`;
 }
 function entry(p) {
@@ -52,18 +55,18 @@ function sourceItem(source) {
   const target = link.hostname === 'github.com' ? parts.slice(0,2).join('/') : link.hostname;
   return `<li><a href="${esc(link.href)}"><span><small>${esc(target)}${rev?' · '+rev.slice(0,7):''}</small><b>${esc(source.label)}</b></span><i aria-hidden="true">↗</i></a></li>`;
 }
-function flow(p) {
-  return `<figure class="project-flow tint-${esc(p.accent)}"><figcaption>구현 흐름</figcaption><ol>${p.flow.map((v,i)=>`<li><span aria-hidden="true">${pad(i+1)}</span>${esc(v)}</li>`).join('')}</ol></figure>`;
-}
 export function casePage(p, next) {
-  const photo = featured.includes(p.slug);
+  const {main,detail} = caseFigures(p.slug,esc);
   const anchors = p.sections.map((s,i)=>`<li><a href="#part-${i+1}">${esc(s.heading)}</a></li>`).join('');
   return `<main id="main" class="case-page tint-${esc(p.accent)}" tabindex="-1"><article>
-    <header class="case-head wrap-j ${photo?'with-cover':''}"><div><a class="back-link" href="../../#projects">← 프로젝트 목록</a><p class="case-category">${esc(p.kind)}</p>
-    <h1>${esc(p.name)}</h1><h2>${esc(p.headline)}</h2><p class="case-summary">${esc(p.summary)}</p><ul class="stack-bits" aria-label="사용 기술">${p.stack.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
-    ${photo?`<img class="case-cover" src="../../assets/covers/${p.slug}.webp" width="1200" height="800" alt="${coverCaption[p.slug]}">`:flow(p)}</header>
-    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol>${anchors}<li><a href="#sources">확인한 원문</a></li></ol></nav>
-    <div class="case-prose">${photo?flow(p):''}${p.sections.map((s,i)=>`<section id="part-${i+1}" class="case-section"><h2>${esc(s.heading)}</h2>${s.body.map(t=>`<p>${esc(t)}</p>`).join('')}</section>`).join('')}
+    <div class="reading-line" aria-hidden="true" hidden></div>
+    <header class="case-head wrap-j"><div><a class="back-link" href="../../#projects">← 프로젝트 목록</a><p class="case-category">${esc(p.kind)}</p>
+    <h1>${esc(p.name)}</h1><h2>${esc(p.headline)}</h2><p class="case-summary">${esc(p.summary)}</p><ul class="stack-bits" aria-label="사용 기술">${p.stack.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    ${p.community?`<a class="community-link" href="${esc(p.community)}">Obsidian 커뮤니티에서 보기 <span aria-hidden="true">↗</span></a>`:''}</div>
+    ${main}</header>
+    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol><li><a href="#project-story">${esc(p.story.heading)}</a></li>${anchors}<li><a href="#sources">확인한 원문</a></li></ol></nav>
+    <div class="case-prose"><section id="project-story" class="case-section"><h2>${esc(p.story.heading)}</h2>${p.story.body.map(t=>`<p>${esc(t)}</p>`).join('')}${detail}</section>
+    ${p.sections.map((s,i)=>`<section id="part-${i+1}" class="case-section"><h2>${esc(s.heading)}</h2>${s.body.map(t=>`<p>${esc(t)}</p>`).join('')}</section>`).join('')}
     <aside class="verification"><b>검토 범위</b><p>${esc(p.limit)}</p></aside>
     <section class="case-sources" id="sources"><h2>확인한 원문</h2><ul>${p.sources.map(sourceItem).join('')}</ul></section>
     <a class="next-case" href="../${esc(next.slug)}/"><span>다음 프로젝트</span><strong>${esc(next.name)} ↗</strong></a></div></div></article></main>`;

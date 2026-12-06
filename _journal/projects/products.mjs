@@ -1,12 +1,21 @@
 const github = (repo, revision, path) => `https://github.com/lowshot31/${repo}/blob/${revision}/${path}`;
 const note = path => github('note-pilot', '86929491ab3fba6dcd35c2ae194959c4e6f6358a', path);
+const community = 'https://community.obsidian.md/plugins/note-pilot';
 const gidne = path => github('gidne', '6e4554545de6227b43bdc7a90878591cacc6efe4', path);
 const tutti = path => github('Orchestra-Game-Spec', 'c0de4a74a6a71913b8feb3a4e71a124a10103b27', path);
 
 export const productProjects = [
   {
     slug: 'note-pilot',
+    community,
     name: 'Note Pilot',
+    story: {
+      heading: '회의 메모에서 다음 할 일만 새 노트로 꺼내기',
+      body: [
+        'Obsidian에 회의를 기록해 두면 결정 사항과 할 일이 한 문서에 섞여 있다. Note Pilot은 글을 읽는 자리에서 필요한 부분을 지정하고, 답을 어느 파일에 어떤 형태로 남길지 정할 수 있게 만든 데스크톱 플러그인이다. 문장을 다듬고 싶을 때는 답을 읽고 끝낼 수 있고, 후속 업무가 생기면 같은 패널에서 파일 작업까지 이어갈 수 있다.',
+        '위 화면은 “금요일에 분류 기준을 검토한다”는 메모를 다룬 예다. 예시 제안은 회의/다음 할 일.md에 새 문서를 만들도록 되어 있다. 검토 창에서 노트 생성이라는 작업 종류와 경로를 확인하고, JSON 편집을 열면 쓸 내용을 고칠 수 있다. 이 장면은 실제 플러그인에 준비한 제안을 넣어 촬영했다.',
+      ],
+    },
     kind: 'Obsidian 플러그인',
     headline: 'AI의 답변을 내 노트에 쓰기까지',
     summary: 'Obsidian에서 선택한 문단을 모델에 보내고, 모델이 제안한 파일 경로와 변경 내용을 편집한 뒤 적용하는 데스크톱 플러그인.',
@@ -37,6 +46,7 @@ export const productProjects = [
       },
     ],
     sources: [
+      { label: 'Note Pilot · Obsidian 공식 커뮤니티 페이지', url: community },
       { label: '한국어 아키텍처 문서 · UI와 파일 쓰기의 경계', url: note('docs/ARCHITECTURE.ko.md') },
       { label: '플러그인 실행 코드 · 문맥 선택', url: note('main.js#L2234-L2256') },
       { label: '검토 창 · 승인한 JSON을 다시 읽어 적용', url: note('main.js#L2327-L2357') },
@@ -45,11 +55,18 @@ export const productProjects = [
       { label: '선택 영역과 본문 템플릿 테스트', url: note('tests/context-builder.test.js') },
       { label: 'Obsidian 공식 커뮤니티 플러그인 목록', url: 'https://github.com/obsidianmd/obsidian-releases/blob/fc5522127a6810f7f7ba424835a517ab551216b5/community-plugins.json' },
     ],
-    limit: '이번 실행은 Node 단위 테스트 두 파일로 한정했다. 실제 Obsidian 화면에서의 조작과 모델 응답 품질은 별도 검증 대상이다.',
+    limit: '파일 작업·문맥 구성은 Node 단위 테스트 두 파일로 확인했다. 화면은 별도의 예시 볼트에 0.1.8을 설치해 촬영했다. 로컬 예시 제안이 검토 창에 표시되는 지점까지 확인했고, 모델 응답 품질은 측정하지 않았다.',
   },
   {
     slug: 'gidne',
     name: 'Gidne',
+    story: {
+      heading: '시황을 훑은 뒤 관심 종목 하나를 자세히 읽기',
+      body: [
+        'Gidne는 시장 전체와 개별 종목을 오가며 보는 사람을 위한 대시보드다. 화면 위쪽의 시장 심리 점수와 지수로 장의 분위기를 먼저 읽고, 아래쪽 차트와 종목 목록으로 내려가 어떤 움직임이 있었는지 살펴본다. 여러 위젯이 같은 시세를 참고하므로 한 번 수집한 값을 여럿이 읽는 구조가 필요했다.',
+        '가령 관심 목록에 새 종목을 넣은 시점에 현재가를 찾았더라도 주간 수익률은 아직 집계 전일 수 있다. 현재가 API는 외부 조회를 시도하고, 기간 수익률 API는 계산을 대기열에 맡긴다. 두 칸이 같은 시점에 채워지리라 기대하면 화면을 잘못 읽기 쉽다. 이 글에서는 각 숫자가 어느 경로를 거쳐 도착하는지 따로 따라간다.',
+      ],
+    },
     kind: '시장 데이터 대시보드',
     headline: '시세를 모으는 시간과 읽는 시간을 나누다',
     summary: '주식·지수·섹터 흐름을 한 화면에 모으는 대시보드. 데이터 수집기와 Astro API, React 화면이 캐시를 통해 어떻게 연결되는지 살펴봤다.',
@@ -97,6 +114,13 @@ export const productProjects = [
   {
     slug: 'orchestra',
     name: 'Orchestra / Tutti',
+    story: {
+      heading: '기획 회의가 끝났을 때 개발자가 인수하는 것',
+      body: [
+        '한 줄짜리 게임 아이디어를 받은 팀은 재미의 핵심, 구현 범위, 첫 플레이에서 확인할 동작을 먼저 합의해야 한다. Tutti는 이 논의를 Discord 스레드에서 진행하고, Orchestra 엔진이 초안과 기술 검토 의견을 차례로 다음 역할에 넘긴다. 기획자가 방향을 고치면 그 의견도 수정안과 최종 명세의 입력으로 들어간다.',
+        '공개 예시인 “우주 공룡 게임”을 인수하는 개발자는 PR에서 세 가지를 읽을 수 있다. Markdown 명세에는 제안한 플레이 규칙이, JSON에는 실행에 쓴 설정이, 프로토타입에는 실제로 움직이는 부분이 담긴다. 명세의 자원 수집 아이디어와 브라우저 코드의 타이머·장애물을 나란히 보면 다음 작업으로 무엇을 구현해야 할지 가려낼 수 있다.',
+      ],
+    },
     kind: '게임 기획 자동화',
     headline: '게임 아이디어가 검토 가능한 PR이 되기까지',
     summary: '짧은 게임 아이디어를 초안·기술 검토·수정안·최종 명세로 이어 주는 Python 워크플로. Discord에서 사람이 개입하고 GitHub에 결과를 남긴다.',
