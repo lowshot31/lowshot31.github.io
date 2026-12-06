@@ -1,0 +1,151 @@
+/* Workbench Journal · inherited charcoal, copper and paper · glass navigation, print-like article index */
+:root {
+  --ink-j: #19181c;
+  --paper-j: #f7f5f1;
+  --copper-j: #964027;
+  --line-j: #d9d3ca;
+  --muted-j: #625e60;
+  --peach-j: #ffb182;
+  --mono-j: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --serif-j: "STIX Two Text", "Times New Roman", Georgia, serif;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink-j);
+  background: var(--paper-j);
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body { margin: 0; font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+body, button { font-family: inherit }
+button, a { -webkit-tap-highlight-color: transparent }
+a { color: inherit; text-underline-offset: .24em }
+button { font-size: inherit }
+img, svg { max-width: 100% }
+button:focus-visible, a:focus-visible { outline: 3px solid #a95131; outline-offset: 4px }
+.j-header :focus-visible, .j-cover :focus-visible, .j-lab :focus-visible, .j-footer :focus-visible { outline-color: #ffb182 }
+[hidden] { display: none !important }
+[id] { scroll-margin-top: 80px }
+.wrap-j { width: min(1220px, calc(100% - 2 * clamp(20px, 5.5vw, 88px))); margin-inline: auto }
+.j-sr,.j-skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.j-skip:focus { position: fixed; top: 8px; left: 12px; background: white; color: var(--ink-j); z-index: 10; padding: 8px 14px }
+.j-header { position: sticky; top: 0; z-index: 5; background: #19181c; color: #fff9f3; border-bottom: 1px solid #ffffff25 }
+@supports (backdrop-filter: blur(18px)) { .j-header { background: #19181cea; backdrop-filter: blur(18px) saturate(140%) } }
+.j-header-in { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px }
+.j-brand { display: inline-flex; align-items: center; gap: .48em; color: inherit; text-decoration: none; font-size: clamp(19px,2vw,27px); font-weight: 650; letter-spacing: -.062em; white-space: nowrap; line-height: 1.25; min-height: 44px }
+.j-brand i { font-family: var(--serif-j); font-weight: 500; font-size: 1.08em; letter-spacing: -.055em }
+.j-logo { color: var(--peach-j); display: inline-grid; place-items: center; height: 35px; width: 35px; border: 1px solid #f0b08c73; border-radius: 10px; background: #e6ac8813 }
+.j-logo svg { width: 25px; height: 25px }
+.j-header nav, .j-footer nav { display: flex; align-items: center; gap: clamp(13px,2.1vw,34px) }
+.j-header nav a, .j-footer nav a { font-size: .88rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; text-decoration: none }
+.j-header nav a:hover, .j-footer a:hover { color: var(--peach-j) }
+.j-header .j-git { border: 1px solid #ffffff38; border-radius: 999px; min-height: 38px; padding: 0 15px }
+.j-cover { position: relative; isolation: isolate; overflow: hidden; color: #f8f5f0; background: #111013 }
+.j-cover-art { position: absolute; inset: 0 0 0 auto; width: 66%; height: calc(100% - 53px); object-fit: cover; object-position: 48% 53%; z-index: -2; mix-blend-mode: screen }
+.j-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg,#111013 29%,#111013de 39%,#11101324 55%,transparent 65%) }
+.j-cover-layout { display: flex; align-items: center; min-height: clamp(450px, 37vw, 565px); padding-block: clamp(44px,4.75vw,74px) }
+.j-cover-copy { width: 47% }
+.j-kicker { font-size: .8rem; font-weight: 650; letter-spacing: .035em; margin: 0 0 23px; color: #edb494; display: inline-flex; align-items: center; gap: 10px }
+.j-kicker span { height: 1px; width: 26px; background: currentColor }
+.j-cover h1 { margin: 0; letter-spacing: -.085em; line-height: 1.13; font-weight: 690; font-size: clamp(53px, 5.55vw, 86px) }
+.j-cover h1 i { font-family: var(--serif-j); color: var(--peach-j); font-weight: 400; margin-left: .025em }
+.j-cover-intro { font-size: clamp(16px,1.3vw,19px); color: #d3cdd0; line-height: 1.7; max-width: 37ch; margin: 23px 0 28px; letter-spacing: -.027em }
+.j-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 48px; font-size: .94rem; font-weight: 680; text-decoration: none; border-radius: 999px; padding: 9px 21px; color: #2a1b14; background: #ffba91; box-shadow: inset 0 1px #ffffff85; transition: background .15s,transform .15s }
+.j-primary:hover { background: #ffd2b8; transform: translateY(-2px) }
+.j-primary span,.j-row-arrow { font-size: 1.15em }
+.j-cover-foot { border-top: 1px solid #ffffff25; color: #bbb4b7; background: #151417 }
+.j-cover-foot .wrap-j { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 54px; font: .78rem/1.4 var(--mono-j) }
+.j-cover-foot b { font-family: system-ui,sans-serif; font-size: .74rem; color: #d4ccc7; margin-right: 5px }
+.j-slash { padding-inline: .4em; color: #c28564 }
+.j-archive { padding-block: clamp(42px,5vw,74px) clamp(52px,6.5vw,105px); background: var(--paper-j) }
+.j-archive-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px }
+.j-archive-head h2, .j-lab h2 { margin: 0; font-size: clamp(32px,3.4vw,52px); line-height: 1.15; letter-spacing: -.073em; font-weight: 670 }
+.j-archive-head sup { font: .8rem var(--mono-j); letter-spacing: 0; color: var(--copper-j); vertical-align: top; margin-left: 8px; display: inline-block; padding-top: 5px }
+.j-filters { display: flex; padding: 3px; background: #eae6e0; border-radius: 99px; border: 1px solid #dcd6ce }
+.j-filters button { min-height: 38px; min-width: 55px; padding: 0 12px; border: 0; border-radius: 99px; font-weight: 600; font-size: .86rem; cursor: pointer; color: #5b5655; background: transparent }
+.j-filters button:hover { color: var(--copper-j) }
+.j-filters button[aria-pressed=true] { background: #29262a; color: white }
+.j-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #7a7470 }
+.j-list li { border-bottom: 1px solid var(--line-j) }
+.j-row { display: grid; align-items: center; grid-template-columns: 64px minmax(0,1fr) minmax(120px,23%) 32px; gap: clamp(16px,2vw,28px); text-decoration: none; padding: 23px 3px; transition: background .18s }
+.j-row:hover { background: #eeeae4 }
+.j-row:hover strong { color: var(--copper-j) }
+.j-glyph { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 14px }
+.j-glyph svg { width: 34px; height: 34px }
+.j-glyph-0 { background: #efd8c9; color: #743a24 }
+.j-glyph-1 { background: #dedfea; color: #454c72 }
+.j-glyph-2 { background: #dfd9d2; color: #584332 }
+.j-glyph-3 { background: #ebdbe2; color: #6f3b55 }
+.j-row-copy { display: grid; gap: 3px }
+.j-topic { color: var(--copper-j); font-size: .77rem; font-weight: 700; letter-spacing: .02em }
+.j-row-copy strong { font-size: clamp(20px,1.75vw,27px); line-height: 1.35; font-weight: 670; letter-spacing: -.055em }
+.j-deck { color: var(--muted-j); font-size: .94rem; line-height: 1.6 }
+.j-repository { font: .79rem/1.6 var(--mono-j); color: var(--muted-j); justify-self: end; overflow-wrap: anywhere }
+.j-row-arrow { justify-self: end; color: #675a53 }
+.j-lab { background: #272328; color: #f7f3ef; padding-block: clamp(52px,6.5vw,96px) }
+.j-lab-inner { display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: 9% }
+.j-lab h2 { font-size: clamp(34px,4.1vw,60px); line-height: 1.18 }
+.j-lab p:not(.j-kicker) { margin: 18px 0 25px; color: #d0c8cd }
+.j-trace { margin: 0; border-block: 1px solid #685c61 }
+.j-trace figcaption, .j-trace li { display: flex; align-items: center; gap: 14px; padding: 14px 4px }
+.j-trace figcaption { font-weight: 700; color: #fff6f0; border-bottom: 1px solid #685c61; font-size: 1.1rem }
+.j-trace figcaption span,.j-trace li span { margin-left: auto; color: #cec3c8; font-size: .84rem; font-weight: 400 }
+.j-trace ol { padding: 0; margin: 0; list-style: none }
+.j-trace li+li { border-top: 1px solid #ffffff15 }
+.j-trace b { font-weight: 600 }
+.j-trace li i { display: block; width: 10px; height: 10px; border: 2px solid #a9bfde; border-radius: 50% }
+.j-trace li:nth-child(2) i { border-color: #ffb182 }
+.j-trace li:nth-child(3) i { border-radius: 1px; transform: rotate(45deg); border-color: #e7dce3 }
+.j-footer { background: #171619; color: #eee8e4; padding: 34px 0; border-top: 1px solid #ffffff22 }
+.j-footer>.wrap-j { display: flex; align-items: center; justify-content: space-between; gap: 20px }
+.j-footer p { color: #aaa2a7; margin: 5px 0; font-size: .85rem }
+.j-footer .j-logo { width: 29px; height: 29px }
+.j-footer .j-brand { font-size: 20px }
+@media(min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .j-cover-art { animation: cover-in .9s cubic-bezier(.2,.65,.3,1) both }
+  .j-cover-copy { animation: caption-in .55s ease-out both }
+  @keyframes cover-in { from { transform: scale(1.025); opacity: .55 } to { transform: scale(1); opacity: 1 } }
+  @keyframes caption-in { from { opacity: .4; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
+}
+@media(max-width:760px) {
+  .j-header-in { min-height: 62px; gap: 9px }
+  .j-header nav { gap: 14px }
+  .j-header nav a { font-size: .79rem }
+  .j-header .j-git { display: none }
+  .j-cover-art { width: 100%; height: clamp(195px,43vw,315px); top: auto; bottom: 54px; object-position: 50% 57% }
+  .j-cover::before { background: none }
+  .j-cover-layout { min-height: 0; padding-top: 34px; padding-bottom: calc(clamp(195px,43vw,315px) + 14px) }
+  .j-cover-copy { width: 100%; max-width: 540px }
+  .j-cover h1 { font-size: clamp(44px,8.6vw,66px) }
+  .j-cover h1 br { display: none }
+  .j-kicker { margin-bottom: 14px }
+  .j-cover-intro { margin: 13px 0 18px }
+  .j-row { grid-template-columns: 51px 1fr 16px; gap: 13px; padding: 18px 0 }
+  .j-repository { display: none }
+  .j-glyph { width: 49px; height: 49px; border-radius: 10px }
+  .j-glyph svg { width: 27px; height: 27px }
+  .j-archive-head { margin-bottom: 17px }
+  .j-lab-inner { grid-template-columns: 1fr; gap: 32px }
+  .j-footer>.wrap-j { align-items: flex-start; flex-direction: column; gap: 6px }
+}
+@media(max-width:500px) {
+  .j-brand { font-size: 18px; gap: 6px }
+  .j-logo { width: 26px; height: 26px; border-radius: 7px }
+  .j-logo svg { width: 21px }
+  .j-header nav { gap: 9px }
+  .j-cover h1 br { display: block }
+  .j-cover-layout { padding-bottom: calc(clamp(155px,40vw,200px) + 10px) }
+  .j-cover-art { height: clamp(155px,40vw,200px) }
+  .j-archive-head { flex-wrap: wrap; gap: 13px }
+  .j-filters button { min-height: 38px; min-width: 42px; padding-inline: 9px }
+  .j-row { grid-template-columns: 40px minmax(0,1fr) 10px; gap: 10px }
+  .j-glyph { width: 37px; height: 42px }
+  .j-row-copy strong { font-size: 20px }
+  .j-deck { font-size: .88rem }
+}
+@media(prefers-reduced-motion:reduce) { :root { scroll-behavior: auto } *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important } }
+@media(max-width:380px) {
+  .j-nav-prefix { display: none }
+  .j-header nav a { min-width: 37px; white-space: nowrap }
+  .j-cover h1 { font-size: clamp(34px,10.8vw,41px) }
+}
+@media(pointer:coarse) { .j-filters button, .j-header .j-git { min-height: 44px } }
+@media(prefers-reduced-transparency:reduce) { .j-header { backdrop-filter: none; background: #19181c } }
