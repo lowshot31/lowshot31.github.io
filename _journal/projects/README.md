@@ -8,7 +8,7 @@
 | --- | --- |
 | note-pilot, gidne, Orchestra-Game-Spec | Note Pilot, Gidne, Orchestra / Tutti 각각 한 편. [버전·코드·실행 확인](products-review.md) |
 | tutti-game-artifacts, tutti-game-test | Orchestra가 낸 명세와 게임 예제를 Orchestra 글에 연결했다. |
-| quietscroll-music, quietscroll-downloads | QuietScroll에서 이어진 Voryve 한 편. 최신 RC5 릴리스 뒤 개발 브랜치의 추가 변경은 문서 커밋 한 건이다. [최신 브랜치 비교](https://github.com/lowshot31/quietscroll-music/compare/6ae163b82847a9355f09905c54759946b2d3c81c...fdd06fb04e1b9685e99cb9aa4f90dee9f3ef9b48) |
+| quietscroll-music, quietscroll-downloads | QuietScroll에서 이어진 Voryve 한 편. 최신 RC5 릴리스 뒤 개발 브랜치의 추가 변경은 기록 문서와 내보내기 도구를 고친 커밋 한 건이다. [최신 브랜치 비교](https://github.com/lowshot31/quietscroll-music/compare/6ae163b82847a9355f09905c54759946b2d3c81c...fdd06fb04e1b9685e99cb9aa4f90dee9f3ef9b48) |
 | dev-archive | 하위 프로젝트와 CRM·홈페이지의 관계, 독립 저장소에 이어진 작업을 추적했다. [경로별 조사](archive-review.md) |
 | SimpleFuncs | 아카이브와 중복된 수집기·카테고리 변환은 한 편씩, 게임은 별도 한 편으로 작성했다. [파일 단위 비교](more-review.md) |
 | Qwen3-TTS | 원본 기본 브랜치 대비 포크에 추가한 FastAPI API를 다뤘다. 음성 모델의 원작자는 Qwen 팀이다. 공개 브랜치는 main 하나였고 별도 태그는 없었다. dev-archive의 연동 문서를 이 작업과 연결했다. [포크의 API 코드](https://github.com/lowshot31/Qwen3-TTS/tree/8ae96a40c59a8a565092186691af354da4cc376a/api) |
@@ -20,7 +20,11 @@
 
 글 데이터는 `products.mjs`, `archive.mjs`, `more.mjs`, `other.mjs`에 있다. 고유 slug가 고정 주소가 된다. 같은 프로젝트의 새 버전은 기존 글을 갱신한다. 저장소 루트에서 `node _journal/build.mjs`를 실행해 홈, 프로젝트 글, 개발 노트와 실험실 테마를 갱신한다.
 
-각 글의 `#architecture`에는 해당 리비전의 구성요소, 전달 데이터, 설계 결정과 원문이 있다. [대표 제품](architecture-products.mjs), [업무 시스템과 자동화](architecture-archive.mjs), [API·데이터 가공·게임](architecture-other.mjs)에서 프로젝트별 근거를 관리한다. 홈 프로젝트 목록의 설계도 링크가 이 절을 가리킨다.
+각 글의 `#architecture`에는 해당 리비전의 구성요소, 전달 데이터와 설계 결정이 있다. [대표 제품](architecture-products.mjs), [업무 시스템과 자동화](architecture-archive.mjs), [API·데이터 가공·게임](architecture-other.mjs)에서 프로젝트별 설계 근거를 관리한다. 홈의 프로젝트 열람실에서도 같은 설계도와 기술 비교, 동작 예시를 읽을 수 있다.
+
+`reading-products.mjs`, `reading-archive.mjs`, `reading-other.mjs`에 서로 다른 입력의 처리 사례 두 가지와 파일별 한국어 해설을 둔다. 원문의 위치와 버전은 글 안에서 펼쳐 본다. URL은 편집 시의 검증 자료로 사용하며 해설이 빠진 프로젝트는 빌드를 중단한다.
+
+Voryve의 추천·음원 심층 해설은 `voryve-playback.mjs`, 가수별 한도 비교는 `voryve-queue.mjs`에서 관리한다. 가상 입력으로 재현한 규칙, 당시 코드와 테스트, 후속 실험 제안을 구분한다.
 
 새 글에도 `#technology`를 작성한다. 각 선택이 해결하는 요구, 대안과 그 비용, 버전을 고정한 원문을 함께 적는다. 문서가 당시 판단을 설명할 때는 ‘당시 설계 문서’, 코드로 선택의 효과를 해석한 경우에는 ‘코드 기반 검토’로 표시한다. 아키텍처나 기술 검토가 비어 있으면 빌드를 중단한다.
 

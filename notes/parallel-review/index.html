@@ -3,6 +3,7 @@
 <title>두 리뷰어 중 누가 끝났을까 · lowshot Journal</title><meta name="description" content="Codex가 일을 맡긴 순간과 리뷰어가 답을 돌려준 순간을 구분해서 읽는다."><meta name="theme-color" content="#f8f6f2">
 <script src="../../assets/theme-init.js"></script><link rel="canonical" href="https://lowshot31.github.io/notes/parallel-review/"><meta property="og:url" content="https://lowshot31.github.io/notes/parallel-review/"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="og:title" content="두 리뷰어 중 누가 끝났을까 · lowshot Journal"><meta property="og:description" content="Codex가 일을 맡긴 순간과 리뷰어가 답을 돌려준 순간을 구분해서 읽는다."><meta property="og:image" content="https://lowshot31.github.io/assets/parallel-glass.webp">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/journal.css"><link rel="stylesheet" href="../../assets/article.css"><link rel="stylesheet" href="../../assets/atlas.css">
+<link rel="stylesheet" href="../../assets/reading.css">
 <script defer src="../../assets/theme.js"></script><script defer src="../../assets/journal.js"></script></head><body class="shell"><a class="j-skip" href="#main">본문으로 건너뛰기</a><header class="folio-nav"><div class="wrap-j">
   <a class="folio-brand" href="../../" aria-label="lowshot Journal 홈"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a>
   <nav aria-label="주 메뉴"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><label class="theme-picker" hidden><span aria-hidden="true">◐</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></nav></div></header><main id="main" tabindex="-1" class="art-page">
@@ -14,7 +15,7 @@
         <div class="art-byline">lowshot31 <span aria-hidden="true">·</span> <time datetime="2026-12-06">2026. 12. 06.</time></div>
       </header>
       <div class="art-layout">
-        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">한 변경에 두 가지 질문을 던진다면</a></li><li><a href="#section-2">생성 완료 뒤에도 리뷰는 진행 중이다</a></li><li><a href="#section-3">표의 예제와 실제 타입을 맞춰 봤다</a></li><li><a href="#sources">GitHub 원문</a></li></ol></nav>
+        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">한 변경에 두 가지 질문을 던진다면</a></li><li><a href="#section-2">생성 완료 뒤에도 리뷰는 진행 중이다</a></li><li><a href="#section-3">표의 예제와 실제 타입을 맞춰 봤다</a></li><li><a href="#sources">코드와 문서에서 확인한 내용</a></li></ol></nav>
         <div class="art-reading">
           <figure class="art-diagram">
     <figcaption><strong>PR 한 건을 두 관점에서 검토하는 예</strong></figcaption>
@@ -23,28 +24,26 @@
   </figure>
           <section id="section-1" class="art-section"><h2>한 변경에 두 가지 질문을 던진다면</h2>
       <p>PR 하나를 열고 한 리뷰어에게는 변경이 기존 호출부를 깨뜨리는지, 다른 리뷰어에게는 그 상황을 잡을 테스트가 있는지 묻고 싶다. 먼저 끝난 답부터 읽으려면 어느 리뷰어가 배정됐는지, 누가 실제 답을 냈는지가 화면에 따로 보여야 한다.</p><p>Codex 0.137.0에서 부모 에이전트가 자식을 생성하는 경로를 따라갔다. 생성 시작 이벤트에는 호출 ID와 보낸 스레드가 들어간다. 생성이 성공하면 같은 호출 ID를 가진 종료 이벤트에 새 스레드 ID와 그때의 에이전트 상태가 담긴다.</p>
+      <a class="art-proof-link" href="#proof-spawn-events">근거 읽기 · 부모가 자식을 생성하는 코드</a>
     </section><section id="section-2" class="art-section"><h2>생성 완료 뒤에도 리뷰는 진행 중이다</h2>
       <p>서버가 이 이벤트를 화면용 항목으로 바꿀 때 호출의 상태는 status에, 자식별 마지막 상태는 <code>agentsStates</code>에 넣는다. 생성 호출은 completed여도 그 자식은 running일 수 있다. Workbench에서는 이 순간에 부모와 자식 사이의 선을 잇고 리뷰 카드는 ‘진행 중’으로 둘 계획이다.</p><p>실패도 이 차이를 드러낸다. 새 스레드 ID가 없는 생성 실패는 호출 기록에 남길 수 있다. 그 기록만으로는 트리에 추가할 리뷰어가 누구인지 알 수 없다.</p>
+      <a class="art-proof-link" href="#proof-spawn-status">근거 읽기 · 생성 이벤트가 화면용 항목이 되는 과정</a>
     </section><section id="section-3" class="art-section"><h2>표의 예제와 실제 타입을 맞춰 봤다</h2>
       <p>이 버전 README의 항목 표에는 <code>collabToolCall</code>과 단수형 <code>receiverThreadId</code>가 나온다. 같은 커밋에서 외부로 내보내는 v2 타입과 로컬 CLI가 생성한 스키마를 확인하면 항목 이름은 <code>collabAgentToolCall</code>이고 받는 쪽은 <code>receiverThreadIds</code> 배열이다. 연결 코드는 이 스키마를 기준으로 작성할 예정이다.</p><p>저장소에는 자식 생성 도구가 식별자를 돌려주는 테스트가 있다. Workbench에서 아직 확인할 것은 내 로컬 연결에 실제로 어떤 자식 상태와 결과 문구가 도착하는지다. 지금 데모의 두 리뷰어는 브라우저에서 재생하는 예시다.</p>
+      <a class="art-proof-link" href="#proof-collab-type">근거 읽기 · 협업 호출의 v2 타입</a>
     </section>
-          <aside class="art-next"><h2>다음 실험</h2><p>예제 변경 하나를 부모 Codex에 맡기고 호출 ID, 실제 자식 ID, 마지막 상태가 순서대로 어떻게 들어오는지 기록한다.</p><a href="../../lab/">PR 검토 모의 실험 열기 <span aria-hidden="true">↗</span></a></aside>
-          <section id="sources" class="art-sources"><h2>GitHub 원문</h2><ul><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/README.md#items">
-    <span><small>openai/codex · f221438</small><strong>Codex 0.137.0 · 프로토콜의 항목 표</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L50-L208">
-    <span><small>openai/codex · f221438</small><strong>부모가 자식을 생성하는 코드</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server-protocol/src/protocol/event_mapping.rs#L75-L131">
-    <span><small>openai/codex · f221438</small><strong>생성 이벤트가 화면용 항목이 되는 과정</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server-protocol/src/protocol/v2/item.rs#L314-L336">
-    <span><small>openai/codex · f221438</small><strong>협업 호출의 v2 타입</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1009-L1033">
-    <span><small>openai/codex · f221438</small><strong>자식 식별자를 확인하는 테스트</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li></ul></section>
+          <aside class="art-next"><h2>다음 실험</h2><p>예제 변경 하나를 부모 Codex에 맡기고 호출 ID, 실제 자식 ID, 마지막 상태가 순서대로 어떻게 들어오는지 기록한다.</p><a href="../../lab/#simulate">모의 PR에서 두 리뷰어의 상태 보기 <span aria-hidden="true">→</span></a></aside>
+          <section id="sources" class="art-sources"><h2>코드와 문서에서 확인한 내용</h2><div class="proof-list"><details class="proof"><summary>Codex 0.137.0 · 프로토콜의 항목 표</summary>
+      <div class="proof-body" id="proof-items-table" tabindex="-1"><p>문서의 항목 표는 협업 호출을 <code>collabToolCall</code>로 부르고 수신자를 단수형 <code>receiverThreadId</code>로 적는다. 아래 v2 타입 해설과 맞춰 보면 같은 커밋에서도 문서 예시와 실제 필드 이름이 어긋난 지점을 찾을 수 있다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/README.md#items · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>부모가 자식을 생성하는 코드</summary>
+      <div class="proof-body" id="proof-spawn-events" tabindex="-1"><p>자식 생성을 시작하고 끝낼 때 같은 호출 ID로 이벤트를 보낸다. 생성에 성공하면 종료 이벤트에 새 스레드 ID와 그 시점의 상태를 담고, 부모에게 돌려줄 응답에도 자식 ID를 적는다.</p>
+      <small class="proof-path">openai/codex · codex-rs/core/src/tools/handlers/multi_agents/spawn.rs#L50-L208 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>생성 이벤트가 화면용 항목이 되는 과정</summary>
+      <div class="proof-body" id="proof-spawn-status" tabindex="-1"><p>생성 시작 시점에는 수신자 목록이 비어 있다. 종료 이벤트에서는 호출 자체의 성공·실패를 판단한 뒤, 새 스레드 ID가 있으면 그 ID를 키로 자식의 현재 상태를 따로 기록한다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server-protocol/src/protocol/event_mapping.rs#L75-L131 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>협업 호출의 v2 타입</summary>
+      <div class="proof-body" id="proof-collab-type" tabindex="-1"><p>v2 타입은 협업 호출의 상태, 수신 스레드 ID 목록, 대상별 마지막 상태를 각각 담는다. 리뷰어가 둘이라면 화면은 수신자 목록을 순회하고 각 ID로 상태를 찾아 표시할 수 있다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server-protocol/src/protocol/v2/item.rs#L314-L336 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>자식 식별자를 확인하는 테스트</summary>
+      <div class="proof-body" id="proof-spawn-test" tabindex="-1"><p>테스트는 작업 이름 없이 자식 생성을 요청한 뒤 응답의 agent_id가 문자열인지, 별칭이 있는지 검사한다. 자식이 검토 결과를 돌려주는 단계는 이 테스트에서 실행하지 않는다.</p>
+      <small class="proof-path">openai/codex · codex-rs/core/src/tools/handlers/multi_agents_tests.rs#L1009-L1033 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details></div></section>
         </div>
       </div>
     </article>
@@ -58,4 +57,4 @@
       <span class="art-related-cat">Orchestra</span>
       <strong>승인 버튼을 누르기 전에 봇이 꺼진다면</strong><span aria-hidden="true">→</span>
     </a></li></ul></section>
-  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="https://github.com/lowshot31">GitHub ↗</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>
+  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>

@@ -16,8 +16,8 @@ export const moreProjects = [
       ],
     },
     kind: '오픈소스 포크 · 미디어 앱',
-    headline: '음악에서 영상으로 넘어갈 때, 소리는 누가 맡을까?',
-    summary: 'QuietScroll의 동영상 화면과 Laya의 음악 재생기를 한 앱에 묶었다. RC5에서 재생 전환, 국가별 차트, 오프라인 파일 검사가 어떻게 이어지는지 살펴본다.',
+    headline: '다음 곡은 누가 고르고, 재생할 음원은 어디서 찾을까?',
+    summary: 'Voryve RC5에서 인기 곡을 고른 뒤 다음 곡이 대기열에 들어오고 음원이 재생되기까지를 따라간다. 같은 후보도 대기열 맨 끝에 있는 곡의 가수에 따라 어떻게 달라지는지 비교하고, 원하는 녹음을 정확하게 찾아 재생할 방법을 살펴본다.',
     stack: ['Kotlin Multiplatform', 'SwiftUI', 'Android', 'Windows'],
     accent: 'lilac',
     flow: ['음악 재생', '영상 모드 열기', '음악으로 복귀'],
@@ -41,7 +41,7 @@ export const moreProjects = [
     ],
     sources: [
       { label: 'Voryve RC5 공개 릴리스', url: git + '/quietscroll-music/releases/tag/v1.0.0-rc.5' },
-      { label: 'RC5 이후 최신 공개 브랜치까지의 문서 변경', url: git + '/quietscroll-music/compare/6ae163b82847a9355f09905c54759946b2d3c81c...fdd06fb04e1b9685e99cb9aa4f90dee9f3ef9b48' },
+      { label: 'RC5 이후 개발 브랜치의 기록·내보내기 도구 변경', url: git + '/quietscroll-music/compare/6ae163b82847a9355f09905c54759946b2d3c81c...fdd06fb04e1b9685e99cb9aa4f90dee9f3ef9b48' },
       { label: 'Android 조작부의 전후 비교 · RC4 화면 기록', url: voryve + 'docs/images/video-comparison-rc4.jpg' },
       { label: '음악 엔진과 영상 통합의 원 저작자·기여 범위', url: voryve + 'UPSTREAM.md' },
       { label: 'iOS · 영상 화면 열기와 닫기', url: voryve + 'iosApp/iosApp/QuietVideo/QuietScrollVideoMode.swift' },
@@ -51,7 +51,7 @@ export const moreProjects = [
       { label: '파일 검사 · 중단 전송과 형식 불일치 테스트', url: voryve + 'shared/src/commonTest/kotlin/com/music/laya/data/sources/AudioFileValidationTest.kt' },
       { label: 'RC5 플랫폼별 검증 기록', url: voryve + 'docs/verification.md' },
     ],
-    limit: '최신 공개 릴리스 RC5에서 최신 개발 브랜치까지의 추가 변경은 문서 커밋 한 건이다. 구현은 RC5 태그, 검증 이력은 당시 기록을 기준으로 읽었다. 앱 설치, 실기기 배터리 측정, 외부 계정 재연결은 이번에 재현하지 않았다.',
+    limit: '최신 공개 릴리스 RC5에서 최신 개발 브랜치까지의 추가 변경은 기록 문서와 내보내기 도구를 고친 커밋 한 건이다. 구현은 RC5 태그, 검증 이력은 당시 기록을 기준으로 읽었다. 앱 설치, 실기기 배터리 측정, 외부 계정 재연결은 이번에 재현하지 않았다.',
   },
   {
     slug: 'convenience-promotions',

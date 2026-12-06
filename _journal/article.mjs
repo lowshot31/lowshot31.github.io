@@ -1,3 +1,12 @@
+import { noteEvidence } from './note-evidence.mjs';
+
+const nextLinks = {
+  'parallel-review': ['../../lab/#simulate', '모의 PR에서 두 리뷰어의 상태 보기'],
+  'turn-timeline': ['#proof-interrupt-test', '중단 시점에 따라 달라지는 테스트 결과 읽기'],
+  'retry-the-failed-branch': ['../../lab/#simulate', '모의 PR에서 실패한 검토 다시 실행하기'],
+  'orchestra-approval': ['../../projects/orchestra/#architecture', 'Orchestra 프로젝트의 역할 분담과 승인 흐름 보기'],
+};
+
 const diagrams = {
   'parallel-review': {
     title: 'PR 한 건을 두 관점에서 검토하는 예',
@@ -60,28 +69,32 @@ function drawDiagram(slug) {
   </figure>`;
 }
 
-function sourceLink(source) {
+function sourceDetails(source) {
+  const evidence = noteEvidence[source.url];
+  if (!evidence) throw new Error('개발 노트의 원문 해설을 확인하세요. ' + source.url);
   const url = new URL(source.url);
-  if (url.protocol !== 'https:') throw new Error('기술 자료 링크는 HTTPS 주소여야 합니다.');
-  const parts = url.pathname.split('/');
-  const ownerRepo = parts[1] && parts[2] ? parts.slice(1, 3).join('/') : url.hostname;
-  const revision = parts[3] === 'blob' && /^[a-f\d]{40}$/i.test(parts[4]) ? parts[4].slice(0, 7) : '';
-  const reference = revision ? `${ownerRepo} · ${revision}` : ownerRepo;
-  return `<li><a class="art-source" href="${escapeHtml(url.href)}">
-    <span><small>${escapeHtml(reference)}</small><strong>${escapeHtml(source.label)}</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li>`;
+  const [, owner, repo, , revision, ...path] = decodeURIComponent(url.pathname).split('/');
+  const location = `${owner}/${repo} · ${path.join('/')}${decodeURIComponent(url.hash)} · ${revision}`;
+  return {
+    ...evidence,
+    label: source.label,
+    html: `<details class="proof"><summary>${escapeHtml(source.label)}</summary>
+      <div class="proof-body" id="proof-${evidence.id}" tabindex="-1"><p>${formatParagraph(evidence.text)}</p>
+      <small class="proof-path">${escapeHtml(location)}</small></div></details>`,
+  };
 }
 
 export function articleBody(post, posts) {
+  const proofs = post.sources.map(sourceDetails);
   const sectionList = post.sections.map((section, i) => ({
-    ...section, id: `section-${i + 1}`,
+    ...section, id: `section-${i + 1}`, proof: proofs.find(proof => proof.section === i + 1),
   }));
-  const toc = [...sectionList, { id: 'sources', heading: 'GitHub 원문' }].map(section =>
+  const toc = [...sectionList, { id: 'sources', heading: '코드와 문서에서 확인한 내용' }].map(section =>
     `<li><a href="#${section.id}">${escapeHtml(section.heading)}</a></li>`).join('');
   const sections = sectionList.map(section =>
     `<section id="${section.id}" class="art-section"><h2>${escapeHtml(section.heading)}</h2>
       ${section.body.map(paragraph => `<p>${formatParagraph(paragraph)}</p>`).join('')}
+      ${section.proof ? `<a class="art-proof-link" href="#proof-${section.proof.id}">근거 읽기 · ${escapeHtml(section.proof.label)}</a>` : ''}
     </section>`).join('');
   const otherPosts = posts.filter(candidate => candidate.slug !== post.slug);
   const moreNotes = otherPosts.map(sibling =>
@@ -89,6 +102,7 @@ export function articleBody(post, posts) {
       <span class="art-related-cat">${escapeHtml(sibling.category)}</span>
       <strong>${escapeHtml(sibling.title)}</strong><span aria-hidden="true">→</span>
     </a></li>`).join('');
+  const [nextHref, nextLabel] = nextLinks[post.slug];
 
   return `<main id="main" tabindex="-1" class="art-page">
     <article aria-labelledby="art-title" class="wrap-j">
@@ -103,8 +117,8 @@ export function articleBody(post, posts) {
         <div class="art-reading">
           ${drawDiagram(post.slug)}
           ${sections}
-          <aside class="art-next"><h2>다음 실험</h2><p>${formatParagraph(post.nextStep)}</p><a href="../../lab/">PR 검토 모의 실험 열기 <span aria-hidden="true">↗</span></a></aside>
-          <section id="sources" class="art-sources"><h2>GitHub 원문</h2><ul>${post.sources.map(sourceLink).join('')}</ul></section>
+          <aside class="art-next"><h2>다음 실험</h2><p>${formatParagraph(post.nextStep)}</p><a href="${escapeHtml(nextHref)}">${escapeHtml(nextLabel)} <span aria-hidden="true">→</span></a></aside>
+          <section id="sources" class="art-sources"><h2>코드와 문서에서 확인한 내용</h2><div class="proof-list">${proofs.map(proof => proof.html).join('')}</div></section>
         </div>
       </div>
     </article>

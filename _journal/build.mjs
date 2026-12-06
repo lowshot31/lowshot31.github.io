@@ -28,6 +28,7 @@ function documentFor({ title, description, path = '', content, type = 'home', im
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f6f2">
 <script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
+<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}
 <script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {

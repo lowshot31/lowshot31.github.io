@@ -3,6 +3,7 @@
 <title>중지 버튼은 언제 ‘중단됨’이 될까 · lowshot Journal</title><meta name="description" content="같은 작업에 지시를 보태고 실행을 멈출 때, 화면 상태를 바꾸는 기준을 찾았다."><meta name="theme-color" content="#f8f6f2">
 <script src="../../assets/theme-init.js"></script><link rel="canonical" href="https://lowshot31.github.io/notes/turn-timeline/"><meta property="og:url" content="https://lowshot31.github.io/notes/turn-timeline/"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="og:title" content="중지 버튼은 언제 ‘중단됨’이 될까 · lowshot Journal"><meta property="og:description" content="같은 작업에 지시를 보태고 실행을 멈출 때, 화면 상태를 바꾸는 기준을 찾았다."><meta property="og:image" content="https://lowshot31.github.io/assets/parallel-glass.webp">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/journal.css"><link rel="stylesheet" href="../../assets/article.css"><link rel="stylesheet" href="../../assets/atlas.css">
+<link rel="stylesheet" href="../../assets/reading.css">
 <script defer src="../../assets/theme.js"></script><script defer src="../../assets/journal.js"></script></head><body class="shell"><a class="j-skip" href="#main">본문으로 건너뛰기</a><header class="folio-nav"><div class="wrap-j">
   <a class="folio-brand" href="../../" aria-label="lowshot Journal 홈"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a>
   <nav aria-label="주 메뉴"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><label class="theme-picker" hidden><span aria-hidden="true">◐</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></nav></div></header><main id="main" tabindex="-1" class="art-page">
@@ -14,7 +15,7 @@
         <div class="art-byline">lowshot31 <span aria-hidden="true">·</span> <time datetime="2026-12-06">2026. 12. 06.</time></div>
       </header>
       <div class="art-layout">
-        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">작업 안에서 무슨 일이 있었는지 남기기</a></li><li><a href="#section-2">추가 지시는 어느 실행에 도착했나</a></li><li><a href="#section-3">사용자가 누른 때와 서버가 멈춘 때</a></li><li><a href="#sources">GitHub 원문</a></li></ol></nav>
+        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">작업 안에서 무슨 일이 있었는지 남기기</a></li><li><a href="#section-2">추가 지시는 어느 실행에 도착했나</a></li><li><a href="#section-3">사용자가 누른 때와 서버가 멈춘 때</a></li><li><a href="#sources">코드와 문서에서 확인한 내용</a></li></ol></nav>
         <div class="art-reading">
           <figure class="art-diagram">
     <figcaption><strong>중단 요청 뒤 화면이 바뀌는 순서</strong></figcaption>
@@ -23,31 +24,28 @@
   </figure>
           <section id="section-1" class="art-section"><h2>작업 안에서 무슨 일이 있었는지 남기기</h2>
       <p>검사가 오래 걸려 중지 버튼을 눌렀다고 하자. 다음 날 화면에 ‘완료’만 보인다면 테스트가 끝난 건지, 내가 검사를 중단한 건지 알 수 없다. 그래서 타임라인의 단위를 Codex App Server의 구조와 맞춰 보기로 했다.</p><p>thread는 대화 전체이고, turn은 한 번의 지시로 시작한 실행이다. 그 안의 메시지나 명령은 각각 item이다. 0.137.0 문서에 따르면 실행 중에는 item 단위로 시작·진행·종료 알림이 오고, 실행 전체의 결말은 <code>turn/completed</code>에 담긴다. 종료 알림의 이름은 성공과 실패, 중단에 모두 같다. 화면의 문구는 그 안의 상태를 읽어 정해야 한다.</p>
+      <a class="art-proof-link" href="#proof-turn-events">근거 읽기 · Codex 0.137.0 · 실행 이벤트</a>
     </section><section id="section-2" class="art-section"><h2>추가 지시는 어느 실행에 도착했나</h2>
       <p>검사 도중 “실패한 테스트부터 봐 줘”라고 덧붙일 때 <code>turn/steer</code>는 현재 실행의 ID를 <code>expectedTurnId</code>로 받는다. 사용자가 화면을 읽는 사이 다른 실행이 시작되면 서버는 ID 불일치를 돌려준다. 일반 실행은 지시를 더 받을 수 있고 전용 리뷰나 수동 문맥 압축 실행에서는 거절한다.</p><p>저장소의 모의 서버 테스트는 추가 지시 응답의 <code>turnId</code>가 처음 실행의 ID와 같은지 확인한다. 이어서 입력에 붙인 <code>clientUserMessageId</code>가 사용자 메시지 이벤트에 되돌아오는지도 본다. 이 방식이면 화면에서 보낸 지시와 실제 접수된 메시지를 한 줄에 연결할 수 있다.</p>
+      <a class="art-proof-link" href="#proof-steer-target">근거 읽기 · 추가 지시의 대상과 오류 처리</a>
     </section><section id="section-3" class="art-section"><h2>사용자가 누른 때와 서버가 멈춘 때</h2>
       <p>Workbench에서는 클릭 직후 ‘중단 요청 중’을 표시하고, 대상 실행의 <code>turn/completed</code>에서 interrupted를 받았을 때 ‘중단됨’으로 바꿀 계획이다. Codex 테스트도 오래 걸리는 명령을 시작해 중단을 요청한 뒤 마지막 상태를 검사한다. 이미 끝난 실행에 같은 요청을 보내면 오류가 돌아오는 사례도 있다.</p><p>이때 멈춘 범위는 해당 실행이다. 별도로 띄운 백그라운드 터미널은 계속 동작할 수 있다. 재접속한 사람이 무슨 일이 있었는지 판단하도록 마지막으로 확인된 이벤트와 그 대상을 함께 남기려 한다.</p>
+      <a class="art-proof-link" href="#proof-interrupt-handler">근거 읽기 · 중단 요청 처리 코드</a>
     </section>
-          <aside class="art-next"><h2>다음 실험</h2><p>관제실이 시작한 일반 작업 한 건에 추가 지시와 중단을 차례로 보내고, 화면의 기록을 실제 서버 알림과 대조한다.</p><a href="../../lab/">PR 검토 모의 실험 열기 <span aria-hidden="true">↗</span></a></aside>
-          <section id="sources" class="art-sources"><h2>GitHub 원문</h2><ul><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/README.md#turn-events">
-    <span><small>openai/codex · f221438</small><strong>Codex 0.137.0 · 실행 이벤트</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/README.md#example-interrupt-an-active-turn">
-    <span><small>openai/codex · f221438</small><strong>중단 및 추가 지시의 예제</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/src/request_processors/turn_processor.rs#L749-L854">
-    <span><small>openai/codex · f221438</small><strong>추가 지시의 대상과 오류 처리</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/src/request_processors/turn_processor.rs#L1205-L1268">
-    <span><small>openai/codex · f221438</small><strong>중단 요청 처리 코드</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/tests/suite/v2/turn_steer.rs#L220-L364">
-    <span><small>openai/codex · f221438</small><strong>같은 실행에 지시가 도착하는 테스트</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/openai/codex/blob/f221438b691b8f749d98f22077c93ebe01923fbe/codex-rs/app-server/tests/suite/v2/turn_interrupt.rs#L32-L207">
-    <span><small>openai/codex · f221438</small><strong>중단과 중복 요청 테스트</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li></ul></section>
+          <aside class="art-next"><h2>다음 실험</h2><p>관제실이 시작한 일반 작업 한 건에 추가 지시와 중단을 차례로 보내고, 화면의 기록을 실제 서버 알림과 대조한다.</p><a href="#proof-interrupt-test">중단 시점에 따라 달라지는 테스트 결과 읽기 <span aria-hidden="true">→</span></a></aside>
+          <section id="sources" class="art-sources"><h2>코드와 문서에서 확인한 내용</h2><div class="proof-list"><details class="proof"><summary>Codex 0.137.0 · 실행 이벤트</summary>
+      <div class="proof-body" id="proof-turn-events" tabindex="-1"><p>문서는 실행 한 건을 <code>turn/started</code>부터 <code>turn/completed</code>까지로 정의한다. 마지막 이벤트의 상태에는 완료·중단·실패가 모두 올 수 있고, 중간에 일어난 메시지와 도구 호출은 개별 항목 이벤트로 전달된다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/README.md#turn-events · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>중단 및 추가 지시의 예제</summary>
+      <div class="proof-body" id="proof-interrupt-example" tabindex="-1"><p>중단 예제는 스레드 ID와 실행 ID를 보내고 종료 알림에서 interrupted를 확인한다. 따로 띄운 백그라운드 터미널을 정리하려면 해당 스레드에 별도의 정리 요청을 보내야 한다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/README.md#example-interrupt-an-active-turn · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>추가 지시의 대상과 오류 처리</summary>
+      <div class="proof-body" id="proof-steer-target" tabindex="-1"><p>서버는 추가 지시가 가리키는 <code>expectedTurnId</code>를 확인한다. 실행이 이미 끝났거나 ID가 바뀐 경우와, 대상이 전용 리뷰나 문맥 압축 실행이라 입력을 받을 수 없는 경우를 각각 다른 오류로 돌려준다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/src/request_processors/turn_processor.rs#L749-L854 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>중단 요청 처리 코드</summary>
+      <div class="proof-body" id="proof-interrupt-handler" tabindex="-1"><p>실행 ID가 있는 중단 요청은 대상이 현재 실행과 맞는지 먼저 검사한다. 서버는 요청을 대기 목록에 기록하고, 정상적으로 중단 명령을 보낸 경우 실제 중단 이벤트가 도착할 때까지 응답을 보류한다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/src/request_processors/turn_processor.rs#L1205-L1268 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>같은 실행에 지시가 도착하는 테스트</summary>
+      <div class="proof-body" id="proof-steer-test" tabindex="-1"><p>모의 서버에서 실행 중에 보낸 추가 지시의 응답 ID를 처음 실행 ID와 대조한다. 메시지 이벤트에도 클라이언트가 붙인 ID가 돌아오는지 검사해, 화면의 입력과 서버가 받은 메시지를 연결할 근거를 제공한다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/tests/suite/v2/turn_steer.rs#L220-L364 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details><details class="proof"><summary>중단과 중복 요청 테스트</summary>
+      <div class="proof-body" id="proof-interrupt-test" tabindex="-1"><p>한 테스트는 오래 걸리는 명령을 도중에 멈추고 종료 이벤트의 상태가 interrupted인지 검사한다. 다른 테스트는 정상 종료한 실행에 뒤늦게 중단을 요청하고 서버가 오류를 돌려주는지 확인한다.</p>
+      <small class="proof-path">openai/codex · codex-rs/app-server/tests/suite/v2/turn_interrupt.rs#L32-L207 · f221438b691b8f749d98f22077c93ebe01923fbe</small></div></details></div></section>
         </div>
       </div>
     </article>
@@ -61,4 +59,4 @@
       <span class="art-related-cat">Orchestra</span>
       <strong>승인 버튼을 누르기 전에 봇이 꺼진다면</strong><span aria-hidden="true">→</span>
     </a></li></ul></section>
-  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="https://github.com/lowshot31">GitHub ↗</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>
+  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>

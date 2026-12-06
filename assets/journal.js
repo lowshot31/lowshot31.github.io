@@ -19,24 +19,6 @@ if (cover) {
     });
   }
 }
-const search = document.querySelector('.index-search');
-if (search) {
-  const input = search.querySelector('input');
-  const entries = [...document.querySelectorAll('.index-entry')];
-  const status = document.querySelector('.index-result');
-  const empty = document.querySelector('.no-results');
-  search.hidden = false;
-  input.addEventListener('input', () => {
-    const tokens = input.value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
-    let count = 0;
-    for (const row of entries) {
-      row.hidden = !tokens.every(token => row.dataset.search.normalize('NFKC').includes(token));
-      if (!row.hidden) count++;
-    }
-    status.textContent = '프로젝트 ' + count + '개';
-    empty.hidden = count !== 0;
-  });
-}
 if ('IntersectionObserver' in window && Element.prototype.animate) {
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -75,6 +57,9 @@ if (architecture) {
       const selected = wire.dataset.wire === route?.dataset.route;
       wire.classList.toggle('is-selected',selected);
       wire.classList.toggle('is-dimmed',Boolean(route) && !selected);
+    }
+    for (const pulse of architecture.querySelectorAll('[data-pulse]')) {
+      pulse.classList.toggle('is-tracing', pulse.dataset.pulse === route?.dataset.route);
     }
     for (const node of nodes) {
       node.classList.toggle('is-endpoint',node.dataset.node === route?.dataset.from || node.dataset.node === route?.dataset.to);

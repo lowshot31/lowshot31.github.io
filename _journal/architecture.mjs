@@ -1,12 +1,13 @@
 import { productArchitecture } from './projects/architecture-products.mjs';
 import { archiveArchitecture } from './projects/architecture-archive.mjs';
 import { otherArchitecture } from './projects/architecture-other.mjs';
+import { projectProof } from './reading.mjs';
 
 export const architectures = {...productArchitecture, ...archiveArchitecture, ...otherArchitecture};
 
-function evidenceLink({label,url},esc) {
+function evidenceNote(project,{label,url},esc) {
   if (!label || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[a-f0-9]{40}\//.test(url)) throw Error('설계 출처에 이름과 고정 리비전이 필요합니다: '+url);
-  return `<a href="${esc(url)}">${esc(label)} <span aria-hidden="true">↗</span></a>`;
+  return projectProof(project,{label,url},esc);
 }
 
 export function technologySection(project,esc) {
@@ -18,7 +19,7 @@ export function technologySection(project,esc) {
     }
     return `<section class="tech-choice"><header><h3>${esc(name)}</h3><small>${basis === '설계 문서'?'당시 설계 문서':'코드 기반 검토'}</small></header>
       <dl><dt>선택 이유</dt><dd>${esc(reason)}</dd><dt>대안과 제약</dt><dd>${esc(alternative)}</dd></dl>
-      <div class="tech-evidence">${[ref,code].filter(Boolean).map(source=>evidenceLink(source,esc)).join('')}</div></section>`;
+      <div class="tech-evidence">${[ref,code].filter(Boolean).map(source=>evidenceNote(project,source,esc)).join('')}</div></section>`;
   });
   return `<section class="case-section technology" id="technology" aria-labelledby="technology-heading"><h2 id="technology-heading">기술 선택과 검토</h2>${cards.join('')}</section>`;
 }
@@ -46,12 +47,12 @@ export function architectureSection(project, esc) {
     const y1 = a.row*100+82, y2 = b.row*100+16, mid = (y1+y2)/2;
     const path = `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`;
     return {
-      wire:`<path class="arch-wire" data-wire="${i}" d="${path}" marker-end="url(#arch-arrow)"/>`,
+      wire:`<path class="arch-wire" data-wire="${i}" d="${path}" marker-end="url(#arch-arrow)"/><path class="arch-pulse" data-pulse="${i}" pathLength="1" d="${path}"/>`,
       label:`<li data-route="${i}" data-from="${esc(from)}" data-to="${esc(to)}"><span class="arch-route-names">${esc(a.name)} <span aria-hidden="true">→</span><span class="j-sr">에서 </span> ${esc(b.name)}<span class="j-sr">으로</span></span><span class="arch-payload">${esc(data)}</span></li>`,
     };
   });
   if (!layers.length || !routes.length || !decisions.length || !refs.length) throw Error('아키텍처 구성·연결·결정·출처가 필요합니다: '+project.slug);
-  const sources = refs.map(source=>`<li>${evidenceLink(source,esc)}</li>`);
+  const sources = refs.map(source=>`<li>${evidenceNote(project,source,esc)}</li>`);
   return `<section class="case-section architecture" id="architecture" aria-labelledby="architecture-heading">
     <h2 id="architecture-heading">아키텍처 설계</h2>
     <figure class="arch-figure"><figcaption>${esc(design.title)}</figcaption>

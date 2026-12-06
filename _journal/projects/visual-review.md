@@ -25,3 +25,12 @@
 | [Linear의 2026년 제품 UI 개편](https://linear.app/now/behind-the-latest-design-refresh) | 대표 프로젝트에는 앱 화면을 먼저 배치했다. 미디어 패널 머리에는 자료 종류와 버전을, 아래에는 화면에서 보아야 할 한 장면을 적었다. |
 | [Bubble의 2026년 웹 디자인 리뷰](https://bubble.io/blog/web-design-trends/) | 흐름도가 화면에 들어올 때 연결선을 한 차례 그리고, 긴 글에서는 현재 절과 읽기 진행도를 표시한다. 기본 스크롤을 유지하며 모션 감소 환경에서는 그림이 즉시 보인다. |
 | [Envato의 2027년 그래픽 디자인 전망](https://elements.envato.com/learn/graphic-design-trends) | 촉각적 표면에 대한 전망을 참고해 밝고 어두운 테마에 각각 옅은 도트 바탕, 액자 테두리, 버튼의 누름 반응을 적용했다. |
+
+## 홈페이지에서 읽는 기술 해설
+
+| 조사한 화면 | 블로그에 적용한 방식 |
+| --- | --- |
+| [n8n 제품 홈페이지](https://n8n.io/) | 하나의 작업을 여러 관점에서 탐색하는 제품 소개 방식을 참고했다. 홈에서 프로젝트를 선택하면 같은 자리에서 설계도와 기술 비교, 서로 다른 입력의 결과를 읽는다. 작은 화면에서는 선택 목록을 접어 본문을 먼저 보여준다. |
+| [React의 State as a Snapshot](https://react.dev/learn/state-as-a-snapshot) | 예시의 입력을 고정하고 한 가지 조건을 바꿔 결과를 읽는 구성을 프로젝트 13편에 적용했다. 예시 안에 입력·처리·결과를 모두 적었다. |
+| [Red Blob Games의 경로 탐색 해설](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | Voryve의 추천 후보 7개를 지면에 고정하고 마지막 곡의 가수만 바꿔 순번과 제외 이유를 비교하게 했다. 가수·곡명은 이 글의 예시이고 필터 규칙은 RC5 QueueBuilder에서 확인했다. |
+| [web.dev의 화면 전환 설계](https://web.dev/articles/designing-view-transitions) | 조작 대상은 그대로 두고 교체되는 본문과 데이터 경로에만 짧은 동작을 주는 원리를 적용했다. 홈은 Web Animations API, 설계도 경로는 SVG 획, 추천 큐는 CSS로 구현했다. 모션 감소 환경에서는 정적인 결과로 전환한다. |

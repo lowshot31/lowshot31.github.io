@@ -3,6 +3,7 @@
 <title>승인 버튼을 누르기 전에 봇이 꺼진다면 · lowshot Journal</title><meta name="description" content="게임 기획 봇 Tutti의 Discord 승인 흐름을 따라가며, 다음 관제실에서 무엇을 저장해야 할지 짚어봤다."><meta name="theme-color" content="#f8f6f2">
 <script src="../../assets/theme-init.js"></script><link rel="canonical" href="https://lowshot31.github.io/notes/orchestra-approval/"><meta property="og:url" content="https://lowshot31.github.io/notes/orchestra-approval/"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="og:title" content="승인 버튼을 누르기 전에 봇이 꺼진다면 · lowshot Journal"><meta property="og:description" content="게임 기획 봇 Tutti의 Discord 승인 흐름을 따라가며, 다음 관제실에서 무엇을 저장해야 할지 짚어봤다."><meta property="og:image" content="https://lowshot31.github.io/assets/parallel-glass.webp">
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/journal.css"><link rel="stylesheet" href="../../assets/article.css"><link rel="stylesheet" href="../../assets/atlas.css">
+<link rel="stylesheet" href="../../assets/reading.css">
 <script defer src="../../assets/theme.js"></script><script defer src="../../assets/journal.js"></script></head><body class="shell"><a class="j-skip" href="#main">본문으로 건너뛰기</a><header class="folio-nav"><div class="wrap-j">
   <a class="folio-brand" href="../../" aria-label="lowshot Journal 홈"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a>
   <nav aria-label="주 메뉴"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><label class="theme-picker" hidden><span aria-hidden="true">◐</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></nav></div></header><main id="main" tabindex="-1" class="art-page">
@@ -14,7 +15,7 @@
         <div class="art-byline">lowshot31 <span aria-hidden="true">·</span> <time datetime="2026-12-06">2026. 12. 06.</time></div>
       </header>
       <div class="art-layout">
-        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">사람이 개입할 자리를 어디에 둘까</a></li><li><a href="#section-2">피드백 창을 열어 놓은 15초</a></li><li><a href="#section-3">다음 관제실에서 먼저 확인할 것</a></li><li><a href="#sources">GitHub 원문</a></li></ol></nav>
+        <nav aria-label="글 목차" class="art-toc"><h2>이 글의 목차</h2><ol><li><a href="#section-1">사람이 개입할 자리를 어디에 둘까</a></li><li><a href="#section-2">피드백 창을 열어 놓은 15초</a></li><li><a href="#section-3">다음 관제실에서 먼저 확인할 것</a></li><li><a href="#sources">코드와 문서에서 확인한 내용</a></li></ol></nav>
         <div class="art-reading">
           <figure class="art-diagram">
     <figcaption><strong>Tutti의 높은 위험도 승인 흐름</strong></figcaption>
@@ -23,28 +24,26 @@
   </figure>
           <section id="section-1" class="art-section"><h2>사람이 개입할 자리를 어디에 둘까</h2>
       <p>Tutti에 게임 아이디어를 보내면 디자이너 역할이 초안을 쓰고 기술 검토 역할이 의견을 낸다. 디자이너가 그 의견에 답하면 제품 책임자 역할이 세 글을 읽고 위험도를 매긴다. 여기까지가 첫 단계다. 사람이 방향을 고칠 자리는 초안과 반론을 모두 읽을 수 있고 최종 명세는 아직 쓰지 않은 이 순간이다.</p><p>Discord 봇은 위험도가 낮으면 곧바로 다음 단계로 넘어간다. 중간이면 15초 뒤에도 대기 목록에 남은 작업을 진행한다. 높으면 스레드에 승인과 수정 버튼을 띄운다. 위험도를 읽을 수 없을 때도 높은 위험으로 처리한다. 수정을 선택해 의견을 제출하면 디자이너가 수정안을 쓸 때와 작성자가 최종 명세를 만들 때 그 의견을 함께 받는다.</p>
+      <a class="art-proof-link" href="#proof-review-stage">근거 읽기 · workflow.py · 역할별 입력과 결과 전달</a>
     </section><section id="section-2" class="art-section"><h2>피드백 창을 열어 놓은 15초</h2>
       <p>중간 위험 작업에서 수정 버튼을 누르고 의견을 쓰는 장면을 떠올려 보자. 코드에서 버튼이 하는 일은 입력 창을 여는 것까지다. 대기 목록에서 작업을 꺼내는 시점은 의견을 제출하거나 승인을 확정할 때다. 의견을 다 쓰기 전에 15초가 지나면 자동 진행 쪽이 먼저 작업을 가져갈 수 있다.</p><p>봇은 검토 결과와 다음 단계에 필요한 정보를 메모리의 <code>pending_stages</code>에 보관한다. 초안은 파일에 남지만, 건네받은 실행 상태는 봇을 재시작하면 사라진다. 공개 테스트는 모의 어댑터로 검토 결과를 다음 함수에 전달하고 수정 의견이 최종 문서에 담기는지 확인한다. 프로세스를 재시작한 뒤 같은 승인 요청을 되살리는 검증은 이 테스트의 범위 밖이다.</p>
+      <a class="art-proof-link" href="#proof-feedback-modal">근거 읽기 · discord_bot.py · 수정 창과 대기 상태</a>
     </section><section id="section-3" class="art-section"><h2>다음 관제실에서 먼저 확인할 것</h2>
       <p>AX Workbench에서는 검토자가 어느 커밋의 어떤 변경을 보고 결정했는지 남기는 방식부터 실험할 계획이다. 승인 대기 중 새 커밋이 올라오면 화면에 기존 검토 대상과 새 대상을 함께 표시하고, 사람이 새 변경을 검토할 수 있게 한다.</p><p>첫 복구 실험은 작게 잡을 수 있다. 승인 요청을 띄운 뒤 관제실을 종료하고 다시 연다. 같은 작업과 검토 대상이 보이는지, 그사이 외부 작업이 끝났다면 최신 상태가 표시되는지 확인한다. 이때 남긴 기록으로 다음 번에 다시 실행할 단계도 정할 수 있다.</p>
+      <a class="art-proof-link" href="#proof-approval-test">근거 읽기 · test_workflow.py · 모의 실행의 검증 범위</a>
     </section>
-          <aside class="art-next"><h2>다음 실험</h2><p>승인 대기 중 관제실을 재시작한 뒤, 같은 작업·커밋·요청의 현재 상태를 다시 읽는 실험.</p><a href="../../lab/">PR 검토 모의 실험 열기 <span aria-hidden="true">↗</span></a></aside>
-          <section id="sources" class="art-sources"><h2>GitHub 원문</h2><ul><li><a class="art-source" href="https://github.com/lowshot31/Orchestra-Game-Spec/blob/c0de4a74a6a71913b8feb3a4e71a124a10103b27/docs/design/orchestra-handoff.md">
-    <span><small>lowshot31/Orchestra-Game-Spec · c0de4a7</small><strong>Orchestra 인수 문서 · 기획에서 명세까지</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/lowshot31/Orchestra-Game-Spec/blob/c0de4a74a6a71913b8feb3a4e71a124a10103b27/orchestra/workflow.py">
-    <span><small>lowshot31/Orchestra-Game-Spec · c0de4a7</small><strong>workflow.py · 역할별 입력과 결과 전달</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/lowshot31/Orchestra-Game-Spec/blob/c0de4a74a6a71913b8feb3a4e71a124a10103b27/orchestra/discord_bot.py#L105-L158">
-    <span><small>lowshot31/Orchestra-Game-Spec · c0de4a7</small><strong>discord_bot.py · 수정 창과 대기 상태</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/lowshot31/Orchestra-Game-Spec/blob/c0de4a74a6a71913b8feb3a4e71a124a10103b27/orchestra/discord_bot.py#L434-L528">
-    <span><small>lowshot31/Orchestra-Game-Spec · c0de4a7</small><strong>discord_bot.py · 위험도 분기와 최종 처리</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li><li><a class="art-source" href="https://github.com/lowshot31/Orchestra-Game-Spec/blob/c0de4a74a6a71913b8feb3a4e71a124a10103b27/tests/test_workflow.py">
-    <span><small>lowshot31/Orchestra-Game-Spec · c0de4a7</small><strong>test_workflow.py · 모의 실행의 검증 범위</strong></span>
-    <span class="art-out" aria-hidden="true">↗</span>
-  </a></li></ul></section>
+          <aside class="art-next"><h2>다음 실험</h2><p>승인 대기 중 관제실을 재시작한 뒤, 같은 작업·커밋·요청의 현재 상태를 다시 읽는 실험.</p><a href="../../projects/orchestra/#architecture">Orchestra 프로젝트의 역할 분담과 승인 흐름 보기 <span aria-hidden="true">→</span></a></aside>
+          <section id="sources" class="art-sources"><h2>코드와 문서에서 확인한 내용</h2><div class="proof-list"><details class="proof"><summary>Orchestra 인수 문서 · 기획에서 명세까지</summary>
+      <div class="proof-body" id="proof-orchestra-handoff" tabindex="-1"><p>인수 문서는 Discord에서 실행을 시작하면 스레드에 역할별 메시지를 올리고 승인이나 수정 의견을 받는 흐름을 설명한다. 명세·진행 기록 등 파일로 남는 산출물과 이후 팀 작업 공간에 추가하려던 기능도 구분해 둔다.</p>
+      <small class="proof-path">lowshot31/Orchestra-Game-Spec · docs/design/orchestra-handoff.md · c0de4a74a6a71913b8feb3a4e71a124a10103b27</small></div></details><details class="proof"><summary>workflow.py · 역할별 입력과 결과 전달</summary>
+      <div class="proof-body" id="proof-review-stage" tabindex="-1"><p>첫 함수는 초안, 기술 검토, 디자이너의 반론을 모아 위험도를 판정한다. 다음 함수는 이 검토 상태를 이어받고, 사람이 적은 의견이 있으면 수정안 생성과 최종 명세 작성 양쪽에 전달한다.</p>
+      <small class="proof-path">lowshot31/Orchestra-Game-Spec · orchestra/workflow.py · c0de4a74a6a71913b8feb3a4e71a124a10103b27</small></div></details><details class="proof"><summary>discord_bot.py · 수정 창과 대기 상태</summary>
+      <div class="proof-body" id="proof-feedback-modal" tabindex="-1"><p>수정 버튼을 누르면 입력 창이 열리고 제출할 때 최종 처리 함수에 의견이 전달된다. 봇이 초기화될 때 <code>pending_stages</code>는 빈 딕셔너리로 만들어지므로, 입력 창을 열었다는 동작만으로는 대기 상태를 보존할 수 없다.</p>
+      <small class="proof-path">lowshot31/Orchestra-Game-Spec · orchestra/discord_bot.py#L105-L158 · c0de4a74a6a71913b8feb3a4e71a124a10103b27</small></div></details><details class="proof"><summary>discord_bot.py · 위험도 분기와 최종 처리</summary>
+      <div class="proof-body" id="proof-approval-race" tabindex="-1"><p>낮은 위험은 바로 진행하고 중간 위험은 15초 뒤에도 대기 목록에 실행 키가 있는지 확인한다. 최종 처리를 먼저 시작한 쪽이 키를 꺼내므로, 중간 위험 작업에서 의견을 쓰는 도중 자동 승인이 앞설 수 있다.</p>
+      <small class="proof-path">lowshot31/Orchestra-Game-Spec · orchestra/discord_bot.py#L434-L528 · c0de4a74a6a71913b8feb3a4e71a124a10103b27</small></div></details><details class="proof"><summary>test_workflow.py · 모의 실행의 검증 범위</summary>
+      <div class="proof-body" id="proof-approval-test" tabindex="-1"><p>모의 어댑터로 사람의 수정 의견이 메시지와 최종 명세 파일에 들어가는지 검사한다. 검토와 마무리를 나눠 호출하는 테스트도 같은 프로세스에서 두 함수를 이어 실행하므로 재시작 후 승인 복구는 별도 검증이 필요하다.</p>
+      <small class="proof-path">lowshot31/Orchestra-Game-Spec · tests/test_workflow.py · c0de4a74a6a71913b8feb3a4e71a124a10103b27</small></div></details></div></section>
         </div>
       </div>
     </article>
@@ -58,4 +57,4 @@
       <span class="art-related-cat">작업 대기열</span>
       <strong>실패한 검토는 어디서 다시 시작할까</strong><span aria-hidden="true">→</span>
     </a></li></ul></section>
-  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="https://github.com/lowshot31">GitHub ↗</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>
+  </main><footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="../../"><span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span></a><nav aria-label="푸터"><a href="../../#projects">프로젝트</a><a href="../../#notes">개발 노트</a><a href="#top">맨 위로 ↑</a></nav></div></footer></body></html>
