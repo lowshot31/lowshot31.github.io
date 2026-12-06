@@ -15,31 +15,89 @@
     <figure class="evidence-plate"><figcaption class="plate-heading"><span>서비스 화면</span><small>보관된 대시보드 캡처</small></figcaption>
     <div class="plate-mat"><a class="zoom-image" href="../../assets/projects/gidne-market.webp" aria-label="서비스 화면 확대"><img src="../../assets/projects/gidne-market.webp" width="1274" height="717" alt="Gidne 대시보드에 시장 심리 지표, 가격 차트, 강세 종목 목록이 나란히 놓여 있다" fetchpriority="high"><span class="zoom-glyph" aria-hidden="true">⤢</span></a></div>
     <p class="plate-caption">상단은 시장 전체의 분위기를, 아래는 종목별 움직임을 보여준다. 이 화면의 배포 커밋은 확인되지 않았다.</p></figure></header>
-    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol><li><a href="#mechanism">시세 집계 흐름</a></li><li><a href="#mechanism-example">조건별 동작 예시</a></li><li><a href="#mechanism-decisions">설계 선택과 제약</a></li><li><a href="#improvements">개선안과 검증 방법</a></li><li><a href="#architecture">아키텍처 설계</a></li><li><a href="#technology">기술 선택과 검토</a></li><li><a href="#examples">동작 예시</a></li><li><a href="#project-story">시황을 훑은 뒤 관심 종목 하나를 자세히 읽기</a></li><li><a href="#part-1">브라우저가 열리기 전에 시장 한 장을 만들어 둔다</a></li><li><a href="#part-2">처음 추가한 관심 종목에는 별도 경로가 필요하다</a></li><li><a href="#part-3">캐시가 비었을 때도 사용자에게 이유가 보여야 한다</a></li><li><a href="#sources">구현 근거</a></li></ol></nav>
+    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol><li><a href="#mechanism">시세 집계 흐름</a></li><li><a href="#mechanism-example">조건별 동작 예시</a></li><li><a href="#core-code">핵심 코드</a></li><li><a href="#mechanism-decisions">설계 선택과 제약</a></li><li><a href="#improvements">개선안과 검증 방법</a></li><li><a href="#architecture">아키텍처 설계</a></li><li><a href="#technology">기술 선택과 검토</a></li><li><a href="#examples">동작 예시</a></li><li><a href="#project-story">시황을 훑은 뒤 관심 종목 하나를 자세히 읽기</a></li><li><a href="#part-1">브라우저가 열리기 전에 시장 한 장을 만들어 둔다</a></li><li><a href="#part-2">처음 추가한 관심 종목에는 별도 경로가 필요하다</a></li><li><a href="#part-3">캐시가 비었을 때도 사용자에게 이유가 보여야 한다</a></li><li><a href="#sources">구현 근거</a></li></ol></nav>
     <div class="case-prose"><section class="mechanism case-section" id="mechanism" aria-labelledby="mechanism-heading">
-    <div class="mechanism-intro"><div><h2 id="mechanism-heading">11개 섹터의 움직임이 71점이 되기까지</h2><p class="mechanism-lead">Gidne의 Market Pulse 카드는 미국 주식 11개 섹터 ETF의 등락률, S&amp;P 500 대비 상대강도, 변동성 지수 VIX를 한 점수로 요약한다. 같은 섹터 시세를 두고 VIX만 바꾸거나 응답 한 건을 빼 보면 점수와 선두 종목이 어떻게 달라지는지 알 수 있다.</p><a class="mechanism-jump" href="#mechanism-example">조건별 예시 비교 ↓</a></div></div>
+    <div class="mechanism-intro"><div><h2 id="mechanism-heading">11개 섹터의 움직임이 71점이 되기까지</h2><p class="mechanism-lead">Gidne의 Market Pulse 카드는 미국 주식 11개 섹터 ETF의 등락률, S&amp;P 500 대비 상대강도, 변동성 지수 VIX를 한 점수로 요약한다. 같은 섹터 시세를 두고 VIX만 바꾸거나 응답 한 건을 빼 보면 점수와 선두 종목이 어떻게 달라지는지 알 수 있다.</p><a class="mechanism-jump" href="#mechanism-example">조건별 예시 비교 ↓</a> <a class="mechanism-jump source-jump" href="#core-code">핵심 코드 ↓</a></div></div>
     <figure class="mechanism-flow"><figcaption>시세 집계 흐름</figcaption><ol style="--stages:5"><li><span class="mechanism-port" aria-hidden="true"></span><b>시세 수집</b><span>백그라운드 수집기가 섹터 ETF, S&amp;P 500 지수, VIX를 Yahoo Finance에 요청하고 종목 기호로 응답을 찾는다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>섹터 11행</b><span>각 ETF의 등락률에서 S&amp;P 500 등락률을 빼고, 그 차이가 큰 순서대로 상대강도 순위를 매긴다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>Market Pulse 계산</b><span>오른 섹터의 비율, 평균 상대강도, VIX를 배점에 맞춰 더한 뒤 정수로 반올림한다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>Redis와 시황 API</b><span>수집기가 점수와 원천 시세를 같은 스냅샷에 담아 60초간 저장한다. 시황 API가 읽을 스냅샷이 없으면 503을 돌려준다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>대시보드 카드</b><span>React 카드는 전달받은 점수, 등급, 상승 섹터 수를 그린다. 요약에는 상대강도 1위 ETF와 그 ETF 자체의 등락률이 나온다.</span></li></ol></figure><figure class="mechanism-lab" id="mechanism-example"><figcaption>같은 아침의 시황에서 한 조건을 바꿔 보면</figcaption><p class="mechanism-caption">가상 입력을 공개 버전의 섹터 집계 함수와 점수 함수에 차례대로 넣어 얻은 결과다. 기준 입력은 기술 XLK +3%, 금융 XLF +2%, 산업재·소재·헬스케어·에너지·커뮤니케이션 각 +1.2%, 나머지 네 섹터 0%다.</p>
     <fieldset><legend>수집된 시세</legend><div class="mechanism-choices"><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-1" aria-controls="mechanism-choice-1-result" checked><label for="mechanism-choice-1" id="mechanism-choice-1-label">7개 섹터 상승</label>
       <div class="mechanism-state" id="mechanism-choice-1-result" role="region" aria-labelledby="mechanism-choice-1-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>11개 섹터 시세가 모두 도착했다. S&amp;P 500은 +0.5%, VIX는 15다.</span></p>
         <ol class="mechanism-trace"><li><b>상승의 폭</b><span>7/11이 상승해 50점 배점에서 약 31.82점을 얻는다.</span></li><li><b>시장 대비 강도</b><span>섹터 평균 +1.00%에서 지수 +0.50%를 빼면 평균 상대강도는 +0.50%p다. 점수로는 18.75점이다.</span></li><li><b>변동성</b><span>VIX 15는 20점이다. 합계 약 70.57점을 반올림한다.</span></li></ol>
         <div class="mechanism-output"><strong>Market Pulse 카드</strong><div class="mechanism-score"><meter min="0" max="100" value="71" aria-label="Market Pulse 점수">71/100</meter><span>71<small> / 100</small></span></div><ul><li>상승 섹터 7 / 11</li><li>RS 1위 XLK · 등락률 +3.00%</li><li>XLK의 지수 대비 차이 +2.50%p</li></ul><p>71 / 100 · BULLISH</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-2">상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다</a><a href="#core-code-3">VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다</a><a href="#core-code-4">반올림한 점수를 시장 심리 등급에 대응시킨다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-2" aria-controls="mechanism-choice-2-result"><label for="mechanism-choice-2" id="mechanism-choice-2-label">VIX만 35로 상승</label>
       <div class="mechanism-state" id="mechanism-choice-2-result" role="region" aria-labelledby="mechanism-choice-2-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>섹터와 S&amp;P 500 시세는 그대로 두고 VIX를 15에서 35로 바꾼다.</span></p>
         <ol class="mechanism-trace"><li><b>같은 시세</b><span>상승 섹터 수와 평균 상대강도가 같아 두 항목은 여전히 약 31.82점과 18.75점이다.</span></li><li><b>변동성</b><span>VIX 35는 0점이다. 기준 입력보다 20점 낮아져 합계는 약 50.57점이 된다.</span></li></ol>
         <div class="mechanism-output"><strong>Market Pulse 카드</strong><div class="mechanism-score"><meter min="0" max="100" value="51" aria-label="Market Pulse 점수">51/100</meter><span>51<small> / 100</small></span></div><ul><li>상승 섹터 7 / 11</li><li>RS 1위 XLK · 등락률 +3.00%</li><li>섹터 순위가 같아도 카드 등급은 달라진다.</li></ul><p>51 / 100 · NEUTRAL</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-2">상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다</a><a href="#core-code-3">VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다</a><a href="#core-code-4">반올림한 점수를 시장 심리 등급에 대응시킨다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-3" aria-controls="mechanism-choice-3-result"><label for="mechanism-choice-3" id="mechanism-choice-3-label">기술 ETF 시세 누락</label>
       <div class="mechanism-state" id="mechanism-choice-3-result" role="region" aria-labelledby="mechanism-choice-3-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>기준 입력에서 +3%였던 XLK의 응답 한 건만 빠졌다. S&amp;P 500은 +0.5%, VIX는 15다.</span></p>
         <ol class="mechanism-trace"><li><b>빠진 한 행</b><span>수집기는 XLK 행을 유지한다. 등락률 기본값 0%에서 지수 +0.5%를 빼 상대강도 −0.50%p를 붙인다.</span></li><li><b>새 선두</b><span>XLF가 상대강도 +1.50%p로 1위가 되고 상승 섹터는 6개로 줄어든다.</span></li><li><b>다시 계산</b><span>상승 비율 약 27.27점, 평균 상대강도 약 16.70점, VIX 20점을 더해 약 63.98점이다.</span></li></ol>
         <div class="mechanism-output"><strong>Market Pulse 카드</strong><div class="mechanism-score"><meter min="0" max="100" value="64" aria-label="Market Pulse 점수">64/100</meter><span>64<small> / 100</small></span></div><ul><li>상승 섹터 6 / 11</li><li>RS 1위 XLF · 등락률 +2.00%</li><li>응답 10건이어도 분모는 11개다.</li></ul><p>64 / 100 · BULLISH</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-1">ETF 시세가 빠져도 섹터 행은 남는다</a><a href="#core-code-2">상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다</a><a href="#core-code-3">VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다</a><a href="#core-code-4">반올림한 점수를 시장 심리 등급에 대응시킨다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-4" aria-controls="mechanism-choice-4-result"><label for="mechanism-choice-4" id="mechanism-choice-4-label">시세 없는 스냅샷</label>
       <div class="mechanism-state" id="mechanism-choice-4-result" role="region" aria-labelledby="mechanism-choice-4-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>섹터·S&amp;P 500·VIX 응답이 모두 빠진 채 수집기가 스냅샷 저장까지 마쳤다고 가정한다.</span></p>
         <ol class="mechanism-trace"><li><b>섹터 기본값</b><span>11행 모두 등락률 0%이고 지수 등락률도 0%다. 상승 비율 점수는 0, 평균 상대강도 0%p의 배점은 15점이다.</span></li><li><b>VIX 기본값</b><span>VIX 종목 자체가 없으면 계산 함수가 20을 사용한다. 변동성 배점은 15점이다.</span></li><li><b>동률의 첫 행</b><span>11개가 모두 공동 0%p여서 원래 목록의 첫 종목 XLY가 요약에 나온다.</span></li></ol>
         <div class="mechanism-output"><strong>Market Pulse 카드</strong><div class="mechanism-score"><meter min="0" max="100" value="30" aria-label="Market Pulse 점수">30/100</meter><span>30<small> / 100</small></span></div><ul><li>상승 섹터 0 / 11</li><li>RS 1위 XLY · 등락률 +0.00%</li><li>이 점수는 기본값만으로도 만들어진다.</li></ul><p>30 / 100 · BEARISH</p></div>
-      </div></div></fieldset></figure>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-1">ETF 시세가 빠져도 섹터 행은 남는다</a><a href="#core-code-2">상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다</a><a href="#core-code-3">VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다</a><a href="#core-code-4">반올림한 점수를 시장 심리 등급에 대응시킨다</a></nav>
+      </div></div></fieldset></figure><section class="source-gallery" id="core-code"><h3>핵심 코드</h3>
+    <p class="source-version">lowshot31/gidne · 6e45545</p><details class="source-block" open><summary>ETF 시세가 빠져도 섹터 행은 남는다</summary>
+      <div class="source-inside" id="core-code-1" tabindex="-1"><div class="source-caption"><b>TypeScript</b><span>src/lib/indicators.ts · L30–45</span></div>
+      <pre tabindex="0" aria-label="ETF 시세가 빠져도 섹터 행은 남는다 코드"><code>  const sectors: SectorData[] = SECTOR_ETFS.map(etf =&gt; {
+    const quote = quotes.get(etf.ticker);
+
+    return {
+      ticker: etf.ticker,
+      name: etf.name,
+      color: etf.color,
+      cycle: etf.cycle,
+      price: quote?.price ?? 0,
+      change: quote?.change ?? 0,
+      changePercent: quote?.changePercent ?? 0,
+      rs: calculateRS(quote?.changePercent ?? 0, baselineChangePercent),
+      rsRank: 0,       // 아래에서 계산
+      rsRankChange: 0,  // 아래에서 계산
+    };
+  });</code></pre>
+      <p>미리 정한 ETF 목록을 기준으로 한 행씩 만들고 응답이 없는 종목의 등락률에는 0을 넣는다. 기술 ETF만 빠진 사례에서 XLK 행은 유지되고 S&amp;P 500의 +0.5%를 기준으로 상대강도가 −0.5%p가 된다.</p></div></details><details class="source-block"><summary>상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다</summary>
+      <div class="source-inside" id="core-code-2" tabindex="-1"><div class="source-caption"><b>TypeScript</b><span>src/lib/market-pulse.ts · L21–30</span></div>
+      <pre tabindex="0" aria-label="상승한 시장의 폭과 평균 상대강도를 점수로 바꾼다 코드"><code>  // 1. 상승 섹터 비율 (40점 배점)
+  const bullishSectors = sectors.filter(s =&gt; s.changePercent &gt; 0).length;
+  const totalSectors = sectors.length || 1;
+  const sectorScore = (bullishSectors / totalSectors) * 40;
+
+  // 2. RS 평균 강도 (30점 배점)
+  // RS 평균이 +2% 이상이면 만점, -2% 이하이면 0점
+  const avgRS = sectors.reduce((sum, s) =&gt; sum + s.rs, 0) / totalSectors;
+  const rsNormalized = Math.max(0, Math.min(1, (avgRS + 2) / 4)); // -2~+2 → 0~1
+  const rsScore = rsNormalized * 30;</code></pre>
+      <p>11개 중 7개가 오르면 상승 비율에 곱하는 40점 항목에서 약 25.45점을 얻고, 평균 상대강도 +0.50%p는 18.75점이 된다. VIX만 바꾼 사례에서는 이 두 값이 유지된다.</p></div></details><details class="source-block"><summary>VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다</summary>
+      <div class="source-inside" id="core-code-3" tabindex="-1"><div class="source-caption"><b>TypeScript</b><span>src/lib/market-pulse.ts · L34–45</span></div>
+      <pre tabindex="0" aria-label="VIX가 없으면 20으로 계산하고 마지막에 한 번 반올림한다 코드"><code>  const vixValue = vixQuote?.price ?? 20;
+  const vixNormalized = Math.max(0, Math.min(1, (35 - vixValue) / 20)); // 35~15 → 0~1
+  const vixScore = vixNormalized * 20;
+
+  // 4. 보합 보너스 (10점 배점)
+  // 상승 섹터가 대부분이면 보너스
+  const breadthRatio = bullishSectors / totalSectors;
+  const breadthScore = breadthRatio * 10;
+
+  // 총점
+  const score = Math.round(sectorScore + rsScore + vixScore + breadthScore);
+  const clampedScore = Math.max(0, Math.min(100, score));</code></pre>
+      <p>VIX를 15에서 35로 바꾸면 변동성 점수만 20점 줄어든다. 응답이 없는 경우에는 20을 기본값으로 사용해 15점을 부여하고, 같은 상승 비율로 계산한 10점 항목까지 더한 뒤 총점을 반올림한다.</p></div></details><details class="source-block"><summary>반올림한 점수를 시장 심리 등급에 대응시킨다</summary>
+      <div class="source-inside" id="core-code-4" tabindex="-1"><div class="source-caption"><b>TypeScript</b><span>src/lib/market-pulse.ts · L72–78</span></div>
+      <pre tabindex="0" aria-label="반올림한 점수를 시장 심리 등급에 대응시킨다 코드"><code>function getPulseLabel(score: number): { label: string; emoji: string } {
+  if (score &lt;= 25) return { label: &#39;EXTREME FEAR&#39;, emoji: &#39;🔴&#39; };
+  if (score &lt;= 45) return { label: &#39;BEARISH&#39;, emoji: &#39;🟠&#39; };
+  if (score &lt;= 55) return { label: &#39;NEUTRAL&#39;, emoji: &#39;🟡&#39; };
+  if (score &lt;= 75) return { label: &#39;BULLISH&#39;, emoji: &#39;🟢&#39; };
+  return { label: &#39;EXTREME GREED&#39;, emoji: &#39;🔵&#39; };
+}</code></pre>
+      <p>등급의 경계는 작은 점수부터 차례로 비교한다. 예시의 71점과 64점은 BULLISH, 51점은 NEUTRAL, 시세가 모두 빠져 기본값으로 계산된 30점은 BEARISH다.</p></div></details></section>
     <section class="mechanism-text"><h3>구현 세부 동작</h3><details class="proof mechanism-review"><summary>가격 차이의 단위와 점수의 단위</summary><div class="proof-body"><p>ETF가 3% 오르고 지수가 0.5% 오르면 상대강도는 +2.5%p다. 11개의 상대강도를 평균내고 −2%p에서 +2%p까지를 0~30점에 대응시킨다. VIX는 15 이하에서 20점, 35 이상에서 0점이며 그 사이는 직선으로 이어진다.</p></div></details><details class="proof mechanism-review"><summary>상승 비율이 두 번 들어가는 이유</summary><div class="proof-body"><p>코드에서 첫 40점과 마지막 10점은 모두 등락률이 0보다 큰 ETF의 비율을 사용한다. 그래서 계산 예시에서는 두 항목을 50점으로 합쳐 읽을 수 있다. 네 항목을 더한 뒤 한 번만 반올림하고, 25·45·55·75점을 각 등급의 마지막 점수로 사용한다.</p></div></details><details class="proof mechanism-review"><summary>시세가 비었을 때와 스냅샷이 없을 때</summary><div class="proof-body"><p>일부 시세가 비었어도 수집기가 스냅샷을 저장하면 카드에 숫자가 도착한다. 반대로 API가 Redis에서 시황 전체를 읽지 못하면 503을 반환한다. 첫 요청부터 실패한 대시보드에는 ‘시황 데이터 집계 중’과 수동 새로고침 버튼이 나온다.</p></div></details></section>
     <section class="mechanism-text" id="mechanism-decisions"><h3>왜 이 방식을 선택했나</h3><details class="proof mechanism-review" open><summary>한 카드에 시장의 폭과 변동성을 함께 표시</summary><div class="proof-body"><small>설계 문서</small><p>아키텍처 문서는 상승 섹터 비율 40점, 상대강도 30점, VIX 20점, 상승 폭 보너스 10점으로 배점을 정한다. 카드에서 11개 ETF를 하나씩 읽기 전에 시장 전체의 방향과 선두 종목을 함께 확인할 수 있다.</p><p><b>대안과 제약</b> 같은 총점에도 다른 조합이 들어갈 수 있다. 등급만 보면 여러 섹터가 함께 움직였는지, VIX 변화가 점수를 움직였는지 구분하기 어렵다.</p></div></details><details class="proof mechanism-review"><summary>종목 응답이 비어도 11행을 유지</summary><div class="proof-body"><small>코드 기반 검토</small><p>섹터 집계 함수는 고정 ETF 목록을 순회해 행을 만든다. 한 종목이 빠져도 나머지 종목의 순위와 카드 전체를 계산할 수 있다.</p><p><b>대안과 제약</b> 시세 누락과 실제 등락률 0%가 같은 값으로 평균에 들어간다. 기준 지수가 상승한 날에는 응답이 빠진 섹터에 음의 상대강도가 붙는다.</p></div></details></section>
     <section class="mechanism-text" id="improvements"><h3>개선안과 검증 방법</h3><details class="proof mechanism-review" open><summary>점수 옆에 시세 수집 범위 표시</summary><div class="proof-body"><p>각 섹터와 지수에 실제 시세를 받았는지 기록하고, 카드에 ‘섹터 10/11 수신 · VIX 수신’처럼 표시한다. 수집 건수가 0이면 점수를 보류하는 상태도 비교해 볼 수 있다.</p><p><b>검증 방법</b> 전 종목 정상, XLK 한 종목 누락, 실제 보합, 전 종목 누락을 같은 시각의 가상 응답으로 재생한다. 보합과 누락을 구별하는지, 수신 건수와 카드 표시가 맞는지 확인한다.</p></div></details><details class="proof mechanism-review"><summary>등급 글자와 막대 색의 경계를 맞추기</summary><div class="proof-body"><p>현재 45점의 라벨은 BEARISH지만 진행 막대와 라벨 글자색은 중립색이다. 점수에서 얻은 등급 하나로 글자와 색을 함께 결정하는 방식을 비교한다.</p><p><b>검증 방법</b> 25·26, 45·46, 55·56, 75·76점을 카드에 넣어 경계 양쪽의 텍스트와 시각 상태를 함께 기록한다. 같은 점수의 의미가 표시 방식에 따라 달라지는지 확인한다.</p></div></details></section>

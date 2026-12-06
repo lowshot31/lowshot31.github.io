@@ -1,0 +1,75 @@
+.settlement-demo {
+  --recon-paper: var(--paper-j, Canvas);
+  --recon-panel: var(--panel, Canvas);
+  --recon-ink: var(--ink-j, CanvasText);
+  --recon-muted: var(--muted-j, GrayText);
+  --recon-line: var(--line-j, GrayText);
+  --recon-accent: var(--copper-j, LinkText);
+  max-width: 100%;
+  min-width: 0;
+  color: var(--recon-ink);
+  scroll-margin-top: 6rem;
+}
+.settlement-demo *, .settlement-demo *::after, .settlement-demo *::before { box-sizing: border-box; }
+.settlement-demo [hidden] { display: none !important; }
+.settlement-demo h2, .settlement-demo h3, .settlement-demo h4 { color: var(--recon-ink); }
+.settlement-demo h2 { margin: 0 0 .45rem; font-size: clamp(1.65rem,3.4vw,2.45rem); letter-spacing: -.055em; }
+.settlement-demo .recon-intro { max-width: 60ch; margin: 0 0 1.25rem; line-height: 1.7; color: var(--recon-muted); }
+.recon-picker { padding: 0; margin: 0 0 1.1rem; min-width: 0; border: 0; }
+.recon-picker legend, .recon-rows-heading h4, .recon-actions h4 { padding: 0; margin: 0 0 .45rem; font-size: .95rem; font-weight: 680; }
+.recon-picker > div, .recon-actions > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+.recon-picker label { position: relative; cursor: pointer; }
+.recon-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.recon-picker span, .recon-actions button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: .48rem .82rem;
+  border: 1px solid var(--recon-line); border-radius: 8px; color: var(--recon-ink); background: var(--recon-panel);
+  font: inherit; font-size: .9rem; font-weight: 600; line-height: 1.35;
+}
+.recon-picker input:checked + span { background: var(--recon-ink); color: var(--recon-paper); border-color: var(--recon-ink); }
+.recon-picker input:focus-visible + span, .recon-actions button:focus-visible, .recon-source summary:focus-visible { outline: 2px solid var(--recon-accent); outline-offset: 3px; }
+.recon-frame { min-width: 0; padding: clamp(15px,3vw,32px); background: var(--recon-panel); border: 1px solid var(--recon-line); border-top: 3px solid var(--recon-accent); border-radius: 3px 3px 14px 14px; }
+.recon-view-head, .recon-rows-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+.recon-revision, .recon-run, .recon-rows-heading small, .recon-transaction small, .recon-review-mark, .recon-row-note { color: var(--recon-muted); font-size: .78rem; }
+.recon-view-head h3 { margin: .3rem 0; font-size: clamp(1.3rem,2.75vw,2rem); letter-spacing: -.045em; }
+.recon-view-head h3 small { color: var(--recon-accent); font-size: .66em; white-space: nowrap; }
+.recon-description, .recon-bank, .recon-source p, .recon-actions p { margin: .5rem 0 1rem; font-size: .93rem; line-height: 1.65; }
+.recon-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 1rem 0 1.5rem; border-block: 1px solid var(--recon-line); font-variant-numeric: tabular-nums; }
+.recon-metrics > div { padding: .8rem .2rem; min-width: 0; }
+.recon-metrics dt, .recon-amounts dt { color: var(--recon-muted); font-size: .78rem; }
+.recon-metrics dd { margin: .2rem 0 0; font-size: clamp(1rem,1.9vw,1.5rem); font-weight: 680; overflow-wrap: anywhere; }
+.recon-metrics > div:last-child dd { color: var(--recon-accent); }
+.recon-rows, .recon-log { list-style: none; padding: 0; margin: 0; }
+.recon-row { display: grid; grid-template-columns: minmax(130px,1.15fr) minmax(180px,1.6fr) minmax(80px,.8fr); gap: .3rem 1rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--recon-line); }
+.recon-transaction b, .recon-transaction small, .recon-verdict strong, .recon-verdict span { display: block; }
+.recon-transaction b { font-size: .94rem; }
+.recon-verdict { font-size: .88rem; line-height: 1.55; text-align: right; }
+.recon-row[data-recon-status]:not([data-recon-status="matched"]) .recon-verdict strong { color: var(--recon-accent); }
+.recon-amounts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: .5rem; }
+.recon-amounts dd { margin: .2rem 0 0; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.recon-row-note, .recon-review-mark { grid-column: 1/-1; margin: 0; }
+.recon-bank { padding: .8rem .95rem; border-left: 2px solid var(--recon-accent); background: var(--soft, var(--recon-paper)); }
+.recon-bank b { margin-right: .4rem; }
+.recon-source { border-bottom: 1px solid var(--recon-line); }
+.recon-source summary { padding: .75rem 0; cursor: pointer; font-size: .87rem; font-weight: 600; }
+.recon-source ul { margin: .35rem 0 1rem; padding-left: 1.1rem; font-size: .87rem; }
+.recon-actions, .recon-history { margin-top: 1.3rem; }
+.recon-actions p { margin: 0 0 .65rem; color: var(--recon-muted); }
+.recon-actions .recon-error { margin-top: .5rem; color: var(--recon-accent); font-weight: 650; }
+.recon-actions button { cursor: pointer; }
+.recon-actions button:enabled:hover { border-color: var(--recon-accent); color: var(--recon-accent); }
+.recon-actions button:disabled { color: var(--recon-muted); background: var(--recon-paper); border-style: dashed; cursor: not-allowed; }
+.recon-log li { padding: .32rem 0; line-height: 1.5; color: var(--recon-muted); font-size: .84rem; }
+.recon-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 780px) {
+  .recon-row { grid-template-columns: minmax(0,1fr) auto; row-gap: .6rem; }
+  .recon-transaction { grid-column: 1; grid-row: 1; }
+  .recon-verdict { grid-column: 2; grid-row: 1; align-self: start; }
+  .recon-amounts { grid-column: 1/-1; }
+}
+@media (max-width: 460px) {
+  .recon-metrics { grid-template-columns: 1fr; padding: .45rem 0; }
+  .recon-metrics > div { display: flex; justify-content: space-between; align-items: baseline; padding: .25rem 0; gap: .5rem; }
+  .recon-metrics dd { margin: 0; }
+  .recon-actions button { width: 100%; }
+  .recon-picker span { min-height: 44px; }
+}

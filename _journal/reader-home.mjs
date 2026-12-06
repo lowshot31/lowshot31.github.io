@@ -2,6 +2,7 @@ import { architectures } from './architecture.mjs';
 import { projectProof, readings } from './reading.mjs';
 import { voryveQueueDemo } from './projects/voryve-queue.mjs';
 import { features, featureView } from './feature.mjs';
+import { voryveCode } from './source-code.mjs';
 
 const views = [['diagram', '설계도'], ['technology', '기술 선택'], ['examples', '동작 예시']];
 const projectUrl = project => 'projects/' + encodeURIComponent(project.slug) + '/';
@@ -54,7 +55,7 @@ function voryvePlayback(url, esc) {
   return `<section class="rd-playback"><h4 class="rd-question">다음 곡은 어디서 올까?</h4>
     <div class="rd-music-paths"><div><h5>지금 듣는 곡에서 자동재생</h5><p>Android는 현재 곡의 YouTube ID로 라디오 후보를 요청합니다. 다른 카탈로그의 곡은 제목과 가수로 기준 곡을 먼저 찾습니다. 후보 중 기존 대기열과 겹치는 곡을 거르고 가수별 한도를 적용해 다음 곡을 채웁니다.</p></div>
     <div><h5>한국 차트에서 곡 선택</h5><p>한국 차트에서 곡을 누르면 Apple Music 차트에 적힌 제목과 가수로 음악 검색을 엽니다. 검색 결과에서 곡을 고르면 재생 단계에서 음원 URL을 따로 찾습니다.</p></div></div>
-    ${voryveQueueDemo(esc)}
+    ${voryveQueueDemo(esc)}${voryveCode(esc,true)}
     <nav class="rd-related" aria-label="Voryve 기술 글에서 자세히 읽기"><h5>기술 글에서 더 읽기</h5><div>
       <a href="${url}#recommendation">추천과 대기열</a><a href="${url}#playback">음원 재생 경로</a><a href="${url}#improvements">개선 과제</a>
     </div></nav></section>`;

@@ -1,4 +1,5 @@
 import { voryveQueueDemo } from './voryve-queue.mjs';
+import { voryveCode } from '../source-code.mjs';
 
 const tag = '6ae163b82847a9355f09905c54759946b2d3c81c';
 const shared = 'shared/src/commonMain/kotlin/com/music/laya/';
@@ -26,7 +27,7 @@ export function voryvePlayback(esc) {
     ])}
     <p>일반 음악 라디오는 오디오 곡이 있으면 그 후보를 먼저 사용한다. Android에서 뮤직비디오로 시작했고 영상 후보가 3개 이상이면 영상끼리 이어 붙인다. 동일 ID는 한 번만 담고, ID가 달라도 정리한 제목이 같고 가수가 겹치면 같은 녹음으로 본다. 한쪽의 가수 정보가 비어 있으면 제목만으로도 합쳐질 수 있다.</p>
     <p>한 묶음에서 같은 가수는 통상 2곡까지다. 기존 목록 마지막 곡과 가수가 겹치는 후보에는 4곡까지 자리가 열린다. Android에서 ‘추천 반복 방지’를 켜면 세션 이력도 기존 목록에 포함된다. 아래 예제는 마지막 곡의 가수만 바꾸고 후보와 순서를 고정해 이 한도의 효과를 보여준다.</p>
-    ${voryveQueueDemo(esc)}
+    ${voryveQueueDemo(esc)}${voryveCode(esc)}
     <h3>홈과 빠른 추천의 출발점</h3>
     <p>일반 음악 홈은 YouTube Music이 돌려준 곡·믹스 묶음을 읽는다. Android에서는 기본 홈과 신곡·탐색 목록을 따로 요청해 준비된 묶음부터 표시한다. 로그인한 계정에는 최근 재생 기록을 최신순으로 모아 같은 곡 ID를 한 번만 남기고 앞쪽에 최대 20곡을 놓는다. 곡의 개인별 점수와 원래 순위를 정하는 기준은 공급자 내부에 있다.</p>
     <p>처음 쓰는 게스트에게는 계정의 최근 재생 목록이 없다. 데스크톱에서는 저장된 계정 확인이 끝난 뒤 홈을 열고, 계정이나 채널이 바뀌면 다시 요청한다. 연결을 복구한 실제 계정에서 개인 추천까지 돌아오는지는 RC5 배포 당시 미검증 항목이다.</p>

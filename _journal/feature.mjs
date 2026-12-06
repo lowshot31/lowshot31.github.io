@@ -2,6 +2,7 @@ import { noteEngine } from './projects/notes-engine.mjs';
 import { orchestraEngine } from './projects/orchestra-engine.mjs';
 import { gidneEngine } from './projects/gidne-engine.mjs';
 import { featurePreview } from './visuals.mjs';
+import { sourceCodeSection, caseCodeLinks } from './source-code.mjs';
 
 export const features = new Map([noteEngine,orchestraEngine,gidneEngine].map(feature => [feature.slug, feature]));
 
@@ -22,6 +23,7 @@ function scenarioLab(feature, esc, prefix) {
         <p class="mechanism-input"><strong>예시 입력</strong><span>${esc(input)}</span></p>
         <ol class="mechanism-trace">${trace.map(([stage,text])=>`<li><b>${esc(stage)}</b><span>${esc(text)}</span></li>`).join('')}</ol>
         <div class="mechanism-output"><strong>${esc(demo.artifact)}</strong>${meter}<ul>${lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ul><p>${esc(result)}</p></div>
+        ${caseCodeLinks(feature.slug,i,prefix==='mechanism'?'core-code':prefix+'-code',esc)}
       </div>`;
   });
   return `<figure class="mechanism-lab" id="${prefix}-example"><figcaption>${esc(demo.title)}</figcaption><p class="mechanism-caption">${esc(demo.caption)}</p>
@@ -46,8 +48,8 @@ export function featureView(feature,esc,home=false) {
   const sub = home ? 'h5' : 'h3';
   const details = feature.workings.map(({title,body})=>`<details class="proof mechanism-review"><summary>${esc(title)}</summary><div class="proof-body"><p>${esc(body)}</p></div></details>`).join('');
   return `<section class="mechanism${home?'':' case-section'}" id="${prefix}" aria-labelledby="${prefix}-heading">
-    <div class="mechanism-intro"><div><${heading} id="${prefix}-heading">${esc(feature.title)}</${heading}><p class="mechanism-lead">${esc(feature.lead)}</p><a class="mechanism-jump" href="#${prefix}-example">조건별 예시 비교 ↓</a></div>${home?featurePreview(feature.slug,esc):''}</div>
-    ${flowDiagram(feature,esc)}${scenarioLab(feature,esc,prefix)}
+    <div class="mechanism-intro"><div><${heading} id="${prefix}-heading">${esc(feature.title)}</${heading}><p class="mechanism-lead">${esc(feature.lead)}</p><a class="mechanism-jump" href="#${prefix}-example">조건별 예시 비교 ↓</a> <a class="mechanism-jump source-jump" href="#${home?prefix+'-code':'core-code'}">핵심 코드 ↓</a></div>${home?featurePreview(feature.slug,esc):''}</div>
+    ${flowDiagram(feature,esc)}${scenarioLab(feature,esc,prefix)}${sourceCodeSection(feature,esc,home)}
     <section class="mechanism-text"><${sub}>구현 세부 동작</${sub}>${details}</section>
     <section class="mechanism-text" id="${prefix}-decisions"><${sub}>왜 이 방식을 선택했나</${sub}>${reviews(feature,esc)}</section>
     <section class="mechanism-text" id="${home?prefix+'-improvements':'improvements'}"><${sub}>개선안과 검증 방법</${sub}>${experiments(feature,esc)}</section>

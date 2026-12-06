@@ -12,6 +12,7 @@ import { moreProjects } from './projects/more.mjs';
 import { otherProjects } from './projects/other.mjs';
 import { updateLab } from './lab-theme.mjs';
 import { features } from './feature.mjs';
+import { settlementPage } from './settlement-page.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const domain = 'https://lowshot31.github.io';
@@ -30,7 +31,7 @@ function documentFor({ title, description, path = '', content, type = 'home', im
 <script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
 <link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
-<script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
+${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {
   const target = resolve(root, path, 'index.html');
@@ -38,6 +39,7 @@ async function write(path, options) {
   await writeFile(target, documentFor({...options, path}));
 }
 await write('', {title:'lowshot Journal · 프로젝트 아카이브', description:'lowshot31이 만든 앱, 업무 자동화, 오픈소스 확장을 최신 공개 구현과 함께 읽는 프로젝트 아카이브.',content:atlasHome(projects,notes)});
+await write('lab/settlement/', {title:'일별 정산 차이 검토함 · 기업 업무 실험 | lowshot Journal',description:'승인과 부분취소를 거래별로 대조하는 합성 원장 실험과 기업 업무 오케스트레이션 후보 세 가지.',content:await settlementPage(esc),type:'settlement',image:'glass'});
 for (const [i, p] of projects.entries()) {
   await write('projects/'+p.slug+'/', {title:p.name+' · '+p.headline+' | lowshot Journal',description:p.summary,content:casePage(p,projects[(i+1)%projects.length]),type:'case',image:featured.includes(p.slug)?p.slug:'glass',featureStyles:features.has(p.slug)});
 }

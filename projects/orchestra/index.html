@@ -15,31 +15,85 @@
     <figure class="evidence-plate"><figcaption class="plate-heading"><span>Discord 시연 · 12초</span><small>2026.05.03 시연 기록</small></figcaption>
     <div class="plate-mat portrait"><video controls playsinline preload="none" poster="../../assets/projects/tutti-poster.webp" width="780" height="990" aria-label="Discord 스레드에 승인 결과와 다음 역할의 기획안이 이어지는 장면"><source src="../../assets/projects/tutti-handoff.mp4" type="video/mp4"><track kind="captions" srclang="ko" label="장면 설명" src="../../assets/projects/tutti-handoff.ko.vtt"></video></div>
     <p class="plate-caption">역할별 검토가 끝나면 인계 메시지에 산출물과 GitHub PR이 붙는다. 원본 영상에서 해당 스레드만 발췌했다. 촬영 빌드의 커밋은 미상이다.</p></figure></header>
-    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol><li><a href="#mechanism">기획 검토 흐름</a></li><li><a href="#mechanism-example">조건별 동작 예시</a></li><li><a href="#mechanism-decisions">설계 선택과 제약</a></li><li><a href="#improvements">개선안과 검증 방법</a></li><li><a href="#architecture">아키텍처 설계</a></li><li><a href="#technology">기술 선택과 검토</a></li><li><a href="#examples">동작 예시</a></li><li><a href="#project-story">기획 회의가 끝났을 때 개발자가 인수하는 것</a></li><li><a href="#part-1">“우주 공룡 게임”을 기획 회의에 올린다면</a></li><li><a href="#part-2">사람이 끼어들 순간을 위험도에 따라 바꿨다</a></li><li><a href="#part-3">기획서와 프로토타입의 내용을 따로 읽었다</a></li><li><a href="#sources">구현 근거</a></li></ol></nav>
+    <div class="case-layout wrap-j"><nav class="case-toc" aria-label="글 목차"><b>이 글에서</b><ol><li><a href="#mechanism">기획 검토 흐름</a></li><li><a href="#mechanism-example">조건별 동작 예시</a></li><li><a href="#core-code">핵심 코드</a></li><li><a href="#mechanism-decisions">설계 선택과 제약</a></li><li><a href="#improvements">개선안과 검증 방법</a></li><li><a href="#architecture">아키텍처 설계</a></li><li><a href="#technology">기술 선택과 검토</a></li><li><a href="#examples">동작 예시</a></li><li><a href="#project-story">기획 회의가 끝났을 때 개발자가 인수하는 것</a></li><li><a href="#part-1">“우주 공룡 게임”을 기획 회의에 올린다면</a></li><li><a href="#part-2">사람이 끼어들 순간을 위험도에 따라 바꿨다</a></li><li><a href="#part-3">기획서와 프로토타입의 내용을 따로 읽었다</a></li><li><a href="#sources">구현 근거</a></li></ol></nav>
     <div class="case-prose"><section class="mechanism case-section" id="mechanism" aria-labelledby="mechanism-heading">
-    <div class="mechanism-intro"><div><h2 id="mechanism-heading">검토가 끝난 기획은 언제 개발팀에 넘어갈까?</h2><p class="mechanism-lead">게임 디자이너가 초안을 쓰면 기술 검토자가 구현 범위를 짚고, 디자이너는 그 지적에 답한다. Tutti는 세 문서를 읽은 제품 책임자 역할의 판정에 따라 Discord에서 다음 단계를 연다. 기획자가 보내는 한 문장이 어느 파일까지 전달되는지 따라가 보자.</p><a class="mechanism-jump" href="#mechanism-example">조건별 예시 비교 ↓</a></div></div>
+    <div class="mechanism-intro"><div><h2 id="mechanism-heading">검토가 끝난 기획은 언제 개발팀에 넘어갈까?</h2><p class="mechanism-lead">게임 디자이너가 초안을 쓰면 기술 검토자가 구현 범위를 짚고, 디자이너는 그 지적에 답한다. Tutti는 세 문서를 읽은 제품 책임자 역할의 판정에 따라 Discord에서 다음 단계를 연다. 기획자가 보내는 한 문장이 어느 파일까지 전달되는지 따라가 보자.</p><a class="mechanism-jump" href="#mechanism-example">조건별 예시 비교 ↓</a> <a class="mechanism-jump source-jump" href="#core-code">핵심 코드 ↓</a></div></div>
     <figure class="mechanism-flow"><figcaption>기획 검토 흐름</figcaption><ol style="--stages:4"><li><span class="mechanism-port" aria-hidden="true"></span><b>디자이너와 기술 검토자</b><span>초안을 파일로 저장한다. 검토자는 초안을 읽고, 디자이너는 초안과 검토 의견을 함께 받아 답변을 쓴다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>제품 책임자</b><span>초안·검토·답변을 읽고 위험도를 적는다. 워크플로는 응답 마지막 줄부터 위험도 표식을 찾는다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>Discord 승인</b><span>낮은 위험은 즉시 진행하고, 중간 위험은 15초 동안 개입을 받는다. 높은 위험은 승인이나 수정 의견을 기다린다.</span></li><li><span class="mechanism-port" aria-hidden="true"></span><b>명세 작성과 인계</b><span>수정안과 최종 명세를 디스크에 쓰고 브라우저용 프로토타입을 만든다. GitHub를 연결한 경우 결과 파일을 브랜치에 올린 뒤 PR을 요청한다.</span></li></ol></figure><figure class="mechanism-lab" id="mechanism-example"><figcaption>같은 별자리 퍼즐을 네 번 검토하면</figcaption><p class="mechanism-caption">“60초 동안 같은 색 별 두 개를 합치는 퍼즐”을 공통 입력으로 둔다. 아래 사례는 판정 문구와 사용자 행동을 바꿔 공개 코드의 분기를 따라간 예시다.</p>
     <fieldset><legend>검토 상황</legend><div class="mechanism-choices"><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-1" aria-controls="mechanism-choice-1-result" checked><label for="mechanism-choice-1" id="mechanism-choice-1-label">낮은 위험</label>
       <div class="mechanism-state" id="mechanism-choice-1-result" role="region" aria-labelledby="mechanism-choice-1-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>제품 책임자가 RISK: LOW를 반환한다. 팀은 GitHub 연결을 설정하지 않았다.</span></p>
         <ol class="mechanism-trace"><li><b>판정</b><span>LOW를 읽고 대기 없이 최종화를 시작한다.</span></li><li><b>수정안</b><span>디자이너에게 초안과 검토 의견, 제품 책임자의 판단을 보낸다. 사람의 추가 의견은 비어 있다.</span></li><li><b>전달</b><span>명세와 프로토타입이 준비되면 Discord 인계 채널에 결과를 게시한다. GitHub 연결 조건은 충족되지 않는다.</span></li></ol>
         <div class="mechanism-output"><strong>실행 뒤 남는 것</strong><ul><li>승인 상태 · 대기 없이 자동 진행</li><li>final_game_spec.md · 최종 명세</li><li>game_schema.json · 원래 아이디어와 빈 개입 의견</li><li>game/index.html · 브라우저용 프로토타입의 시작 파일</li></ul><p>팀은 Discord에서 결과 위치를 확인한다. 이 실행에서는 PR 생성 단계를 건너뛴다.</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-1">낮은 위험이면 사람의 추가 의견 없이 진행한다</a><a href="#core-code-4">원래 아이디어와 수정 의견을 다른 필드에 남긴다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-2" aria-controls="mechanism-choice-2-result"><label for="mechanism-choice-2" id="mechanism-choice-2-label">수정 창을 연 사이</label>
       <div class="mechanism-state" id="mechanism-choice-2-result" role="region" aria-labelledby="mechanism-choice-2-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>판정은 MEDIUM이다. 10초에 수정 창을 열어 “첫 판을 30초로”라고 적고, 자동 진행이 시작된 뒤 제출한다.</span></p>
         <ol class="mechanism-trace"><li><b>10초</b><span>수정 버튼은 입력 창을 연다. 실행은 아직 대기 목록에 남아 있다.</span></li><li><b>15초</b><span>타이머가 대기 목록을 확인한다. 제출된 의견이 없어 빈 의견으로 최종화를 시작하고 실행을 목록에서 꺼낸다.</span></li><li><b>뒤늦은 제출</b><span>이미 꺼낸 실행을 다시 찾으면 진행 중인 기획이 없다는 안내로 돌아간다.</span></li></ol>
         <div class="mechanism-output"><strong>실행 뒤 남는 것</strong><ul><li>승인 상태 · 15초 만료로 자동 진행</li><li>game_schema.json에 최초 요청인 60초 퍼즐이 남는다.</li><li>human_intervention 값은 비어 있다.</li></ul><p>창을 열었던 사실은 검토 시간을 늘려 주지 않는다. 예시의 30초 제한은 이번 수정안의 입력에 들어가지 않는다.</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-2">수정 창을 여는 동안에도 타이머는 흐른다</a><a href="#core-code-3">대기 목록에서 꺼낸 승인은 다시 받을 수 없다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-3" aria-controls="mechanism-choice-3-result"><label for="mechanism-choice-3" id="mechanism-choice-3-label">기획자가 조건 수정</label>
       <div class="mechanism-state" id="mechanism-choice-3-result" role="region" aria-labelledby="mechanism-choice-3-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>판정은 HIGH다. 기획자가 “첫 판은 30초, 랭킹은 제외”를 제출한다.</span></p>
         <ol class="mechanism-trace"><li><b>대기</b><span>초안은 이미 저장돼 있다. 높은 위험에는 15초 뒤 자동으로 진행하는 분기가 없다.</span></li><li><b>개입</b><span>봇이 대기 중인 검토 단계를 꺼내고, 사람의 문장을 디자이너와 최종 명세 작성자에게 각각 전달한다.</span></li><li><b>기록</b><span>수정안과 최종 명세를 쓰고, 스키마에는 원래 요청과 개입 문장을 각각 저장한다.</span></li></ol>
         <div class="mechanism-output"><strong>실행 뒤 남는 것</strong><ul><li>승인 상태 · 운영자의 수정 의견 제출로 재개</li><li>source_idea → 60초 동안 같은 색 별 두 개를 합치는 퍼즐</li><li>human_intervention → 첫 판은 30초, 랭킹은 제외</li><li>round_2_revision.md → 의견이 전달된 뒤 생성한 수정안</li></ul><p>팀은 최초의 60초 요청과 뒤에 제출한 30초 조건을 대조할 수 있다. 생성된 명세가 그 조건을 지켰는지는 명세를 읽어 확인한다.</p></div>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-2">수정 창을 여는 동안에도 타이머는 흐른다</a><a href="#core-code-4">원래 아이디어와 수정 의견을 다른 필드에 남긴다</a></nav>
       </div><input class="mechanism-radio" type="radio" name="mechanism-choice" id="mechanism-choice-4" aria-controls="mechanism-choice-4-result"><label for="mechanism-choice-4" id="mechanism-choice-4-label">승인 전 봇 재시작</label>
       <div class="mechanism-state" id="mechanism-choice-4-result" role="region" aria-labelledby="mechanism-choice-4-label">
         <p class="mechanism-input"><strong>예시 입력</strong><span>검토가 “범위를 더 논의하자”로 끝나 위험도 표식이 없다. 사람이 결정하기 전에 봇 프로세스가 다시 시작된다.</span></p>
         <ol class="mechanism-trace"><li><b>판정 누락</b><span>위험도를 읽지 못해 HIGH로 처리한다. 자동 진행은 보류된다.</span></li><li><b>재시작</b><span>초안 파일은 남지만 새 봇의 대기 목록은 비어 있다. 검토 단계를 파일에서 복원하는 경로가 없다.</span></li><li><b>다음 실행</b><span>다시 시작 명령을 보내면 초안부터 검토를 수행한다.</span></li></ol>
         <div class="mechanism-output"><strong>실행 뒤 남는 것</strong><ul><li>중단 시점에 작성된 파일 · round_1_design.md</li><li>중단된 실행의 상태 · 승인 대기 정보는 메모리에서 소실</li></ul><p>저장된 초안으로 이전 기획을 읽을 수 있다. 이전 승인을 이어받으려면 실행 상태를 복원하는 기능이 필요하다.</p></div>
-      </div></div></fieldset></figure>
+        <nav class="case-code-links" aria-label="이 결과의 핵심 코드"><strong>이 결과의 코드</strong><a href="#core-code-3">대기 목록에서 꺼낸 승인은 다시 받을 수 없다</a></nav>
+      </div></div></fieldset></figure><section class="source-gallery" id="core-code"><h3>핵심 코드</h3>
+    <p class="source-version">lowshot31/Orchestra-Game-Spec · c0de4a7</p><details class="source-block" open><summary>낮은 위험이면 사람의 추가 의견 없이 진행한다</summary>
+      <div class="source-inside" id="core-code-1" tabindex="-1"><div class="source-caption"><b>Python</b><span>orchestra/discord_bot.py · L443–457</span></div>
+      <pre tabindex="0" aria-label="낮은 위험이면 사람의 추가 의견 없이 진행한다 코드"><code>        if risk == &quot;LOW&quot;:
+            # 자동 승인 — HITL 없이 바로 finalize
+            await publisher.send_message(
+                channel_name=workspace.runs_channel_name,
+                thread_name=workspace.run_thread_name,
+                content=(
+                    &quot;## ⚡ 자동 승인 (Risk: LOW)\n\n&quot;
+                    &quot;CEO가 위험도를 **LOW**로 평가했습니다. 자동으로 최종 명세 및 프로토타입 생성을 진행합니다.&quot;
+                ),
+            )
+            await interaction.followup.send(
+                f&quot;Run created: `{workspace.run_thread_name}` (Risk: LOW, 자동 승인)&quot;,
+                ephemeral=True,
+            )
+            await self._run_finalize(interaction, workspace.run_thread_name, &quot;&quot;)</code></pre>
+      <p>LOW 판정을 받으면 Discord에 자동 승인 사실을 알리고 최종화 함수를 호출한다. 세 번째 인수인 빈 문자열이 이번 별자리 퍼즐 기획에 추가 의견이 없다는 뜻이다.</p></div></details><details class="source-block"><summary>수정 창을 여는 동안에도 타이머는 흐른다</summary>
+      <div class="source-inside" id="core-code-2" tabindex="-1"><div class="source-caption"><b>Python</b><span>orchestra/discord_bot.py · L476–483</span></div>
+      <pre tabindex="0" aria-label="수정 창을 여는 동안에도 타이머는 흐른다 코드"><code>            # 15초 대기 후 pending_stages에 아직 남아있으면 (사용자가 버튼을 안 눌렀으면) 자동 승인
+            await asyncio.sleep(15)
+            if workspace.run_thread_name in self.pending_stages:
+                await self._run_finalize(interaction, workspace.run_thread_name, &quot;&quot;)
+
+        else:
+            # HIGH — 기존과 동일한 HITL 버튼 표시
+            view = InterventionView(self, workspace.run_thread_name)</code></pre>
+      <p>중간 위험의 15초가 지나면 실행 이름이 대기 목록에 남아 있는지 확인한다. 수정 창만 연 상태에서는 이름이 아직 남아 있어 빈 의견으로 최종화가 시작되고, 높은 위험 분기는 사람의 응답을 받을 화면을 만든다.</p></div></details><details class="source-block"><summary>대기 목록에서 꺼낸 승인은 다시 받을 수 없다</summary>
+      <div class="source-inside" id="core-code-3" tabindex="-1"><div class="source-caption"><b>Python</b><span>orchestra/discord_bot.py · L498–506</span></div>
+      <pre tabindex="0" aria-label="대기 목록에서 꺼낸 승인은 다시 받을 수 없다 코드"><code>    async def _run_finalize(self, interaction: discord.Interaction, run_key: str, intervention: str) -&gt; None:
+        if run_key not in self.pending_stages:
+            try:
+                await interaction.followup.send(&quot;진행 중인 기획이 없습니다. /tutti start 로 새로 시작하세요.&quot;, ephemeral=True)
+            except discord.errors.InteractionResponded:
+                pass
+            return
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        stage, workspace, env = self.pending_stages.pop(run_key)</code></pre>
+      <p>실행 이름이 없으면 진행 중인 기획이 없다는 안내를 보내고 종료한다. 타이머가 먼저 꺼낸 실행이나 봇 재시작으로 메모리 목록이 비워진 실행은 저장된 초안 파일이 있어도 이 승인 경로로 이어지지 않는다.</p></div></details><details class="source-block"><summary>원래 아이디어와 수정 의견을 다른 필드에 남긴다</summary>
+      <div class="source-inside" id="core-code-4" tabindex="-1"><div class="source-caption"><b>Python</b><span>orchestra/workflow.py · L324–332</span></div>
+      <pre tabindex="0" aria-label="원래 아이디어와 수정 의견을 다른 필드에 남긴다 코드"><code>    return {
+        &quot;title&quot;: &quot;Orchestra Generated Casual Game Spec&quot;,
+        &quot;source_idea&quot;: idea,
+        &quot;agent_mode&quot;: mode,
+        &quot;agent_preset&quot;: normalize_preset(preset),
+        &quot;project_instructions&quot;: project_instructions,
+        &quot;pipeline_progress&quot;: pipeline_progress or {},
+        &quot;session_target&quot;: &quot;short&quot;,
+        &quot;human_intervention&quot;: intervention,</code></pre>
+      <p>결과 스키마는 원래 요청을 source_idea에, 사람이 제출한 문장을 human_intervention에 저장한다. 높은 위험 사례에서는 최초의 60초 제한과 나중에 낸 30초 수정 조건이 각각 남아 둘을 대조할 수 있다.</p></div></details></section>
     <section class="mechanism-text"><h3>구현 세부 동작</h3><details class="proof mechanism-review"><summary>반론은 어느 역할까지 읽을까?</summary><div class="proof-body"><p>제품 책임자의 입력에는 디자이너의 반론 전문이 들어간다. 승인 후 수정안을 만드는 입력은 초안, 기술 검토, 제품 책임자 의견으로 다시 조립한다. 반론을 별도 항목으로 다시 보내지는 않지만 역할 간 메시지 기록에서는 읽을 수 있다.</p></div></details><details class="proof mechanism-review"><summary>최종본의 어떤 부분을 대조할 수 있을까?</summary><div class="proof-body"><p>최종 명세는 작성 역할이 생성하는 자유 형식 Markdown이다. 함께 쓰는 JSON은 원래 아이디어와 개입 의견을 그대로 보관한다. 반면 세션 목표와 기본 게임 루프에는 코드에 정해진 값이 들어간다. 새 기획에서 그 루프가 적합한지는 명세와 별도로 검토해야 한다.</p></div></details><details class="proof mechanism-review"><summary>GitHub가 응답하지 않으면?</summary><div class="proof-body"><p>봇은 로컬 파일 작성과 Discord 인계를 끝낸 뒤 GitHub 연결을 확인한다. 연결된 저장소에서는 실행 브랜치에 README, 명세, 스키마, 프로토타입을 파일 단위로 올린다. 그 뒤에야 PR을 요청하므로 중간에 오류가 나면 로컬 결과는 남고 원격에는 일부 파일만 올라갔을 수 있다.</p></div></details></section>
     <section class="mechanism-text" id="mechanism-decisions"><h3>왜 이 방식을 선택했나</h3><details class="proof mechanism-review" open><summary>검토와 명세 생성 사이에 인수 지점을 둔다</summary><div class="proof-body"><small>코드 기반 검토</small><p>검토 함수는 아이디어·초안·기술 검토·제품 책임자 의견·위험도를 한 객체에 담아 반환한다. 사람이 승인하면 이 객체로 수정안과 명세 작성을 시작해 같은 초안을 다시 생성할 필요가 없다.</p><p><b>대안과 제약</b> Discord의 대기 객체는 메모리에 있다. 한 프로세스 안에서는 앞 단계 결과를 그대로 넘길 수 있지만 재시작 뒤 같은 승인을 이어갈 수 없다.</p></div></details><details class="proof mechanism-review"><summary>실행 결과는 작업 스레드와 개발자용 PR로 나눈다</summary><div class="proof-body"><small>설계 문서</small><p>기획팀은 스레드에서 초안과 판단을 읽고, 개발팀은 실행별 브랜치의 명세와 프로토타입을 한 변경 단위로 살펴볼 수 있다. PR을 생성하는 코드는 기본 브랜치를 대상으로 검토 요청까지 수행한다.</p><p><b>대안과 제약</b> 로컬 산출물 생성, Discord 게시, GitHub 커밋은 서로 다른 작업이다. PR 생성에 실패하면 어느 파일까지 전달됐는지 브랜치와 로컬 파일을 대조해야 한다.</p></div></details></section>
     <section class="mechanism-text" id="improvements"><h3>개선안과 검증 방법</h3><details class="proof mechanism-review" open><summary>수정 중일 때는 타이머가 기다리도록</summary><div class="proof-body"><p>수정 창을 연 시점에 대기 상태를 ‘작성 중’으로 바꾸고, 타이머와 제출 처리가 한 번만 최종화할 수 있도록 상태 전환을 공유한다.</p><p><b>검증 방법</b> 중간 위험에서 10초에 창을 열고 16초에 제출한다. 제출한 의견이 한 번 반영되는지, 창을 열지 않은 실행은 15초 뒤에 진행하는지 함께 검증한다.</p></div></details><details class="proof mechanism-review"><summary>승인 단계부터 다시 시작할 수 있도록</summary><div class="proof-body"><p>실행 식별자, 검토 초안과 의견, 위험도와 승인 상태를 저장한다. 재시작했을 때 승인 대기 중인 실행을 읽어 동일한 검토 내용으로 이어간다.</p><p><b>검증 방법</b> 높은 위험의 초안을 만든 직후 봇을 재시작한다. 초안을 새로 생성하지 않고 의견을 한 번 반영하는지, 이미 완료한 실행은 다시 처리하지 않는지 확인한다.</p></div></details></section>

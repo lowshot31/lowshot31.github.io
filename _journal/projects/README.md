@@ -28,6 +28,10 @@ Voryve의 추천·음원 심층 해설은 `voryve-playback.mjs`, 가수별 한�
 
 Note Pilot의 노트 편집, Orchestra의 기획 검토, Gidne의 Market Pulse 집계는 홈과 상세 글이 같은 기능 해설 데이터를 읽는다. 그림과 조건별 예시, 기술 선택, 개선안의 주장별 출처와 검증 조건은 [Note Pilot](notes-engine-review.md), [Orchestra](orchestra-engine-review.md), [Gidne](gidne-engine-review.md)에 있다. 홈의 공유 주소는 `?project=<slug>&view=feature#projects`, 상세 글의 비교 예시는 `#mechanism-example`이다.
 
+세 프로젝트의 코드 원문은 [분기별 발췌](core-snippets.mjs), Voryve는 [Kotlin 발췌](voryve-snippets.mjs)에 있다. 리비전을 갱신할 때 표시한 시작 행부터 `code` 전체를 원문과 대조하고 해당 분기를 보여주는 예시 연결도 확인한다. 상세 글에서 `#core-code`로 바로 읽을 수 있다.
+
+다음 과제의 후보 비교는 [기업 사례 조사](../enterprise-research.mjs)에, 실행 가능한 합성 원장 실험은 [정산 모듈](../../lab/settlement/settlement.mjs)에 있다. 새 실험은 홈에서 대표 프로젝트 목록과 별도로 소개한다.
+
 새 글에도 `#technology`를 작성한다. 각 선택이 해결하는 요구, 대안과 그 비용, 버전을 고정한 원문을 함께 적는다. 문서가 당시 판단을 설명할 때는 ‘당시 설계 문서’, 코드로 선택의 효과를 해석한 경우에는 ‘코드 기반 검토’로 표시한다. 아키텍처나 기술 검토가 비어 있으면 빌드를 중단한다.
 
 저널의 대표 글과 목록 분리는 [GitHub Engineering](https://github.blog/engineering/), 짧은 소개에서 작업별 글로 이어지는 구성은 [Linear Now](https://linear.app/now)를 참고했다. 반투명 재질은 공용 탐색과 이미지 위 조작에 썼다. [Apple의 재질 가이드](https://developer.apple.com/videos/play/wwdc2025/219/)

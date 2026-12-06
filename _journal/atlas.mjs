@@ -41,6 +41,7 @@ export function atlasHome(projects, notes) {
   <figure class="feature-cover" aria-label="대표 프로젝트"><div class="lead-viewport">${covers.map(lead).join('')}</div>
     <figcaption><span>대표 프로젝트</span><div class="lead-controls" hidden><button type="button" aria-label="이전 대표 프로젝트" data-dir="-1">←</button><output aria-live="polite" aria-label="현재 대표 프로젝트">01 / 03</output><button type="button" aria-label="다음 대표 프로젝트" data-dir="1">→</button></div></figcaption></figure></section>
   ${readerHome(projects,esc)}
+  <aside class="enterprise-invite wrap-j" aria-label="다음 프로젝트 실험"><div><p>기업 업무 오케스트레이션</p><h2>일별 정산 차이 검토함</h2><span>주문은 하나인데 부분취소는 두 건이다. 두 원장에서 어떤 거래가 빠졌는지 찾아보자.</span></div><a href="lab/settlement/">실험 열기 <span aria-hidden="true">→</span></a></aside>
   <section id="notes" class="secondary-notes wrap-j"><div class="index-heading"><h2>개발 노트 <sup>${pad(notes.length)}</sup></h2><a href="lab/">PR 검토 데모 ↗</a></div>
     <ul>${notes.map(n=>`<li><a href="notes/${esc(n.slug)}/"><small>${esc(n.category)}</small><strong>${esc(n.title)}</strong><span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section></main>`;
 }
@@ -50,8 +51,8 @@ export function casePage(p, next) {
   const feature = features.get(p.slug);
   const featuredContent = feature ? featureView(feature,esc) : music ? voryvePlayback(esc) : '';
   const firstAction = feature ? ['#mechanism',feature.tab+' 흐름'] : music ? ['#recommendation','음악 추천과 재생'] : null;
-  const featureLinks = feature ? [['mechanism',feature.tab+' 흐름'],['mechanism-example','조건별 동작 예시'],['mechanism-decisions','설계 선택과 제약'],['improvements','개선안과 검증 방법']].map(([id,label])=>`<li><a href="#${id}">${esc(label)}</a></li>`).join('') : '';
-  const musicLinks = music ? [['recommendation','음악 추천 알고리즘'],['playback','음원 탐색과 재생'],['improvements','개선안과 검증 방법']].map(([id,label])=>`<li><a href="#${id}">${label}</a></li>`).join('') : '';
+  const featureLinks = feature ? [['mechanism',feature.tab+' 흐름'],['mechanism-example','조건별 동작 예시'],['core-code','핵심 코드'],['mechanism-decisions','설계 선택과 제약'],['improvements','개선안과 검증 방법']].map(([id,label])=>`<li><a href="#${id}">${esc(label)}</a></li>`).join('') : '';
+  const musicLinks = music ? [['recommendation','음악 추천 알고리즘'],['core-code','핵심 코드'],['playback','음원 탐색과 재생'],['improvements','개선안과 검증 방법']].map(([id,label])=>`<li><a href="#${id}">${label}</a></li>`).join('') : '';
   const anchors = p.sections.map((s,i)=>`<li><a href="#part-${i+1}">${esc(s.heading)}</a></li>`).join('');
   return `<main id="main" class="case-page tint-${esc(p.accent)}" tabindex="-1"><article>
     <div class="reading-line" aria-hidden="true" hidden></div>
