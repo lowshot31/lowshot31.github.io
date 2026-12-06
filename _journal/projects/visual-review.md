@@ -12,13 +12,11 @@
 | Crypto CS AI | 공개 n8n 그래프에서 상담 결과 이후 이관 경로 및 일반 응답의 비어 있는 출력을 확인했다. |
 | Qwen3-TTS API | 포크의 VoiceManager에서 보이스 ID별 프롬프트 조회와 재사용 분기를 도식화했다. |
 | Sell & Buy | OrderServiceImpl의 배송 이력 마지막 항목과 거래 완료 갱신 분기를 표시했다. |
-| CoinBot | 공개 모의 테스트의 가격 비교 기대값을 사용했다. 병합 표시가 남은 본체의 실행 결과와 구분했다. |
 | MultiCloud DevSecOps | Python 생성기의 합성 이벤트, JSON 출력, HTTP 202 집계 순서를 도식화했다. |
 | gstack for Antigravity | PowerShell 설치기의 워크플로 복사와 선택적 공통 규칙 백업 경로를 표시했다. |
 | 편의점 행사 상품 수집기 | [SimpleFuncs README의 출력 캡처](https://github.com/lowshot31/SimpleFuncs/blob/1d1dea0185574198d0ee2514c651f3909375c353/CrawlingConveienceStore/Readme.md)를 사용했다. 최신 정리본의 세 스크립트와 원본이 일치한다. |
 | 엑셀 카테고리 계층 변환 | [이전 SimpleFuncs 구현의 출력](https://github.com/lowshot31/SimpleFuncs/blob/1d1dea0185574198d0ee2514c651f3909375c353/category/README.md)을 계층 예시로 썼다. 정리본의 테스트 행 쓰기는 본문에서 따로 설명했다. |
 | 보석 게임 | [공개 oneGame README](https://github.com/lowshot31/SimpleFuncs/blob/1d1dea0185574198d0ee2514c651f3909375c353/oneGame/readme.md)에 첨부된 실제 플레이 화면이다. |
-| C 기초 연습 | cal_score.c의 입력 0~90을 간격 10으로 그렸다. 막대 높이는 점수이며 성능 측정치가 아니다. |
 
 ## 적용한 디자인
 

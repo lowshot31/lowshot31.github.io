@@ -17,7 +17,7 @@ const domain = 'https://lowshot31.github.io';
 const notes = [...codexNotes, queueNote, orchestraNote];
 const cases = [...productProjects, ...archiveProjects, ...moreProjects, ...otherProjects];
 const lead = ['note-pilot','voryve','orchestra','gidne','pre-dairy','crypto-cs-ai','qwen-tts-api'];
-const projects = [...lead.map(s=>cases.find(p=>p.slug===s)), ...cases.filter(p=>!lead.includes(p.slug) && p.slug !== 'c-practice'), ...cases.filter(p=>p.slug==='c-practice')];
+const projects = [...lead.map(s=>cases.find(p=>p.slug===s)), ...cases.filter(p=>!lead.includes(p.slug))];
 if (projects.some(p=>!p) || new Set(projects.map(p=>p.slug)).size !== cases.length) throw Error('프로젝트 목록과 주소를 확인하세요.');
 
 function documentFor({ title, description, path = '', content, type = 'home', image = 'note-pilot' }) {

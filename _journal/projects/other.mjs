@@ -1,5 +1,4 @@
 const qwen = 'https://github.com/lowshot31/Qwen3-TTS/blob/8ae96a40c59a8a565092186691af354da4cc376a/';
-const practice = 'https://github.com/lowshot31/lowshot31.github.io/blob/79e6eb30879302918cb190a92afb055719c5b0f3/';
 
 export const otherProjects = [
   {
@@ -22,22 +21,4 @@ export const otherProjects = [
     sources: [['포크에서 추가한 API 안내','README_API.md'],['등록과 생성 라우트','api/routes.py'],['보이스 저장과 프롬프트 캐시','api/voice_manager.py'],['문장 분할과 스트리밍','api/tts_service.py'],['상태 코드 검증','api/tests/test_api.py']].map(([label,path])=>({label,url:qwen+path})),
     limit: '공개 포크 기본 브랜치의 API 구현을 확인했다. dev-archive의 연동 문서는 같은 작업의 참고 자료다. 이번 검토에서 모델을 실행하거나 음질·지연 시간을 측정하지 않았다.',
   },
-  {
-    slug: 'c-practice', name: 'C 기초 연습', kind: '학습 기록', headline: '배열의 최댓값과 자연수의 경계',
-    story: {
-      heading: '종이에 값을 따라 쓰며 확인하는 세 가지 C 예제',
-      body: [
-        '이 저장소에 처음 남긴 C 연습에는 문자열 출력, 점수 배열의 최댓값 찾기, 자연수 연산이 있다. 가장 큰 예제의 구조를 이해하려면 점수 열 개를 한 줄로 놓고 현재까지 가장 큰 값을 옆에 적어 보면 된다.',
-        '소스의 입력은 0, 10, 20부터 90까지다. 첫 원소 0을 후보로 두고 10을 읽으면 후보가 10이 된다. 마지막 90을 읽었을 때 반환값은 90이다. 같은 연습 안의 자연수 뺄셈은 더 작은 수에서 더 큰 수를 빼면 0을 반환한다. 각 함수의 입력 범위와 경계에서 반환할 값을 읽는 데 초점을 뒀다.',
-      ],
-    },
-    summary: '이 블로그 저장소에 처음 남아 있던 C 파일에서 반복 범위와 산술 연산의 경계 처리를 읽었다.',
-    stack: ['C'], accent: 'gold', flow: ['점수 배열', '순차 비교', '최댓값 반환'],
-    sections: [
-      {heading:'첫 점수를 기준으로 삼기',body:['cal_score.c의 예제는 점수 열 개를 0부터 90까지 채운다. get_max_score는 첫 원소를 후보로 잡고 두 번째 원소부터 현재 후보와 비교한다. 덕분에 예제에 있는 값 하나를 출발점으로 삼아 한 번의 순회로 답을 찾는다. 첫 원소에 바로 접근하므로 호출자는 배열에 값이 하나 이상 있다는 조건을 지켜야 한다.']},
-      {heading:'연산이 범위를 넘는 순간',body:['Natnum.c에는 0, 다음 수, 동등 비교, 더하기와 빼기 함수가 있다. 빼기의 결과가 음수가 될 상황에는 0을 반환하고, 덧셈은 이 예제에서 정한 상한 10000을 넘으면 그 상한을 반환한다. 구조체에 연산을 가리킬 함수 포인터를 선언했지만 main에서 연결해 사용하는 예시는 남아 있지 않다.']},
-    ],
-    sources: [{label:'점수의 최댓값 찾기',url:practice+'cal_score.c'},{label:'자연수 연산 예제',url:practice+'Natnum.c'},{label:'첫 출력 예제',url:practice+'test.c'}],
-    limit:'저장소가 블로그로 바뀌기 전의 세 소스 파일을 확인했다. 함께 남은 실행 파일은 사용하지 않았다.',
-  }
 ];

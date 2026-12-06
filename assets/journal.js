@@ -60,6 +60,36 @@ if (plates.length && 'IntersectionObserver' in window) {
   plates.forEach(plate => observer.observe(plate));
 }
 const article = document.querySelector('.case-page article');
+const architecture = document.querySelector('.arch-figure');
+if (architecture) {
+  const routes = [...architecture.querySelectorAll('li[data-route]')];
+  const wires = [...architecture.querySelectorAll('[data-wire]')];
+  const nodes = [...architecture.querySelectorAll('[data-node]')];
+  let selection;
+  function selectRoute(route) {
+    selection = route;
+    for (const item of routes) {
+      item.querySelector('button').setAttribute('aria-pressed',String(item === route));
+    }
+    for (const wire of wires) {
+      const selected = wire.dataset.wire === route?.dataset.route;
+      wire.classList.toggle('is-selected',selected);
+      wire.classList.toggle('is-dimmed',Boolean(route) && !selected);
+    }
+    for (const node of nodes) {
+      node.classList.toggle('is-endpoint',node.dataset.node === route?.dataset.from || node.dataset.node === route?.dataset.to);
+    }
+  }
+  for (const route of routes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed','false');
+    button.append(...route.childNodes);
+    route.append(button);
+    button.addEventListener('click',()=>selectRoute(selection === route ? null : route));
+    button.addEventListener('keydown',event=>{if (event.key === 'Escape') selectRoute(null);});
+  }
+}
 if (article) {
   const line = article.querySelector('.reading-line');
   const chapters = [...article.querySelectorAll('.case-toc a')].map(link => ({

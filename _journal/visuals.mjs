@@ -48,10 +48,6 @@ const visuals = {
     graph: ['fork','배송사의 마지막 이벤트가 바꾸는 상태','OrderServiceImpl',
       ['배송 이력의 끝','마지막 이벤트의 상태 문구'],['배송 진행','운송 상태 비교·갱신'],['배달 완료','주문도 거래 완료로 갱신']],
   },
-  coinbot: {
-    graph: ['fork','어떤 분봉이 알림 후보에 남는가','모의 테스트의 기대 동작',
-      ['두 분봉 비교','마켓별 가격 변화율'],['변화율 조건 충족','해당 마켓을 결과에 포함'],['동일 가격 · 빈 응답','알림 후보에서 제외']],
-  },
   'cloud-log-lab': {
     graph: ['chain','로그 한 건을 출력하고 수집 접수를 센다','Python 로그 생성기',
       ['합성 이벤트 생성','배치당 100건'],['표준 출력','JSON 한 줄씩 기록'],['Datadog 전송','HTTP 202와 그 외 응답 집계']],
@@ -75,7 +71,6 @@ const visuals = {
     graph: ['chain','정답을 채우면 영상이 다음 장면을 연다','oneGame · 단계 전환',
       ['터치 종료','보석 위치와 정답 색 비교'],['단계 목표 달성','완료 영상 재생'],['다음 단계','영상 종료 이벤트로 전환']],
   },
-  'c-practice': { chart:true },
 };
 
 function photo([key,label,version,caption],e,detail) {
@@ -101,17 +96,11 @@ function graph([shape,title,version,...nodes],e) {
     <svg class="diagram-wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${wires[shape].map(d=>`<path d="${d}" pathLength="1"/>`).join('')}</svg>
     <ol>${nodes.map(([name,desc])=>`<li><b>${e(name)}</b><small>${e(desc)}</small></li>`).join('')}</ol></div></div></figure>`;
 }
-function chart() {
-  const scores=Array.from({length:10},(_,i)=>i*10);
-  return `<figure class="evidence-plate diagram-plate"><figcaption class="plate-heading"><span>코드 예제 시각화</span><small>cal_score.c · 79e6eb3</small></figcaption><div class="diagram-field">
-    <strong class="diagram-title">배열을 왼쪽부터 읽어 최댓값 90을 찾는다</strong>
-    <ol class="score-chart" aria-label="예제 점수 10개">${scores.map(n=>`<li><b>${n}</b><i aria-hidden="true" style="--value:${n}%"></i></li>`).join('')}</ol></div><p class="plate-caption">세로 막대는 소스에 지정된 점수다. 첫 값 0에서 출발해 더 큰 값을 만날 때마다 최댓값 후보를 바꾼다.</p></figure>`;
-}
 export function caseFigures(slug,e) {
   const v=visuals[slug];
   if(!v) throw Error('시각 자료 누락: '+slug);
   const diagram=v.graph?graph(v.graph,e):'';
-  const main=v.main?photo(v.main,e,false):v.chart?chart():diagram;
+  const main=v.main?photo(v.main,e,false):diagram;
   const detail=v.detail?photo(v.detail,e,true):v.main?diagram:'';
   return {main,detail};
 }
