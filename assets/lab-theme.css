@@ -1,0 +1,92 @@
+/* The blog resolves data-mode before paint. Without that script, follow the system setting. */
+html[data-journal-lab] { color-scheme: light dark; }
+html[data-journal-lab][data-mode="light"] { color-scheme: light; }
+html[data-journal-lab][data-mode="dark"] { color-scheme: dark; }
+
+html[data-journal-lab] {
+  --night: light-dark(#fcf8f5, #17161b);
+  --night-soft: light-dark(#fffdfb, #211f25);
+  --night-raised: light-dark(#f0e9e6, #2d2930);
+  --night-rule: light-dark(#c4b6b1, #594e58);
+  --night-ink: light-dark(#2c2024, #fff7f2);
+  --night-muted: light-dark(#5a4c54, #cdc2ca);
+  --primary: light-dark(#853e2c, #ffc09d);
+  --primary-hover: light-dark(#703422, #ffe0ca);
+  --primary-ink: light-dark(#fff9f6, #2c211c);
+  --paper: light-dark(#f5efec, #1b191e);
+  --white: light-dark(#fffdfb, #242126);
+  --ink: light-dark(#2b2428, #f7eff3);
+  --muted: light-dark(#60515b, #c6bac3);
+  --rule: light-dark(#d0c6c4, #574d55);
+  --quiet: light-dark(#ece4df, #393239);
+  --accent: light-dark(#853b29, #ffc09d);
+  --glow: light-dark(#e8c5b075, #873e296e);
+  --glow-alt: light-dark(#d8c8df60, #6b4f6638);
+  --grid: light-dark(#96778338, #bc9d9d35);
+  --shadow: light-dark(#462e3524, #100d118c);
+  --shine: light-dark(#ffffffa8, #ffffff36);
+  --glass-solid: light-dark(#f1e9e7, #2c292d);
+  --glass-a: light-dark(#fbf5f1ed, #3a343be6);
+  --glass-b: light-dark(#ece3e4ea, #211f24d9);
+  --glass-surface-a: light-dark(#fff9f4d9, #4b4049cd);
+  --glass-surface-b: light-dark(#eadfdfde, #211d24d4);
+  --glass-guard: light-dark(#fbf7f2cb, #17151c98);
+  --glass-guard-scrolled: light-dark(#fcf8f2ed, #17151cdf);
+  --glass-edge: light-dark(#9d8c8a, #bda8b377);
+  --glass-hairline: light-dark(#fff9f3ac, #fff0e319);
+  --glass-bright: light-dark(#ffffffc9, #ffe6d056);
+  --glass-light: light-dark(#fffaf39f, #ffccba45);
+  --glass-lowlight: light-dark(#613d4d1f, #100c123e);
+  --glass-pocket: light-dark(#6f4d5611, #100b145c);
+  --glass-select-top: light-dark(#fffdfbf0, #ffecdd3b);
+  --glass-select-bottom: light-dark(#ede1d8ec, #eed4dc1a);
+  --glass-drop: light-dark(#5f394724, #0d0b1052);
+  --active: light-dark(#9f685425, #ffe0cb24);
+  --copper-sheen: light-dark(#994c36, #ffe6d0);
+  --copper-base: light-dark(#703321, #e9a17c);
+  --copper-edge: light-dark(#703b2b, #ffdbbf);
+  --copper-shadow: light-dark(#8c462837, #b85f4463);
+  --focus: light-dark(#7c3c27, #ffc09d);
+  --good: light-dark(#245183, #b8d8ff);
+  --good-edge: light-dark(#4471a7, #759bd0);
+  --wait: light-dark(#75460c, #ffd79c);
+  --error: light-dark(#8d2f35, #ffb7aa);
+  --good-wash: light-dark(#24518312, #8bbcff22);
+  --error-wash: light-dark(#a0354212, #ffa99819);
+  --wait-wash: light-dark(#8b5a1c15, #ffd79c1a);
+  --chart: light-dark(#984528, #f2a580);
+  --chart-before: light-dark(#736574, #ad9eac);
+  --case-wash: light-dark(#f4e5db, #3e302e);
+  --horizon-line: light-dark(#8e6c7c3c, #c6a2a134);
+  --orbit-line: light-dark(#955a3c56, #ffcca447);
+  --orbit-glint: light-dark(#e0aa865c, #ffad785b);
+  --accent-text: light-dark(#87442f, #ffd5bb);
+}
+
+/* Disabled controls stay readable on both glass and opaque surfaces. */
+html[data-journal-lab] .button:disabled {
+  color: var(--night-muted);
+  background: var(--night-raised);
+  border: 1px dashed var(--night-rule);
+  box-shadow: none;
+  opacity: 1;
+}
+.lab-sitebar {
+  color: var(--night-ink);
+  background: var(--night-soft);
+  border-bottom: 1px solid var(--night-rule);
+  font-size: .85rem;
+}
+.lab-sitebar-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 12px; min-height: 48px; padding-block: 2px; }
+.lab-sitebar a, .lab-sitebar label { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; }
+.lab-sitebar a { text-decoration: none; font-weight: 650; }
+.lab-sitebar a:hover { color: var(--primary); text-decoration: underline; }
+.lab-sitebar label { color: var(--night-muted); }
+.lab-sitebar select {
+  font: inherit; color: var(--night-ink); background: var(--night-raised);
+  border: 1px solid var(--night-rule); border-radius: 10px; padding: 4px 7px; min-height: 36px;
+}
+@media (pointer: coarse) { .lab-sitebar select { min-height: 44px; } }
+@media (forced-colors: active) {
+  html[data-journal-lab] .button:disabled { border-color: GrayText; color: GrayText; }
+}

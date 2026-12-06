@@ -1,0 +1,22 @@
+(() => {
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme:dark)');
+  const selects = [...document.querySelectorAll('[data-theme-select]')];
+  function apply(value) {
+    const choice = ['light','dark'].includes(value) ? value : 'auto';
+    root.dataset.theme = choice;
+    root.dataset.mode = choice === 'auto' ? (media.matches ? 'dark':'light') : choice;
+    for (const select of selects) select.value = choice;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.mode === 'dark' ? '#1a191f':'#f8f6f2');
+  }
+  apply(root.dataset.theme);
+  for (const select of selects) {
+    select.closest('label')?.removeAttribute('hidden');
+    select.addEventListener('change', () => {
+      apply(select.value);
+      try { localStorage.setItem('lowshot-journal-theme', select.value); } catch {}
+    });
+  }
+  media.addEventListener('change', () => { if (root.dataset.theme === 'auto') apply('auto'); });
+  addEventListener('storage', e => { if (e.key === 'lowshot-journal-theme' || e.key === null) apply(e.newValue); });
+})();

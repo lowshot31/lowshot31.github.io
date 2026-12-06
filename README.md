@@ -1,5 +1,5 @@
 # lowshot31.github.io
 
-[Workbench Journal](https://lowshot31.github.io/)은 개인용 Codex 작업 관제실을 설계하며 읽은 코드와 다음 실험을 기록하는 개발 블로그입니다. [PR 검토 데모](https://lowshot31.github.io/lab/)에서 병렬 검토와 선택 재시도를 브라우저로 체험할 수 있습니다.
+[lowshot Journal](https://lowshot31.github.io/)은 lowshot31의 공개 프로젝트를 최신 구현 단위로 묶은 개발 블로그입니다. [프로젝트 목록](https://lowshot31.github.io/#projects)에서 이름이나 기술로 검색하고, 프로젝트별 흐름·구현 결정·검토 범위와 원본 커밋을 확인할 수 있습니다. [개발 노트](https://lowshot31.github.io/#notes)에는 AX Workbench 설계 글과 PR 검토 시뮬레이터가 있습니다.
 
-글을 추가하거나 수정할 때는 [작성·빌드 안내와 근거 자료](_journal/README.md)를 참고하세요.
+빌드는 저장소 루트에서 `node _journal/build.mjs`로 실행합니다. [공개 저장소 조사 및 중복 선정 기준](_journal/projects/README.md)과 [기존 개발 노트 안내](_journal/README.md)에 편집 위치와 근거를 기록했습니다.
