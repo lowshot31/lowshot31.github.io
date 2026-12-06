@@ -11,7 +11,7 @@ const brand = `<span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b>
 export function header(base) {
   return `<a class="j-skip" href="#main">본문으로 건너뛰기</a><header class="folio-nav"><div class="wrap-j">
   <a class="folio-brand" href="${base}" aria-label="lowshot Journal 홈">${brand}</a>
-  <nav aria-label="주 메뉴"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a>${themePicker}</nav></div></header>`;
+  <nav aria-label="주 메뉴"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a><a href="${base}study/x-plore/">학습 로드맵</a>${themePicker}</nav></div></header>`;
 }
 export function footer(base) {
   return `<footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="${base}">${brand}</a><nav aria-label="푸터"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a><a href="#top">맨 위로 ↑</a></nav></div></footer>`;
@@ -40,6 +40,7 @@ export function atlasHome(projects, notes) {
   <a class="archive-link" href="#projects">전체 프로젝트 <span aria-hidden="true">↓</span></a></div>
   <figure class="feature-cover" aria-label="대표 프로젝트"><div class="lead-viewport">${covers.map(lead).join('')}</div>
     <figcaption><span>대표 프로젝트</span><div class="lead-controls" hidden><button type="button" aria-label="이전 대표 프로젝트" data-dir="-1">←</button><output aria-live="polite" aria-label="현재 대표 프로젝트">01 / 03</output><button type="button" aria-label="다음 대표 프로젝트" data-dir="1">→</button></div></figcaption></figure></section>
+  <aside class="enterprise-invite wrap-j" aria-label="학습 로드맵"><div><p>X-Plore 학습 아틀라스</p><h2>공부의 순서를 그리다.</h2><span>929개 자료를 탐색하고, 개발 기초부터 RAG와 에이전트까지 8단계로 연결합니다.</span></div><a href="study/x-plore/">학습 로드맵 열기</a></aside>
   ${readerHome(projects,esc)}
   <aside class="enterprise-invite wrap-j" aria-label="다음 프로젝트 실험"><div><p>기업 업무 오케스트레이션</p><h2>일별 정산 차이 검토함</h2><span>주문은 하나인데 부분취소는 두 건이다. 두 원장에서 어떤 거래가 빠졌는지 찾아보자.</span></div><a href="lab/settlement/">실험 열기 <span aria-hidden="true">→</span></a></aside>
   <section id="notes" class="secondary-notes wrap-j"><div class="index-heading"><h2>개발 노트 <sup>${pad(notes.length)}</sup></h2><a href="lab/">PR 검토 데모 ↗</a></div>

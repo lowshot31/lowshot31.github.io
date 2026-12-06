@@ -324,3 +324,6 @@ body { color:var(--ink-j); background:var(--paper-j) }
 @media(prefers-reduced-motion:no-preference) {
   .arch-node,.arch-wire { transition:opacity .2s,border-color .2s,box-shadow .2s }
 }
+
+/* Study navigation: allow the shared header to reflow on small screens. */
+@media(max-width:700px){.folio-nav>.wrap-j{flex-wrap:wrap;justify-content:center;gap:8px;padding-block:12px}.folio-nav nav{width:100%;flex-wrap:wrap;justify-content:center;gap:12px}.folio-nav nav>a{min-height:36px;display:inline-flex;align-items:center}.folio-nav .theme-picker{margin-left:0}}

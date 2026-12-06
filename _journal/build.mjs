@@ -13,6 +13,7 @@ import { otherProjects } from './projects/other.mjs';
 import { updateLab } from './lab-theme.mjs';
 import { features } from './feature.mjs';
 import { settlementPage } from './settlement-page.mjs';
+import { buildXplore } from './xplore-page.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const domain = 'https://lowshot31.github.io';
@@ -47,4 +48,5 @@ for (const post of notes) {
   await write('notes/'+post.slug+'/', {title:post.title+' · lowshot Journal',description:post.deck,content:articleBody(post,notes),type:'note',image:'glass'});
 }
 await updateLab(root);
+await buildXplore(root);
 console.log(`프로젝트 ${projects.length}편, 기존 개발 노트 ${notes.length}편, 홈과 데모를 빌드했습니다.`);
