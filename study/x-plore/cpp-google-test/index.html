@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ GoogleTest 입문: 테스트, 단언과 실행 | X-Plore 학습실</title><meta name="description" content="C++ 테스트 프레임워크를 빌드하고 실패 단언의 차이, 테스트 케이스 구성과 CI 연결을 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-google-test/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>C++ GoogleTest 입문: 테스트, 단언과 실행</h1><p>C++ 테스트 프레임워크를 빌드하고 실패 단언의 차이, 테스트 케이스 구성과 CI 연결을 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>GoogleTest는 C++ 코드를 위한 xUnit 계열 테스트 프레임워크다. 테스트 함수는 <code>TEST(suite, name)</code>으로 등록하고, 테스트 실행기가 자동 발견해 수행한다. 비교 단언은 기대값과 실제값을 비교하며, 실패했을 때 현재 테스트를 즉시 중단할지 다른 검증도 이어갈지 구분한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>테스트 suite와 case를 선언한다.</li>
+<li><code>ASSERT_*</code>와 <code>EXPECT_*</code>의 실행 차이를 설명한다.</li>
+<li>동작을 여러 입력·경계·오류 조건으로 검증한다.</li>
+<li>테스트 바이너리를 빌드 및 실행하고 CI에 연결한다.</li>
+</ul>
+<h2 id="시작하기">시작하기</h2><p>GoogleTest를 프로젝트 의존성에 포함한 뒤 테스트 대상 라이브러리와 테스트를 연결한다. 오래된 문서처럼 저장소를 직접 빌드해 정적 라이브러리를 복사할 수도 있지만, 유지보수 프로젝트는 CMake의 <code>FetchContent</code>, 패키지 매니저 또는 프로젝트가 이미 쓰는 의존성 관리 방식을 우선한다. C++ 표준과 GoogleTest 버전 호환성은 프로젝트 설정에서 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;gtest/gtest.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> a</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> b</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> b; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">TEST</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(AddTest, HandlesPositiveAndNegativeInputs) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    EXPECT_EQ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), </span><span style="color:#005CC5;--shiki-dark:#79B8FF">5</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    EXPECT_EQ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    EXPECT_EQ</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> argc</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">char**</span><span style="color:#E36209;--shiki-dark:#FFAB70"> argv</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">testing</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">InitGoogleTest</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">argc, argv);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> RUN_ALL_TESTS</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>대부분의 프로젝트는 <code>gtest_main</code>을 링크해 직접 main을 작성하지 않는다. 예시는 테스트 등록과 runner 호출 원리를 보여준다. 실제 <code>add</code>가 오버플로 가능하다면 입력 범위와 자료형 계약을 먼저 정의해야 한다.</p>
+<h2 id="assert와-expect">ASSERT와 EXPECT</h2><p><code>EXPECT_EQ</code> 실패는 현재 테스트를 실패 처리하지만 다음 assertion도 실행한다. <code>ASSERT_EQ</code> 실패는 현재 테스트 함수만 즉시 중단한다. 이후 코드가 선행 조건에 의존하면 ASSERT로 잘못된 상태 접근을 막는다. 여러 독립 검증을 모아 진단하려면 EXPECT가 적절하다.</p>
+<table>
+<thead>
+<tr>
+<th>선택</th>
+<th>적절한 상황</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ASSERT_*</code></td>
+<td>포인터/리소스 생성이 실패해 뒤 단계가 안전하지 않음</td>
+</tr>
+<tr>
+<td><code>EXPECT_*</code></td>
+<td>독립된 여러 속성에서 실패 정보를 한 번에 보고 싶음</td>
+</tr>
+</tbody></table>
+<p>테스트는 좋은 이름, 한 목적, 명확한 준비·실행·검증 흐름을 가진다. 특정 예시뿐 아니라 경계값과 실패 조건을 더한다. 시간·파일·네트워크 의존은 테스트마다 격리하고 정리한다.</p>
+<h2 id="실습과-답">실습과 답</h2><p><code>parse()</code>가 잘못된 입력에서 null을 반환한다. 거부 사례와 올바른 입력에서 크기가 3인 사례를 어떻게 검증하는가?</p>
+<p><strong>답:</strong> 거부 사례는 <code>EXPECT_EQ(obj, nullptr)</code>로 끝낸다. 올바른 입력을 검증하는 별도 사례에서는 <code>ASSERT_NE(obj, nullptr)</code>로 객체가 있을 때만 다음 줄을 실행하게 하고 <code>EXPECT_EQ(obj-&gt;size(), 3)</code>으로 크기를 확인한다. <code>EXPECT_NE</code>를 사용하면 비교 실패 후에도 다음 줄이 실행된다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>test suite</strong>: 관련 테스트 케이스를 묶는 이름 공간/그룹.</li>
+<li><strong>test case</strong>: 하나의 독립 동작 검증 단위.</li>
+<li><strong>assertion</strong>: 기대 조건과 실제 결과를 비교하는 검증 문장.</li>
+<li><strong>테스트 runner</strong>: 테스트 탐색·실행·결과 출력을 담당하는 도구.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/146916815">GoogleTest 설치, TEST, ASSERT/EXPECT</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../re2-regex-to-dfa/">← 이전 글<span>RE2의 정규식 처리 흐름: API에서 DFA까지</span></a><a href="../chat-client-service-boundaries-and-model/">다음 글 →<span>채팅 클라이언트 설계 노트: 서비스 경계와 데이터 모델</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#시작하기">시작하기</a><a href="#assert와-expect">ASSERT와 EXPECT</a><a href="#실습과-답">실습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

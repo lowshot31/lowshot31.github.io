@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C 빌드 파이프라인과 전처리기, 파일 입출력 | X-Plore 학습실</title><meta name="description" content="전처리부터 링커까지의 단계와 매크로 위험, FILE 스트림의 수명을 실습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/c-build-preprocessor-and-files/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 실습 교재</p><h1>C 빌드 파이프라인과 전처리기, 파일 입출력</h1><p>전처리부터 링커까지의 단계와 매크로 위험, FILE 스트림의 수명을 실습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>세 원문은 C 프로그램이 소스에서 실행 파일로 이어지는 단계, 전처리기 지시문, 파일 스트림을 다룬다. 실제 컴파일러는 세부 최적화와 중간 표현이 다를 수 있지만 기본 흐름을 익히면 오류 위치와 빌드 문제를 분류하기 쉽다.</p>
+<h2 id="1-전처리-컴파일-어셈블-링크">1. 전처리 → 컴파일 → 어셈블 → 링크</h2><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>핵심 작업</th>
+<th>흔한 문제</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>전처리</td>
+<td><code>#include</code>, 매크로, 조건부 컴파일 처리</td>
+<td>헤더 순환, 잘못된 매크로, 누락된 include guard</td>
+</tr>
+<tr>
+<td>컴파일</td>
+<td>구문·형식 검사 및 번역</td>
+<td>문법 오류, 선언 불일치, 진단 경고</td>
+</tr>
+<tr>
+<td>어셈블</td>
+<td>어셈블리 명령을 목적 파일로 변환</td>
+<td>아키텍처·어셈블러 차이</td>
+</tr>
+<tr>
+<td>링크</td>
+<td>목적 파일과 라이브러리의 심볼 연결 및 재배치</td>
+<td>정의되지 않은 심볼, 중복 정의, 잘못된 라이브러리 순서</td>
+</tr>
+</tbody></table>
+<p>다중 파일 C 프로젝트에서 헤더에는 보통 선언을, <code>.c</code> 파일에는 한 번만 정의되는 구현을 둔다.</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">/* math_ops.h */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#ifndef</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> MATH_OPS_H</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> MATH_OPS_H</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> a</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> b</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#endif</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">/* math_ops.c */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "math_ops.h"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> add</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> a</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> b</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> b; }</span></span></code></pre></div><p>헤더 선언과 구현 시그니처가 다르면 컴파일 또는 링크에서 문제가 나타날 수 있다. 빌드 경계를 기억하고 원인 단계부터 좁힌다.</p>
+<h2 id="2-매크로와-조건부-컴파일">2. 매크로와 조건부 컴파일</h2><p>단순 치환 매크로에는 괄호를 충분히 써야 한다. 인자를 여러 번 평가할 수 있는 매크로는 부수 효과를 가진 표현식에 위험하다.</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> SQUARE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#E36209;--shiki-dark:#FFAB70">x</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) ((x) </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (x))</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> SQUARE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#D73A49;--shiki-dark:#F97583"> +</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // (3 + 1) * (3 + 1)</span></span></code></pre></div><p><code>SQUARE(i++)</code>는 <code>((i++) * (i++))</code>로 펼쳐진다. 곱셈 피연산자 사이에는 두 변경의 평가 순서를 정하는 관계가 없어 동작이 정의되지 않는다. 결과와 증가 횟수를 예측할 수 없다. 상수에는 <code>const</code>나 열거형 상수를, 함수 동작에는 인자를 한 번 평가하는 실제 함수를 우선 사용한다.</p>
+<p>문자열화 <code>#</code>와 토큰 결합 <code>##</code>은 생성 코드를 이해하기 어렵게 만들 수 있어 좁은 범위에서 사용한다. <code>#if</code>·<code>#ifdef</code>는 플랫폼별 구현과 기능 플래그를 제어한다. 동일 헤더 중복 포함을 막는 include guard 또는 지원 환경에서 <code>#pragma once</code>를 사용한다. 매크로로 인해 오류가 난 경우 전처리 결과를 출력해 실제 컴파일러 입력을 확인할 수 있다.</p>
+<h2 id="3-파일과-스트림">3. 파일과 스트림</h2><p>프로그램의 파일 처리는 저장 장치의 파일 이름과 C 런타임의 스트림(<code>FILE *</code>)이라는 추상화를 연결한다. <code>fopen</code> 결과가 <code>NULL</code>인지 확인하고, 모든 성공한 스트림은 <code>fclose</code>로 닫는다. <code>fgets</code>는 줄 단위 텍스트 입력, <code>fread</code>/<code>fwrite</code>는 바이트 블록 입력·출력에 쓸 수 있다. 반환 개수와 <code>ferror</code>·<code>feof</code> 상태를 확인해 오류와 정상 종료를 구분한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">FILE </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8">fp </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fopen</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"notes.txt"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"r"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (fp </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> NULL</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"notes.txt"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> EXIT_FAILURE;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">char</span><span style="color:#E36209;--shiki-dark:#FFAB70"> line</span><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">256</span><span style="color:#24292E;--shiki-dark:#E1E4E8">];</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">while</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">fgets</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(line, </span><span style="color:#D73A49;--shiki-dark:#F97583">sizeof</span><span style="color:#E36209;--shiki-dark:#FFAB70"> line</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, fp) </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> NULL</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    fputs</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(line, stdout);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ferror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(fp)) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"read notes.txt"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">fclose</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(fp);</span></span></code></pre></div><p>상대 경로가 실행 위치(working directory)에 따라 달라진다는 점, 바이너리 데이터는 텍스트 인코딩 처리와 다르다는 점도 함께 확인한다.</p>
+<h2 id="4-연습과-해설">4. 연습과 해설</h2><p><strong>문제 1.</strong> <code>undefined reference to add</code>가 링크 단계에서 보인다. 먼저 무엇을 확인할까?</p>
+<p><strong>답.</strong> <code>add</code>의 선언이 아니라 실제 정의가 포함된 목적 파일이 링크 명령에 들어가는지, 함수 이름과 시그니처·외부 연결이 일치하는지 본다.</p>
+<p><strong>문제 2.</strong> <code>#define INC(x) ((x)+1)</code>를 <code>INC(i++)</code>에 써도 되는가?</p>
+<p><strong>답.</strong> 이 정의에서는 한 번 평가하지만, 일반 매크로는 인자 반복 평가 가능성이 있으므로 부수 효과가 있는 인자를 넘기지 않는 규칙이 안전하다. 함수로 바꾸면 평가 횟수가 명확해진다.</p>
+<p><strong>문제 3.</strong> 파일을 성공적으로 열었는데도 <code>fgets</code>가 <code>NULL</code>일 수 있다. 어떻게 구별할까?</p>
+<p><strong>답.</strong> EOF인지 읽기 오류인지 <code>feof(fp)</code>와 <code>ferror(fp)</code>로 확인하고, 항상 스트림을 닫는다.</p>
+<h2 id="핵심-용어">핵심 용어</h2><ul>
+<li><strong>목적 파일</strong>: 링크 전에 생성되는 기계 코드와 심볼 정보가 담긴 파일.</li>
+<li><strong>심볼</strong>: 함수·변수 같은 프로그램 이름을 오브젝트 간에 연결하는 식별 정보.</li>
+<li><strong>전처리</strong>: 컴파일 전에 헤더 포함과 매크로 등을 처리하는 단계.</li>
+<li><strong>부수 효과</strong>: 변수 변경·입출력처럼 단순 값 계산 외에 프로그램 상태를 바꾸는 동작.</li>
+<li><strong>스트림</strong>: 파일과 프로그램 사이 입출력을 추상화한 C 런타임 객체.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/137523757">137523757 — C 编译和链接</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/137623054">137623054 — 预处理详解</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/137513306">137513306 — C 文件操作</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../nimble-freertos-event-concurrency/">← 이전 글<span>NimBLE와 FreeRTOS: 이벤트, 임계 구역, 지연 타이머</span></a><a href="../linked-list-patterns-and-js-filter/">다음 글 →<span>연결 리스트 문제를 포인터 불변식으로 푸는 법</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-전처리-컴파일-어셈블-링크">1. 전처리 → 컴파일 → 어셈블 → 링크</a><a href="#2-매크로와-조건부-컴파일">2. 매크로와 조건부 컴파일</a><a href="#3-파일과-스트림">3. 파일과 스트림</a><a href="#4-연습과-해설">4. 연습과 해설</a><a href="#핵심-용어">핵심 용어</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

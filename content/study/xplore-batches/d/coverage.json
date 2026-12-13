@@ -1,0 +1,2743 @@
+{
+  "scope": {
+    "catalogIndexes": [
+      600,
+      928
+    ],
+    "count": 329
+  },
+  "categoryClusters": [
+    {
+      "catalogIndexes": [
+        600,
+        613
+      ],
+      "label": "Linux 기초·프로세스·쉘·개발 도구",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        614,
+        654
+      ],
+      "label": "운영체제·커널·네트워크·클라우드 기초",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        655,
+        689
+      ],
+      "label": "쉘·블록체인·C#/.NET·Rust·Go",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        690,
+        706
+      ],
+      "label": "Python·이미지 처리·PyTorch·SAM2",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        707,
+        723
+      ],
+      "label": "3D 데이터·이미지 포맷·프로그래밍 기초",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        724,
+        862
+      ],
+      "label": "자료구조·알고리즘·LeetCode 풀이",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        863,
+        875
+      ],
+      "label": "C++·RPC 구현·설계 패턴",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        876,
+        885
+      ],
+      "label": "코드 리뷰·Git·CLI 프로젝트",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        886,
+        915
+      ],
+      "label": "기술 독서·과학·컴퓨터 시스템 노트",
+      "basis": "catalog title only; body coverage not implied"
+    },
+    {
+      "catalogIndexes": [
+        916,
+        928
+      ],
+      "label": "FFI·C 언어·메모리·파일·전처리",
+      "basis": "catalog title only; body coverage not implied"
+    }
+  ],
+  "bodyRead": [
+    {
+      "id": "140248453",
+      "catalogIndex": 600,
+      "title": "【Linux详解】进程等待 | 非阻塞轮询",
+      "url": "https://lvynote.blog.csdn.net/article/details/140248453",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "140236406",
+      "catalogIndex": 601,
+      "title": "【Linux】进程创建和终止 | slab分配器",
+      "url": "https://lvynote.blog.csdn.net/article/details/140236406",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "140062785",
+      "catalogIndex": 602,
+      "title": "【Linux详解】进程地址空间",
+      "url": "https://lvynote.blog.csdn.net/article/details/140062785",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "139969942",
+      "catalogIndex": 603,
+      "title": "【Linux】进程优先级 | 环境变量",
+      "url": "https://lvynote.blog.csdn.net/article/details/139969942",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "139963964",
+      "catalogIndex": 604,
+      "title": "【Linux详解】进程的状态 | 运行 阻塞 挂起 | 僵尸和孤儿状态",
+      "url": "https://lvynote.blog.csdn.net/article/details/139963964",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "139922838",
+      "catalogIndex": 605,
+      "title": "【Linux】进程 | 控制块pcb | task_struct | 创建子进程fork",
+      "url": "https://lvynote.blog.csdn.net/article/details/139922838",
+      "status": "body_read",
+      "chapter": "process-lifecycle.md"
+    },
+    {
+      "id": "139899213",
+      "catalogIndex": 606,
+      "title": "【Linux详解】冯诺依曼架构 | 操作系统设计 | 斯坦福经典项目Pintos",
+      "url": "https://lvynote.blog.csdn.net/article/details/139899213",
+      "status": "body_read",
+      "chapter": "systems-and-buffering.md"
+    },
+    {
+      "id": "139869351",
+      "catalogIndex": 607,
+      "title": "【Linux详解】缓冲区优化 | 进度条的实现 | Linux下git 的上传",
+      "url": "https://lvynote.blog.csdn.net/article/details/139869351",
+      "status": "body_read",
+      "chapter": "systems-and-buffering.md"
+    },
+    {
+      "id": "139856443",
+      "catalogIndex": 608,
+      "title": "【Linux必备工具】自动化构建工具makefile的使用详解",
+      "url": "https://lvynote.blog.csdn.net/article/details/139856443",
+      "status": "body_read",
+      "chapter": "linux-build-tools.md"
+    },
+    {
+      "id": "139837077",
+      "catalogIndex": 609,
+      "title": "【Linux工具】yum软件包管理器与Vim编辑器的高效运用",
+      "url": "https://lvynote.blog.csdn.net/article/details/139837077",
+      "status": "body_read",
+      "chapter": "linux-build-tools.md"
+    },
+    {
+      "id": "139767569",
+      "catalogIndex": 610,
+      "title": "深入解析Linux权限管理：从基本原理到应用",
+      "url": "https://lvynote.blog.csdn.net/article/details/139767569",
+      "status": "body_read",
+      "chapter": "linux-commandline.md"
+    },
+    {
+      "id": "139739336",
+      "catalogIndex": 611,
+      "title": "【Linux命令行】从时间管理-＞文件查找压缩的指令详解",
+      "url": "https://lvynote.blog.csdn.net/article/details/139739336",
+      "status": "body_read",
+      "chapter": "linux-commandline.md"
+    },
+    {
+      "id": "139706097",
+      "catalogIndex": 612,
+      "title": "【探索Linux命令行】从基础指令到高级管道操作的介绍与实践",
+      "url": "https://lvynote.blog.csdn.net/article/details/139706097",
+      "status": "body_read",
+      "chapter": "linux-commandline.md"
+    },
+    {
+      "id": "139645777",
+      "catalogIndex": 613,
+      "title": "探索交互的本质：从指令到界面的演进与Linux基础指令的深入剖析",
+      "url": "https://lvynote.blog.csdn.net/article/details/139645777",
+      "status": "body_read",
+      "chapter": "linux-commandline.md"
+    },
+    {
+      "id": "154386849",
+      "catalogIndex": 614,
+      "title": "computer operating system",
+      "url": "https://lvynote.blog.csdn.net/article/details/154386849",
+      "status": "body_read",
+      "chapter": "os-scheduling-fundamentals.md"
+    },
+    {
+      "id": "151255507",
+      "catalogIndex": 615,
+      "status": "body_read",
+      "title": "[bat-cli] 打印机 | src/printer.rs",
+      "url": "https://lvynote.blog.csdn.net/article/details/151255507",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "151254949",
+      "catalogIndex": 616,
+      "status": "body_read",
+      "title": "[bat-cli] 行范围处理 | LineRanges对象",
+      "url": "https://lvynote.blog.csdn.net/article/details/151254949",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "151229084",
+      "catalogIndex": 617,
+      "status": "body_read",
+      "title": "[bat-cli] 语法映射 | SyntaxMapping",
+      "url": "https://lvynote.blog.csdn.net/article/details/151229084",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "151217459",
+      "catalogIndex": 618,
+      "status": "body_read",
+      "title": "[bat-cli] 输出处理 | OutputType 和 OutputHandle",
+      "url": "https://lvynote.blog.csdn.net/article/details/151217459",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "151217422",
+      "catalogIndex": 619,
+      "status": "body_read",
+      "title": "[bat-cli] 输入管理 | 自定义 Input 票据",
+      "url": "https://lvynote.blog.csdn.net/article/details/151217422",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "151187782",
+      "catalogIndex": 620,
+      "status": "body_read",
+      "title": "[bat-cli] docs | 控制器",
+      "url": "https://lvynote.blog.csdn.net/article/details/151187782",
+      "chapter": "bat-cli-rendering-pipeline.md"
+    },
+    {
+      "id": "150952172",
+      "catalogIndex": 621,
+      "status": "body_read",
+      "title": "多线程与 C++20 semaphore 顺序打印",
+      "url": "https://lvynote.blog.csdn.net/article/details/150952172",
+      "chapter": "concurrency-bugs-semaphore-ordering.md"
+    },
+    {
+      "id": "147595131",
+      "catalogIndex": 622,
+      "status": "body_read",
+      "title": "[minilibc] 库文件的调用放置",
+      "url": "https://lvynote.blog.csdn.net/article/details/147595131",
+      "chapter": "posix-libc-application-ecosystem.md"
+    },
+    {
+      "id": "147594713",
+      "catalogIndex": 623,
+      "status": "body_read",
+      "title": "[OS] POSIX C库介绍",
+      "url": "https://lvynote.blog.csdn.net/article/details/147594713",
+      "chapter": "posix-libc-application-ecosystem.md"
+    },
+    {
+      "id": "147240105",
+      "catalogIndex": 624,
+      "status": "body_read",
+      "title": "[OS] mmap | fd是什么 | inode机制 | vfs封装",
+      "url": "https://lvynote.blog.csdn.net/article/details/147240105",
+      "chapter": "linux-virtual-memory-mmap-vdso.md"
+    },
+    {
+      "id": "147232638",
+      "catalogIndex": 625,
+      "status": "body_read",
+      "title": "[OS] vDSO + vvar",
+      "url": "https://lvynote.blog.csdn.net/article/details/147232638",
+      "chapter": "linux-virtual-memory-mmap-vdso.md"
+    },
+    {
+      "id": "146902215",
+      "catalogIndex": 626,
+      "status": "body_read",
+      "title": "[Linux_OS] core dump | session | 守护进程daemon",
+      "url": "https://lvynote.blog.csdn.net/article/details/146902215",
+      "chapter": "linux-core-dumps-sessions-daemons.md"
+    },
+    {
+      "id": "146414243",
+      "catalogIndex": 627,
+      "status": "body_read",
+      "title": "[OS with AI_2] 硬件视角 | OS是如何启动的 | firmware",
+      "url": "https://lvynote.blog.csdn.net/article/details/146414243",
+      "chapter": "firmware-boot-chain.md"
+    },
+    {
+      "id": "146413689",
+      "catalogIndex": 628,
+      "status": "body_read",
+      "title": "[OS] BIOS-MBR启动 | 引导扇区签名",
+      "url": "https://lvynote.blog.csdn.net/article/details/146413689",
+      "chapter": "firmware-boot-chain.md"
+    },
+    {
+      "id": "145862035",
+      "catalogIndex": 629,
+      "title": "[OS] 基于RR（Round Robin）算法的CPU调度",
+      "url": "https://lvynote.blog.csdn.net/article/details/145862035",
+      "status": "body_read",
+      "chapter": "os-scheduling-fundamentals.md"
+    },
+    {
+      "id": "153687056",
+      "catalogIndex": 630,
+      "title": "[云计算] Classic Network-->VPC: 用SDN和Overlay实现隔离",
+      "url": "https://lvynote.blog.csdn.net/article/details/153687056",
+      "status": "body_read",
+      "chapter": "virtual-networking.md"
+    },
+    {
+      "id": "151403148",
+      "catalogIndex": 631,
+      "title": "[邮件服务器core] 安全通信(SSL/TLS) | OpenSSL库管理 | 服务端安全SECURITY.md",
+      "url": "https://lvynote.blog.csdn.net/article/details/151403148",
+      "status": "body_read",
+      "chapter": "tls-and-security-policy.md"
+    },
+    {
+      "id": "150554954",
+      "catalogIndex": 632,
+      "status": "body_read",
+      "title": "[Polly智能维护网络] 弹性上下文 | ResiliencePropertyKey",
+      "url": "https://lvynote.blog.csdn.net/article/details/150554954",
+      "chapter": "polly-outcome-predicates-context.md"
+    },
+    {
+      "id": "150532153",
+      "catalogIndex": 633,
+      "status": "body_read",
+      "title": "[Polly智能维护网络] 谓词构建器 | 链式组合 | 响应结果",
+      "url": "https://lvynote.blog.csdn.net/article/details/150532153",
+      "chapter": "polly-outcome-predicates-context.md"
+    },
+    {
+      "id": "150532019",
+      "catalogIndex": 634,
+      "status": "body_read",
+      "title": "[Polly智能维护网络] Outcome<TResult> | 结果封装",
+      "url": "https://lvynote.blog.csdn.net/article/details/150532019",
+      "chapter": "polly-outcome-predicates-context.md"
+    },
+    {
+      "id": "150532530",
+      "catalogIndex": 635,
+      "title": "[Linux] 网络中的 `tun` 模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/150532530",
+      "status": "body_read",
+      "chapter": "virtual-networking.md"
+    },
+    {
+      "id": "150530904",
+      "catalogIndex": 636,
+      "title": "[Polly智能维护网络] 弹性管道 | 弹性管道构建器 | new | Add | .Build()",
+      "url": "https://lvynote.blog.csdn.net/article/details/150530904",
+      "status": "body_read",
+      "chapter": "dotnet-resilience-pipelines.md"
+    },
+    {
+      "id": "150529781",
+      "catalogIndex": 637,
+      "title": "[Polly智能维护网络] 网络重试原理 | 弹性策略",
+      "url": "https://lvynote.blog.csdn.net/article/details/150529781",
+      "status": "body_read",
+      "chapter": "dotnet-resilience-pipelines.md"
+    },
+    {
+      "id": "149256770",
+      "catalogIndex": 638,
+      "status": "body_read",
+      "title": "Rust ＆ Linux Kernel | 论优雅语言",
+      "url": "https://lvynote.blog.csdn.net/article/details/149256770",
+      "chapter": "posix-libc-application-ecosystem.md"
+    },
+    {
+      "id": "148903167",
+      "catalogIndex": 639,
+      "status": "body_read",
+      "title": "[Linux kernel] Visualinux 内核可视化 | CFS进程调度器",
+      "url": "https://lvynote.blog.csdn.net/article/details/148903167",
+      "chapter": "visualinux-kernel-state-visualization.md"
+    },
+    {
+      "id": "148746862",
+      "catalogIndex": 640,
+      "status": "body_read",
+      "title": "[Linux_core] 虚拟文件 | procfs | devfs | 上下文",
+      "url": "https://lvynote.blog.csdn.net/article/details/148746862",
+      "chapter": "storage-drivers-virtual-files.md"
+    },
+    {
+      "id": "148932279",
+      "catalogIndex": 641,
+      "status": "body_read",
+      "title": "[OS_27] 现代应用程序架构 | Full System Emulation | VM | Docker",
+      "url": "https://lvynote.blog.csdn.net/article/details/148932279",
+      "chapter": "virtual-machines-containers-emulation.md"
+    },
+    {
+      "id": "148825654",
+      "catalogIndex": 642,
+      "status": "body_read",
+      "title": "[OS_26] 计算机系统安全 | CIA原则 | 侧信道攻击",
+      "url": "https://lvynote.blog.csdn.net/article/details/148825654",
+      "chapter": "os-security-cia-sidechannels.md"
+    },
+    {
+      "id": "148747212",
+      "catalogIndex": 643,
+      "status": "body_read",
+      "title": "[OS_21] 存储设备原理",
+      "url": "https://lvynote.blog.csdn.net/article/details/148747212",
+      "chapter": "storage-drivers-virtual-files.md"
+    },
+    {
+      "id": "148604401",
+      "catalogIndex": 644,
+      "status": "body_read",
+      "title": "[OS_20] 设备和驱动程序 | GPIO | IPP | PCIe总线 | ioctl",
+      "url": "https://lvynote.blog.csdn.net/article/details/148604401",
+      "chapter": "storage-drivers-virtual-files.md"
+    },
+    {
+      "id": "148425184",
+      "catalogIndex": 645,
+      "status": "body_read",
+      "title": "[OS_17] 并发 Bugs",
+      "url": "https://lvynote.blog.csdn.net/article/details/148425184",
+      "chapter": "concurrency-bugs-semaphore-ordering.md"
+    },
+    {
+      "id": "147854204",
+      "catalogIndex": 646,
+      "status": "body_read",
+      "title": "[OS_12] 构建应用生态",
+      "url": "https://lvynote.blog.csdn.net/article/details/147854204",
+      "chapter": "posix-libc-application-ecosystem.md"
+    },
+    {
+      "id": "147595702",
+      "catalogIndex": 647,
+      "status": "body_read",
+      "title": "[OS_9] C 标准库和实现 | musl libc | offset",
+      "url": "https://lvynote.blog.csdn.net/article/details/147595702",
+      "chapter": "posix-libc-application-ecosystem.md"
+    },
+    {
+      "id": "147504785",
+      "catalogIndex": 648,
+      "status": "body_read",
+      "title": "[OS_8] 终端和 UNIX Shell | 会话和进程组 | sigaction | dash",
+      "url": "https://lvynote.blog.csdn.net/article/details/147504785",
+      "chapter": "unix-terminal-sessions-objects.md"
+    },
+    {
+      "id": "147375295",
+      "catalogIndex": 649,
+      "status": "body_read",
+      "title": "[OS_7] 访问操作系统对象 | offset | FHS | Handle",
+      "url": "https://lvynote.blog.csdn.net/article/details/147375295",
+      "chapter": "unix-terminal-sessions-objects.md"
+    },
+    {
+      "id": "147234886",
+      "catalogIndex": 650,
+      "status": "body_read",
+      "title": "[OS_6] 进程的地址空间 | mmap vs malloc",
+      "url": "https://lvynote.blog.csdn.net/article/details/147234886",
+      "chapter": "linux-virtual-memory-mmap-vdso.md"
+    },
+    {
+      "id": "146901510",
+      "catalogIndex": 651,
+      "title": "[OS_5] 程序和进程 | fork | execve | 浅谈win的api",
+      "url": "https://lvynote.blog.csdn.net/article/details/146901510",
+      "status": "body_read",
+      "chapter": "process-as-state-machine.md"
+    },
+    {
+      "id": "146571966",
+      "catalogIndex": 652,
+      "title": "[OS_4] 数学视角 | 多状态 | 模型检查器 | 程序验证(math)",
+      "url": "https://lvynote.blog.csdn.net/article/details/146571966",
+      "status": "body_read",
+      "chapter": "process-as-state-machine.md"
+    },
+    {
+      "id": "146463711",
+      "catalogIndex": 653,
+      "title": "RISC-V: 固件与操作系统引导 | eg OpenSBI | 借助AI注释项目代码",
+      "url": "https://lvynote.blog.csdn.net/article/details/146463711",
+      "status": "body_read",
+      "chapter": "riscv-firmware-boot.md"
+    },
+    {
+      "id": "146268205",
+      "catalogIndex": 654,
+      "title": "[OS with AI_1 ] 计算机：无情的执行指令的机器 | 工具",
+      "url": "https://lvynote.blog.csdn.net/article/details/146268205",
+      "status": "body_read",
+      "chapter": "process-as-state-machine.md"
+    },
+    {
+      "id": "152136300",
+      "catalogIndex": 655,
+      "title": "9.27 枚举|前缀和dp|正则shell",
+      "url": "https://lvynote.blog.csdn.net/article/details/152136300",
+      "status": "body_read",
+      "chapter": "shell-and-patterns.md"
+    },
+    {
+      "id": "147541022",
+      "catalogIndex": 656,
+      "title": "[Shell_1] shell/py/lua | 概述 | 调用 | 语法 | 变量",
+      "url": "https://lvynote.blog.csdn.net/article/details/147541022",
+      "status": "body_read",
+      "chapter": "shell-and-patterns.md"
+    },
+    {
+      "id": "151902970",
+      "catalogIndex": 657,
+      "title": "[bitcoin白皮书_2] 隐私 | 计算",
+      "url": "https://lvynote.blog.csdn.net/article/details/151902970",
+      "status": "body_read",
+      "chapter": "bitcoin-p2p-consensus.md"
+    },
+    {
+      "id": "151902893",
+      "catalogIndex": 658,
+      "title": "[bitcoin白皮书_1] 时间戳服务器 | 简化支付验证",
+      "url": "https://lvynote.blog.csdn.net/article/details/151902893",
+      "status": "body_read",
+      "chapter": "bitcoin-p2p-consensus.md"
+    },
+    {
+      "id": "149140499",
+      "catalogIndex": 659,
+      "title": "[Cyclone] docs | 主程序逻辑 | 地址解码器 | P2PKH地址",
+      "url": "https://lvynote.blog.csdn.net/article/details/149140499",
+      "status": "body_read",
+      "chapter": "crypto-hash-and-curve-concepts.md"
+    },
+    {
+      "id": "149154432",
+      "catalogIndex": 660,
+      "title": "[Cyclone] 椭圆曲线点 | Secp256k1曲线运算 | 批量模逆运算",
+      "url": "https://lvynote.blog.csdn.net/article/details/149154432",
+      "status": "body_read",
+      "chapter": "crypto-hash-and-curve-concepts.md"
+    },
+    {
+      "id": "149141407",
+      "catalogIndex": 661,
+      "title": "[Cyclone] 哈希算法 | SIMD优化哈希计算 | 大数运算 (Int类)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149141407",
+      "status": "body_read",
+      "chapter": "crypto-hash-and-curve-concepts.md"
+    },
+    {
+      "id": "148973322",
+      "catalogIndex": 662,
+      "title": "web3 docs|元宇宙",
+      "url": "https://lvynote.blog.csdn.net/article/details/148973322",
+      "status": "body_read",
+      "chapter": "web3-and-metaverse.md"
+    },
+    {
+      "id": "147287756",
+      "catalogIndex": 663,
+      "title": "[区块链lab2] 构建具备加密功能的Web服务端",
+      "url": "https://lvynote.blog.csdn.net/article/details/147287756",
+      "status": "body_read",
+      "chapter": "flask-crypto-and-blockchain-lab.md"
+    },
+    {
+      "id": "147258392",
+      "catalogIndex": 664,
+      "title": "[区块链] 持久化运行区块链 | 并通过HTTP访问",
+      "url": "https://lvynote.blog.csdn.net/article/details/147258392",
+      "status": "body_read",
+      "chapter": "flask-crypto-and-blockchain-lab.md"
+    },
+    {
+      "id": "153924215",
+      "catalogIndex": 665,
+      "title": "简易银行系统->多线程高并发",
+      "url": "https://lvynote.blog.csdn.net/article/details/153924215",
+      "status": "body_read",
+      "chapter": "concurrency-and-monitoring.md"
+    },
+    {
+      "id": "152946658",
+      "catalogIndex": 666,
+      "title": "[C# starter-kit] Domain Entities | AuditableEntity基类 | 跟踪变化 | 软删除",
+      "url": "https://lvynote.blog.csdn.net/article/details/152946658",
+      "status": "body_read",
+      "chapter": "dotnet-cqrs-and-auditing.md"
+    },
+    {
+      "id": "152946190",
+      "catalogIndex": 667,
+      "title": "[C# starter-kit] 命令/查询职责分离CQRS | MediatR |",
+      "url": "https://lvynote.blog.csdn.net/article/details/152946190",
+      "status": "body_read",
+      "chapter": "dotnet-cqrs-and-auditing.md"
+    },
+    {
+      "id": "152945526",
+      "catalogIndex": 668,
+      "title": "[C# starter-kit] 身份验证与授权 Identity & JWT",
+      "url": "https://lvynote.blog.csdn.net/article/details/152945526",
+      "status": "body_read",
+      "chapter": "dotnet-cqrs-and-auditing.md"
+    },
+    {
+      "id": "152944844",
+      "catalogIndex": 669,
+      "title": "[C# starter-kit] Blazor EntityTable 组件 | 预构建",
+      "url": "https://lvynote.blog.csdn.net/article/details/152944844",
+      "status": "body_read",
+      "chapter": "dotnet-cqrs-and-auditing.md"
+    },
+    {
+      "id": "150777370",
+      "catalogIndex": 670,
+      "title": "Selfdrived 大规模数据监控技术架构",
+      "url": "https://lvynote.blog.csdn.net/article/details/150777370",
+      "status": "body_read",
+      "chapter": "concurrency-and-monitoring.md"
+    },
+    {
+      "id": "149469982",
+      "catalogIndex": 671,
+      "title": "异步解决一切问题 |消息队列 |减少嵌套 |hadoop |rabbitmq |postsql",
+      "url": "https://lvynote.blog.csdn.net/article/details/149469982",
+      "status": "body_read",
+      "chapter": "concurrency-and-monitoring.md"
+    },
+    {
+      "id": "149433836",
+      "catalogIndex": 672,
+      "title": "程序设计.",
+      "url": "https://lvynote.blog.csdn.net/article/details/149433836",
+      "status": "body_read",
+      "chapter": "rust-learning-roadmap.md"
+    },
+    {
+      "id": "146717051",
+      "catalogIndex": 673,
+      "title": "[一定能看懂的] 进程管理 | 等待进程 | Waitpid | status | pid重用",
+      "url": "https://lvynote.blog.csdn.net/article/details/146717051",
+      "status": "body_read",
+      "chapter": "process-as-state-machine.md"
+    },
+    {
+      "id": "155129760",
+      "catalogIndex": 674,
+      "title": "[lc_rs] reconstruction",
+      "url": "https://lvynote.blog.csdn.net/article/details/155129760",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153797471",
+      "catalogIndex": 675,
+      "title": "[lc-rs] 树|建桥贪心",
+      "url": "https://lvynote.blog.csdn.net/article/details/153797471",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153786409",
+      "catalogIndex": 676,
+      "title": "[lc-rs]",
+      "url": "https://lvynote.blog.csdn.net/article/details/153786409",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153753406",
+      "catalogIndex": 677,
+      "title": "[lc-rs] 双指针",
+      "url": "https://lvynote.blog.csdn.net/article/details/153753406",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153740389",
+      "catalogIndex": 678,
+      "title": "如何从小白变成rust糕手",
+      "url": "https://lvynote.blog.csdn.net/article/details/153740389",
+      "status": "body_read",
+      "chapter": "rust-learning-roadmap.md"
+    },
+    {
+      "id": "153730121",
+      "catalogIndex": 679,
+      "title": "list",
+      "url": "https://lvynote.blog.csdn.net/article/details/153730121",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153710118",
+      "catalogIndex": 680,
+      "title": "[lc-rs] tree",
+      "url": "https://lvynote.blog.csdn.net/article/details/153710118",
+      "status": "body_read",
+      "chapter": "algorithm-patterns-rust.md"
+    },
+    {
+      "id": "153709442",
+      "catalogIndex": 681,
+      "title": "[lc-rs] swap|lev_dist源码",
+      "url": "https://lvynote.blog.csdn.net/article/details/153709442",
+      "status": "body_read",
+      "chapter": "rust-algorithms-and-python-copy.md"
+    },
+    {
+      "id": "148683776",
+      "catalogIndex": 682,
+      "title": "[游戏实时地图] 游戏状态 | 小地图渲染器 | 钩子基础设施",
+      "url": "https://lvynote.blog.csdn.net/article/details/148683776",
+      "status": "body_read",
+      "chapter": "realtime-map-architecture.md"
+    },
+    {
+      "id": "148672013",
+      "catalogIndex": 683,
+      "title": "[游戏实时地图] 地图数据 | 兴趣点数据 | 虚幻引擎SDK接口",
+      "url": "https://lvynote.blog.csdn.net/article/details/148672013",
+      "status": "body_read",
+      "chapter": "realtime-map-architecture.md"
+    },
+    {
+      "id": "148317003",
+      "catalogIndex": 684,
+      "title": "[Rust_1] 环境配置 | vs golang | 程序运行 | 包管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/148317003",
+      "status": "body_read",
+      "chapter": "languages-and-resilience.md"
+    },
+    {
+      "id": "147491169",
+      "catalogIndex": 685,
+      "title": "[golang] 介绍 | 特点 | 应用场景",
+      "url": "https://lvynote.blog.csdn.net/article/details/147491169",
+      "status": "body_read",
+      "chapter": "languages-and-resilience.md"
+    },
+    {
+      "id": "150557115",
+      "catalogIndex": 686,
+      "title": "Linux下C#项目构建",
+      "url": "https://lvynote.blog.csdn.net/article/details/150557115",
+      "status": "body_read",
+      "chapter": "languages-and-resilience.md"
+    },
+    {
+      "id": "149335526",
+      "catalogIndex": 687,
+      "title": "Why C# and .NET are still relevant in 2025",
+      "url": "https://lvynote.blog.csdn.net/article/details/149335526",
+      "status": "body_read",
+      "chapter": "languages-and-resilience.md"
+    },
+    {
+      "id": "149306275",
+      "catalogIndex": 688,
+      "title": "[Subtitle Edit] 字幕格式处理 | .Net依赖管理（NuGet）",
+      "url": "https://lvynote.blog.csdn.net/article/details/149306275",
+      "status": "body_read",
+      "chapter": "subtitle-model-and-format-adapters.md"
+    },
+    {
+      "id": "149300136",
+      "catalogIndex": 689,
+      "title": "[Subtitle Edit] 字幕数据模型 Paragraph | 核心逻辑库(libse)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149300136",
+      "status": "body_read",
+      "chapter": "subtitle-model-and-format-adapters.md"
+    },
+    {
+      "id": "155002932",
+      "catalogIndex": 690,
+      "title": "py期中实验选题：实现天气预测",
+      "url": "https://lvynote.blog.csdn.net/article/details/155002932",
+      "status": "body_read",
+      "chapter": "python-ml-weather-web.md"
+    },
+    {
+      "id": "152806869",
+      "catalogIndex": 691,
+      "title": "py切片|深浅拷贝",
+      "url": "https://lvynote.blog.csdn.net/article/details/152806869",
+      "status": "body_read",
+      "chapter": "rust-algorithms-and-python-copy.md"
+    },
+    {
+      "id": "146500728",
+      "catalogIndex": 692,
+      "title": "[Python] 解决win下安装py运行无响应 | Flask框架测试",
+      "url": "https://lvynote.blog.csdn.net/article/details/146500728",
+      "status": "body_read",
+      "chapter": "python-ml-weather-web.md"
+    },
+    {
+      "id": "152936468",
+      "catalogIndex": 693,
+      "title": "PyTorch & Transformers| Azure",
+      "url": "https://lvynote.blog.csdn.net/article/details/152936468",
+      "status": "body_read",
+      "chapter": "python-ml-weather-web.md"
+    },
+    {
+      "id": "149511372",
+      "catalogIndex": 694,
+      "title": "[pyflow] 图像处理工具包 | 数值基础与噪声建模",
+      "url": "https://lvynote.blog.csdn.net/article/details/149511372",
+      "status": "body_read",
+      "chapter": "pyflow-bridge-and-optical-flow.md"
+    },
+    {
+      "id": "149507324",
+      "catalogIndex": 695,
+      "title": "[pyflow] 光流引擎OpticalFlow | 图像数据DImage | NumPy数组 | 模板参数",
+      "url": "https://lvynote.blog.csdn.net/article/details/149507324",
+      "status": "body_read",
+      "chapter": "pyflow-bridge-and-optical-flow.md"
+    },
+    {
+      "id": "149488535",
+      "catalogIndex": 696,
+      "title": "[pyflow] 图像测试 | Python-C++桥接",
+      "url": "https://lvynote.blog.csdn.net/article/details/149488535",
+      "status": "body_read",
+      "chapter": "pyflow-bridge-and-optical-flow.md"
+    },
+    {
+      "id": "148739612",
+      "catalogIndex": 697,
+      "title": "[pyvips] 枚举类型 | 错误处理(c->py)",
+      "url": "https://lvynote.blog.csdn.net/article/details/148739612",
+      "status": "body_read",
+      "chapter": "pyvips-lazy-pipeline.md"
+    },
+    {
+      "id": "148735668",
+      "catalogIndex": 698,
+      "title": "[pyvips] docs | 图像对象 | 操作对象 | 源与目标 | “目标绑定“",
+      "url": "https://lvynote.blog.csdn.net/article/details/148735668",
+      "status": "body_read",
+      "chapter": "pyvips-lazy-pipeline.md"
+    },
+    {
+      "id": "153923545",
+      "catalogIndex": 699,
+      "title": "[sam2图像分割] MemoryAttentionLayer._forward_ca | 交叉注意力",
+      "url": "https://lvynote.blog.csdn.net/article/details/153923545",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153922358",
+      "catalogIndex": 700,
+      "title": "[sam2图像分割] MemoryEncoder.forward | MaskDownSampler | Fuser",
+      "url": "https://lvynote.blog.csdn.net/article/details/153922358",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153921846",
+      "catalogIndex": 701,
+      "title": "[sam2图像分割] mask_decoder | TwoWayTransformer",
+      "url": "https://lvynote.blog.csdn.net/article/details/153921846",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153921547",
+      "catalogIndex": 702,
+      "title": "[sam2图像分割] 提示编码器 | PositionEmbeddingRandom",
+      "url": "https://lvynote.blog.csdn.net/article/details/153921547",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153884150",
+      "catalogIndex": 703,
+      "title": "[sam2图像分割] SAM2Base Model | 各组件协调分割",
+      "url": "https://lvynote.blog.csdn.net/article/details/153884150",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153883984",
+      "catalogIndex": 704,
+      "title": "[sam2图像分割] 视频追踪API | VideoPredictor | inference_state记忆",
+      "url": "https://lvynote.blog.csdn.net/article/details/153883984",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153883870",
+      "catalogIndex": 705,
+      "title": "[sam2图像分割] 图像推理API | image_predictor",
+      "url": "https://lvynote.blog.csdn.net/article/details/153883870",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "153839655",
+      "catalogIndex": 706,
+      "title": "[sam2图像分割] docs | SAM 2的构建 | SA-V数据集",
+      "url": "https://lvynote.blog.csdn.net/article/details/153839655",
+      "status": "body_read",
+      "chapter": "sam2-interactive-video-segmentation.md"
+    },
+    {
+      "id": "150021520",
+      "catalogIndex": 707,
+      "title": "[3D数据存储] 对象 | OObject | IObject | 属性 | O＜类型＞Property | I＜类型＞Property",
+      "url": "https://lvynote.blog.csdn.net/article/details/150021520",
+      "status": "body_read",
+      "chapter": "alembic-scene-archive.md"
+    },
+    {
+      "id": "149913447",
+      "catalogIndex": 708,
+      "title": "[3D数据存储] Archive (File Container) | 创建/写入/读取 | 存储格式HDF5",
+      "url": "https://lvynote.blog.csdn.net/article/details/149913447",
+      "status": "body_read",
+      "chapter": "alembic-scene-archive.md"
+    },
+    {
+      "id": "149462359",
+      "catalogIndex": 709,
+      "title": "[.QOI] 行程编码(QOI_OP_RUN) | 差值编码(QOI_OP_DIFF, QOI_OP_LUMA)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149462359",
+      "status": "body_read",
+      "chapter": "qoi-encoding-and-library-api.md"
+    },
+    {
+      "id": "149452715",
+      "catalogIndex": 710,
+      "title": "[.QOI] qoi_write | qoi_read | 命令行转换器 (qoiconv)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149452715",
+      "status": "body_read",
+      "chapter": "qoi-encoding-and-library-api.md"
+    },
+    {
+      "id": "149452252",
+      "catalogIndex": 711,
+      "title": ".QOI: Lossless Image Compression in O(n) Time",
+      "url": "https://lvynote.blog.csdn.net/article/details/149452252",
+      "status": "body_read",
+      "chapter": "qoi-encoding-and-library-api.md"
+    },
+    {
+      "id": "149451963",
+      "catalogIndex": 712,
+      "title": "[QOI] qoi_desc | qoi_encode | qoi_decode",
+      "url": "https://lvynote.blog.csdn.net/article/details/149451963",
+      "status": "body_read",
+      "chapter": "qoi-encoding-and-library-api.md"
+    },
+    {
+      "id": "153698922",
+      "catalogIndex": 713,
+      "title": "关于麻将胡牌＆掼蛋发牌＆算法",
+      "url": "https://lvynote.blog.csdn.net/article/details/153698922",
+      "status": "body_read",
+      "chapter": "game-design-systems.md"
+    },
+    {
+      "id": "150950957",
+      "catalogIndex": 714,
+      "title": "[游戏中的空间划分] KD树|四叉树|价格系统",
+      "url": "https://lvynote.blog.csdn.net/article/details/150950957",
+      "status": "body_read",
+      "chapter": "searching-and-spatial-indexes.md"
+    },
+    {
+      "id": "149155240",
+      "catalogIndex": 715,
+      "title": "[shad-PS4] docs | 内核/系统服务 | HLE-高等级模拟",
+      "url": "https://lvynote.blog.csdn.net/article/details/149155240",
+      "status": "body_read",
+      "chapter": "shadps4-system-translation.md"
+    },
+    {
+      "id": "149156504",
+      "catalogIndex": 716,
+      "title": "[shadPS4] 内存管理 | 权限管理 |文件系统 | 挂载和句柄",
+      "url": "https://lvynote.blog.csdn.net/article/details/149156504",
+      "status": "body_read",
+      "chapter": "shadps4-system-translation.md"
+    },
+    {
+      "id": "149157337",
+      "catalogIndex": 717,
+      "title": "[shad-PS4] 模块链接器 | ELF文件 | 输入处理器 | SDL捕获PC输入",
+      "url": "https://lvynote.blog.csdn.net/article/details/149157337",
+      "status": "body_read",
+      "chapter": "shadps4-system-translation.md"
+    },
+    {
+      "id": "149175920",
+      "catalogIndex": 718,
+      "title": "[shad-PS4] Vulkan渲染器 | 着色器_重新编译器 | SPIR-V 格式",
+      "url": "https://lvynote.blog.csdn.net/article/details/149175920",
+      "status": "body_read",
+      "chapter": "shadps4-system-translation.md"
+    },
+    {
+      "id": "146242910",
+      "catalogIndex": 719,
+      "title": "[Space Shooter_1] Environment | CMake | SDL",
+      "url": "https://lvynote.blog.csdn.net/article/details/146242910",
+      "status": "body_read",
+      "chapter": "searching-and-spatial-indexes.md"
+    },
+    {
+      "id": "148446936",
+      "catalogIndex": 720,
+      "title": "[游戏设计原理_2] 信息 | 4种趣味元素 | 魔法圈 | MDA | 记忆和技巧",
+      "url": "https://lvynote.blog.csdn.net/article/details/148446936",
+      "status": "body_read",
+      "chapter": "game-design-systems.md"
+    },
+    {
+      "id": "148397365",
+      "catalogIndex": 721,
+      "title": "[游戏设计原理_1] 对称性和同步性 | 合作与对抗 | 公平 | 反馈循环",
+      "url": "https://lvynote.blog.csdn.net/article/details/148397365",
+      "status": "body_read",
+      "chapter": "game-design-systems.md"
+    },
+    {
+      "id": "143083224",
+      "catalogIndex": 722,
+      "title": "[项目详解][boost搜索引擎#1] 概述 | 去标签 | 数据清洗 | scp",
+      "url": "https://lvynote.blog.csdn.net/article/details/143083224",
+      "status": "body_read",
+      "chapter": "search-engine-index-and-ranking.md"
+    },
+    {
+      "id": "143163686",
+      "catalogIndex": 723,
+      "title": "[项目][boost搜索引擎#3] Searcher模块 | 单例设计 | 去重 | 构建json",
+      "url": "https://lvynote.blog.csdn.net/article/details/143163686",
+      "status": "body_read",
+      "chapter": "search-engine-index-and-ranking.md"
+    },
+    {
+      "id": "147769507",
+      "catalogIndex": 724,
+      "title": "[Es_1] 介绍 | 特点 | 图算法 | Trie | FST",
+      "url": "https://lvynote.blog.csdn.net/article/details/147769507",
+      "status": "body_read",
+      "chapter": "search-engine-index-and-ranking.md"
+    },
+    {
+      "id": "148414274",
+      "catalogIndex": 725,
+      "title": "[English] 单词 | 短语积累",
+      "url": "https://lvynote.blog.csdn.net/article/details/148414274",
+      "status": "body_read",
+      "chapter": "english-writing-and-translation.md"
+    },
+    {
+      "id": "148093002",
+      "catalogIndex": 726,
+      "title": "[English] 翻译 | 范文",
+      "url": "https://lvynote.blog.csdn.net/article/details/148093002",
+      "status": "body_read",
+      "chapter": "english-writing-and-translation.md"
+    },
+    {
+      "id": "144251677",
+      "catalogIndex": 727,
+      "title": "写译 Essay | Translation",
+      "url": "https://lvynote.blog.csdn.net/article/details/144251677",
+      "status": "body_read",
+      "chapter": "english-writing-and-translation.md"
+    },
+    {
+      "id": "144251962",
+      "catalogIndex": 728,
+      "title": "写译热点单词",
+      "url": "https://lvynote.blog.csdn.net/article/details/144251962",
+      "status": "body_read",
+      "chapter": "english-writing-and-translation.md"
+    },
+    {
+      "id": "148001442",
+      "catalogIndex": 729,
+      "title": "[English] 翻译要点 | 写作思路 | 同义词",
+      "url": "https://lvynote.blog.csdn.net/article/details/148001442",
+      "status": "body_read",
+      "chapter": "english-writing-and-translation.md"
+    },
+    {
+      "id": "147232553",
+      "catalogIndex": 730,
+      "title": "What Was the “Game Genie“ Cheat Device, and How Did It Work?",
+      "url": "https://lvynote.blog.csdn.net/article/details/147232553",
+      "status": "body_read",
+      "chapter": "game-modification-history.md"
+    },
+    {
+      "id": "146355312",
+      "catalogIndex": 731,
+      "title": "[快乐学坊management_1] With Cursor | Mysql设计 | 服务接口设计与开发",
+      "url": "https://lvynote.blog.csdn.net/article/details/146355312",
+      "status": "body_read",
+      "chapter": "rest-api-and-relational-schema.md"
+    },
+    {
+      "id": "146463967",
+      "catalogIndex": 732,
+      "title": "[快乐学坊_2] 后端api测试",
+      "url": "https://lvynote.blog.csdn.net/article/details/146463967",
+      "status": "body_read",
+      "chapter": "rest-api-and-relational-schema.md"
+    },
+    {
+      "id": "146159442",
+      "catalogIndex": 733,
+      "title": "cursor | 30分钟做一个个人网站(可供外网访问~）",
+      "url": "https://lvynote.blog.csdn.net/article/details/146159442",
+      "status": "body_read",
+      "chapter": "cursor-static-site-deployment.md"
+    },
+    {
+      "id": "153344982",
+      "catalogIndex": 734,
+      "title": "R树 ＆删除kv对时搜索子程序",
+      "url": "https://lvynote.blog.csdn.net/article/details/153344982",
+      "status": "body_read",
+      "chapter": "searching-and-spatial-indexes.md"
+    },
+    {
+      "id": "138520813",
+      "catalogIndex": 735,
+      "title": "5.二叉树详解（附习题）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138520813",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "137723726",
+      "catalogIndex": 736,
+      "title": "25.顺序表专题",
+      "url": "https://lvynote.blog.csdn.net/article/details/137723726",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "138389529",
+      "catalogIndex": 737,
+      "title": "1 .算法的复杂度（超全）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138389529",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "138395675",
+      "catalogIndex": 738,
+      "title": "2.顺序表_链表（附练习)",
+      "url": "https://lvynote.blog.csdn.net/article/details/138395675",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "138419329",
+      "catalogIndex": 739,
+      "title": "3.栈和队列（汇总版）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138419329",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "137837335",
+      "catalogIndex": 740,
+      "title": "26.通讯录的实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/137837335",
+      "status": "body_read",
+      "chapter": "data-structures-foundations.md"
+    },
+    {
+      "id": "138463168",
+      "catalogIndex": 741,
+      "title": "4.堆_树（汇总版）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138463168",
+      "status": "body_read",
+      "chapter": "heap-and-tree-structures.md"
+    },
+    {
+      "id": "146471098",
+      "catalogIndex": 742,
+      "title": "[Graph] 邻接矩阵 | 邻接表",
+      "url": "https://lvynote.blog.csdn.net/article/details/146471098",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "144631261",
+      "catalogIndex": 743,
+      "title": "[数据结构] LRU Cache | List&Map 实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/144631261",
+      "status": "body_read",
+      "chapter": "lru-cache-design.md"
+    },
+    {
+      "id": "144611412",
+      "catalogIndex": 744,
+      "title": "[图] 遍历 | BFS | DFS",
+      "url": "https://lvynote.blog.csdn.net/article/details/144611412",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "144545905",
+      "catalogIndex": 745,
+      "title": "[数据结构#2] 图(1) | 概念 | 邻接矩阵 | 邻接表 | 模拟",
+      "url": "https://lvynote.blog.csdn.net/article/details/144545905",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "144519573",
+      "catalogIndex": 746,
+      "title": "[数据结构#1] 并查集 | FindRoot | Union | 优化 | 应用",
+      "url": "https://lvynote.blog.csdn.net/article/details/144519573",
+      "status": "body_read",
+      "chapter": "graph-components-and-union-find.md"
+    },
+    {
+      "id": "145249496",
+      "catalogIndex": 747,
+      "title": "[实现Rpc] 环境搭建 | JsonCpp | Muduo库 | callBack()",
+      "url": "https://lvynote.blog.csdn.net/article/details/145249496",
+      "status": "body_read",
+      "chapter": "rpc-and-protobuf-wire-format.md"
+    },
+    {
+      "id": "146570726",
+      "catalogIndex": 748,
+      "title": "[Protobuf] 二进制编码 | Varint & Zigzag(-) | vs json",
+      "url": "https://lvynote.blog.csdn.net/article/details/146570726",
+      "status": "body_read",
+      "chapter": "rpc-and-protobuf-wire-format.md"
+    },
+    {
+      "id": "146535600",
+      "catalogIndex": 749,
+      "title": "[Protobuf_2] 创建 .proto 文件 | 定义消息字段",
+      "url": "https://lvynote.blog.csdn.net/article/details/146535600",
+      "status": "body_read",
+      "chapter": "rpc-and-protobuf-wire-format.md"
+    },
+    {
+      "id": "145799287",
+      "catalogIndex": 750,
+      "title": "[ProtoBuf] 介绍 | 保姆级win/linux安装教程",
+      "url": "https://lvynote.blog.csdn.net/article/details/145799287",
+      "status": "body_read",
+      "chapter": "rpc-and-protobuf-wire-format.md"
+    },
+    {
+      "id": "139333778",
+      "catalogIndex": 751,
+      "title": "【动态规划】1w字详解子数组问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/139333778",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "139231904",
+      "catalogIndex": 752,
+      "title": "【动态规划】零基础解决路径问题（C++）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139231904",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "139044767",
+      "catalogIndex": 753,
+      "title": "【动态规划】斐波那契数列模型（C++）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139044767",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "139279820",
+      "catalogIndex": 754,
+      "title": "【动态规划】速解简单多状态类问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/139279820",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "155160232",
+      "catalogIndex": 755,
+      "title": "sos dp+容斥",
+      "url": "https://lvynote.blog.csdn.net/article/details/155160232",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "153331474",
+      "catalogIndex": 756,
+      "title": "数位dp.",
+      "url": "https://lvynote.blog.csdn.net/article/details/153331474",
+      "status": "body_read",
+      "chapter": "dynamic-programming-patterns.md"
+    },
+    {
+      "id": "144607988",
+      "catalogIndex": 757,
+      "title": "[Security] RSA原理 | 快速幂求解",
+      "url": "https://lvynote.blog.csdn.net/article/details/144607988",
+      "status": "body_read",
+      "chapter": "modular-arithmetic-and-rsa.md"
+    },
+    {
+      "id": "139584271",
+      "catalogIndex": 758,
+      "title": "【优选算法】详解target类求和问题（附总结）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139584271",
+      "status": "body_read",
+      "chapter": "array-algorithm-toolkit.md"
+    },
+    {
+      "id": "139623534",
+      "catalogIndex": 759,
+      "title": "【优选算法3】二分查找--解决复杂度优化",
+      "url": "https://lvynote.blog.csdn.net/article/details/139623534",
+      "status": "body_read",
+      "chapter": "array-algorithm-toolkit.md"
+    },
+    {
+      "id": "139658601",
+      "catalogIndex": 760,
+      "title": "【优选算法】滑动窗口--实现复杂度优化",
+      "url": "https://lvynote.blog.csdn.net/article/details/139658601",
+      "status": "body_read",
+      "chapter": "array-algorithm-toolkit.md"
+    },
+    {
+      "id": "139426814",
+      "catalogIndex": 761,
+      "title": "【优选算法】详解双指针问题（图文结合版）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139426814",
+      "status": "body_read",
+      "chapter": "array-algorithm-toolkit.md"
+    },
+    {
+      "id": "147252983",
+      "catalogIndex": 762,
+      "title": "[Lc] 最长公共子序列 | Fenwick Tree（树状数组）：处理动态前缀和",
+      "url": "https://lvynote.blog.csdn.net/article/details/147252983",
+      "status": "body_read",
+      "chapter": "array-algorithm-toolkit.md"
+    },
+    {
+      "id": "147103738",
+      "catalogIndex": 763,
+      "title": "[ACM_3] n组数据 | getchar() | getline(cin,s)",
+      "url": "https://lvynote.blog.csdn.net/article/details/147103738",
+      "status": "body_read",
+      "chapter": "cpp-input-and-simulation-patterns.md"
+    },
+    {
+      "id": "147098338",
+      "catalogIndex": 764,
+      "title": "[ACM_2] 模拟 | 关系链 | i=1,j=1图像打印 分析",
+      "url": "https://lvynote.blog.csdn.net/article/details/147098338",
+      "status": "body_read",
+      "chapter": "cpp-input-and-simulation-patterns.md"
+    },
+    {
+      "id": "147094737",
+      "catalogIndex": 765,
+      "title": "[ACM_1] 输入输出 | 多行 | 多组 | getline(cin,s) | cin处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/147094737",
+      "status": "body_read",
+      "chapter": "cpp-input-and-simulation-patterns.md"
+    },
+    {
+      "id": "146877791",
+      "catalogIndex": 766,
+      "title": "[DFS vs BFS] 深搜所有可能，广搜最短一层",
+      "url": "https://lvynote.blog.csdn.net/article/details/146877791",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "149453122",
+      "catalogIndex": 767,
+      "title": "7.19 pq | 并查集模板❗|栈循环|数组转搜索树",
+      "url": "https://lvynote.blog.csdn.net/article/details/149453122",
+      "status": "body_read",
+      "chapter": "graph-components-and-union-find.md"
+    },
+    {
+      "id": "147732621",
+      "catalogIndex": 768,
+      "title": "[Lc_bfs] 总结 | 打开转盘锁 | 二叉树的层序遍历",
+      "url": "https://lvynote.blog.csdn.net/article/details/147732621",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "149230550",
+      "catalogIndex": 769,
+      "title": "youtube图论",
+      "url": "https://lvynote.blog.csdn.net/article/details/149230550",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "149354133",
+      "catalogIndex": 770,
+      "title": "拓扑 | dfs染色 | bfs计数",
+      "url": "https://lvynote.blog.csdn.net/article/details/149354133",
+      "status": "body_read",
+      "chapter": "graph-representation-and-traversal.md"
+    },
+    {
+      "id": "149296103",
+      "catalogIndex": 771,
+      "title": "dijk | floyd | 最小生成树",
+      "url": "https://lvynote.blog.csdn.net/article/details/149296103",
+      "status": "body_read",
+      "chapter": "minimum-spanning-tree-prim-kruskal.md"
+    },
+    {
+      "id": "149423802",
+      "catalogIndex": 772,
+      "title": "18.背包问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/149423802",
+      "status": "body_read",
+      "chapter": "dp-knapsack-sequences-state.md"
+    },
+    {
+      "id": "147770659",
+      "catalogIndex": 773,
+      "title": "[Lc二叉树_bfs] 总结 | 树的层序遍历 II | 树的右视图 | 填充每个节点的下一个右侧节点指针 II",
+      "url": "https://lvynote.blog.csdn.net/article/details/147770659",
+      "status": "body_read",
+      "chapter": "tree-traversal-transformations.md"
+    },
+    {
+      "id": "147718711",
+      "catalogIndex": 774,
+      "title": "栈与队列理论基础",
+      "url": "https://lvynote.blog.csdn.net/article/details/147718711",
+      "status": "body_read",
+      "chapter": "stacks-queues-linked-lists.md"
+    },
+    {
+      "id": "147718551",
+      "catalogIndex": 775,
+      "title": "关于链表，你该了解这些！",
+      "url": "https://lvynote.blog.csdn.net/article/details/147718551",
+      "status": "body_read",
+      "chapter": "stacks-queues-linked-lists.md"
+    },
+    {
+      "id": "147552785",
+      "catalogIndex": 776,
+      "title": "[Lc_week] 447 | 155 | Q1 | hash | pair {}调用",
+      "url": "https://lvynote.blog.csdn.net/article/details/147552785",
+      "status": "body_read",
+      "chapter": "hash-windows-and-pair-counting.md"
+    },
+    {
+      "id": "148306110",
+      "catalogIndex": 777,
+      "title": "[Lc_plus] static_cast | LCA | 定长滑动窗口",
+      "url": "https://lvynote.blog.csdn.net/article/details/148306110",
+      "status": "body_read",
+      "chapter": "tree-traversal-transformations.md"
+    },
+    {
+      "id": "148355622",
+      "catalogIndex": 778,
+      "title": "[leetcode] 452周赛",
+      "url": "https://lvynote.blog.csdn.net/article/details/148355622",
+      "status": "body_read",
+      "chapter": "bfs-state-search-problems.md"
+    },
+    {
+      "id": "149222847",
+      "catalogIndex": 779,
+      "title": "[Leetcode] 预处理 | 多叉树bfs | 格雷编码 | static_cast | 矩阵对角线",
+      "url": "https://lvynote.blog.csdn.net/article/details/149222847",
+      "status": "body_read",
+      "chapter": "combinatorics-fast-power-and-permutations.md"
+    },
+    {
+      "id": "148879879",
+      "catalogIndex": 780,
+      "title": "[Lc_progress] 反向滑动窗口 | next构造法 | hash双重条件记账",
+      "url": "https://lvynote.blog.csdn.net/article/details/148879879",
+      "status": "body_read",
+      "chapter": "hash-windows-and-pair-counting.md"
+    },
+    {
+      "id": "148426286",
+      "catalogIndex": 781,
+      "title": "[leetcode ] 5.29week | dp | 组合数学 | 图 | 打家劫舍",
+      "url": "https://lvynote.blog.csdn.net/article/details/148426286",
+      "status": "body_read",
+      "chapter": "bfs-state-search-problems.md"
+    },
+    {
+      "id": "148014881",
+      "catalogIndex": 782,
+      "title": "[Lc] 5.16 One question a day周总结",
+      "url": "https://lvynote.blog.csdn.net/article/details/148014881",
+      "status": "body_read",
+      "chapter": "dp-knapsack-sequences-state.md"
+    },
+    {
+      "id": "147526930",
+      "catalogIndex": 783,
+      "title": "[Lc day] 滑动窗口 | hash | 前缀和 | 维护区间最值子数组",
+      "url": "https://lvynote.blog.csdn.net/article/details/147526930",
+      "status": "body_read",
+      "chapter": "hash-windows-and-pair-counting.md"
+    },
+    {
+      "id": "147413597",
+      "catalogIndex": 784,
+      "title": "[Lc day] 统计理想数组的数目 | 组合数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147413597",
+      "status": "body_read",
+      "chapter": "combinatorics-fast-power-and-permutations.md"
+    },
+    {
+      "id": "147385341",
+      "catalogIndex": 785,
+      "title": "[Lc 4.21] 向上取整 | 前缀和 | 股票问题波动的最高点和最低点 | h0的可取范围",
+      "url": "https://lvynote.blog.csdn.net/article/details/147385341",
+      "status": "body_read",
+      "chapter": "prefix-extrema-and-ceiling-groups.md"
+    },
+    {
+      "id": "147345850",
+      "catalogIndex": 786,
+      "title": "[Lc day] 正难则反 | n*(n-1)/2 | lower_bound",
+      "url": "https://lvynote.blog.csdn.net/article/details/147345850",
+      "status": "body_read",
+      "chapter": "hash-windows-and-pair-counting.md"
+    },
+    {
+      "id": "147266145",
+      "catalogIndex": 787,
+      "title": "[Lc 4.16] 最近的请求次数 | 统计好子数组的数目 | hash+滑动窗口",
+      "url": "https://lvynote.blog.csdn.net/article/details/147266145",
+      "status": "body_read",
+      "chapter": "hash-windows-and-pair-counting.md"
+    },
+    {
+      "id": "147190329",
+      "catalogIndex": 788,
+      "title": "Lc 大数运算--快速幂 | 统计好数字的数目",
+      "url": "https://lvynote.blog.csdn.net/article/details/147190329",
+      "status": "body_read",
+      "chapter": "combinatorics-fast-power-and-permutations.md"
+    },
+    {
+      "id": "153514939",
+      "catalogIndex": 789,
+      "title": "贪心",
+      "url": "https://lvynote.blog.csdn.net/article/details/153514939",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147539504",
+      "catalogIndex": 790,
+      "title": "[贪心_9] 合并区间 | 无重叠区间 | 用最少数量的箭引爆气球",
+      "url": "https://lvynote.blog.csdn.net/article/details/147539504",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147528980",
+      "catalogIndex": 791,
+      "title": "[贪心_8] 跳跃游戏 | 单调递增的数字 | 坏了的计算器",
+      "url": "https://lvynote.blog.csdn.net/article/details/147528980",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147518447",
+      "catalogIndex": 792,
+      "title": "[贪心_7] 最优除法 | 跳跃游戏 II | 加油站",
+      "url": "https://lvynote.blog.csdn.net/article/details/147518447",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147500909",
+      "catalogIndex": 793,
+      "title": "[贪心_6] 田忌赛马 | 最长回文串 | 增减字符串匹配 | 分发饼干",
+      "url": "https://lvynote.blog.csdn.net/article/details/147500909",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147475655",
+      "catalogIndex": 794,
+      "title": "[贪心_5] K 次取反后最大化的数组和 | 按身高排序",
+      "url": "https://lvynote.blog.csdn.net/article/details/147475655",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147457750",
+      "catalogIndex": 795,
+      "title": "[贪心_4] 递增的三元子序列 | 最长连续递增序列 | 买卖股票的最佳时机 | & ||",
+      "url": "https://lvynote.blog.csdn.net/article/details/147457750",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147422746",
+      "catalogIndex": 796,
+      "title": "[贪心_3] 摆动序列 | 最长递增子序列",
+      "url": "https://lvynote.blog.csdn.net/article/details/147422746",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147398154",
+      "catalogIndex": 797,
+      "title": "[贪心_2] (含证明)将数组和减半的最少操作次数 | 最大数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147398154",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "147386582",
+      "catalogIndex": 798,
+      "title": "[贪心_1] 介绍 | 柠檬水找零",
+      "url": "https://lvynote.blog.csdn.net/article/details/147386582",
+      "status": "body_read",
+      "chapter": "greedy-strategies-practice.md"
+    },
+    {
+      "id": "154775020",
+      "catalogIndex": 799,
+      "title": "状态机dp",
+      "url": "https://lvynote.blog.csdn.net/article/details/154775020",
+      "status": "body_read",
+      "chapter": "dp-knapsack-sequences-state.md"
+    },
+    {
+      "id": "153391800",
+      "catalogIndex": 800,
+      "title": "10.16 dp|math",
+      "url": "https://lvynote.blog.csdn.net/article/details/153391800",
+      "status": "body_read",
+      "chapter": "dp-knapsack-sequences-state.md"
+    },
+    {
+      "id": "147374698",
+      "catalogIndex": 801,
+      "title": "[dp23_似包非包] 组合总和 Ⅳ | 不同的二叉搜索树 |卡特兰数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147374698",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147366232",
+      "catalogIndex": 802,
+      "title": "[dp22_二维背包] 一和零 | 盈利计划",
+      "url": "https://lvynote.blog.csdn.net/article/details/147366232",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147361030",
+      "catalogIndex": 803,
+      "title": "[dp21_完全背包] 零钱兑换 II | 完全平方数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147361030",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147353087",
+      "catalogIndex": 804,
+      "title": "[dp20_完全背包] 介绍 | 零钱兑换",
+      "url": "https://lvynote.blog.csdn.net/article/details/147353087",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147350631",
+      "catalogIndex": 805,
+      "title": "[dp19_01背包] 目标和 | 最后一块石头的重量 II",
+      "url": "https://lvynote.blog.csdn.net/article/details/147350631",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147340192",
+      "catalogIndex": 806,
+      "title": "[dp18_背包问题] 介绍 | 01背包 | 分割等和子集",
+      "url": "https://lvynote.blog.csdn.net/article/details/147340192",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147333088",
+      "catalogIndex": 807,
+      "title": "[dp17_两个数组] 正则表达式匹配 | 最长重复子数组",
+      "url": "https://lvynote.blog.csdn.net/article/details/147333088",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147312970",
+      "catalogIndex": 808,
+      "title": "[dp16_两个数组] 通配符匹配 | 交错字符串 | 两个字符串的最小ASCII删除和",
+      "url": "https://lvynote.blog.csdn.net/article/details/147312970",
+      "status": "body_read",
+      "chapter": "dp-knapsack-string-state-models.md"
+    },
+    {
+      "id": "147303748",
+      "catalogIndex": 809,
+      "title": "[dp15_两个数组/二维] 最长公共子序列 | 不相交的线 | 不同的子序列 | 再论动态规划",
+      "url": "https://lvynote.blog.csdn.net/article/details/147303748",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147283142",
+      "catalogIndex": 810,
+      "title": "[dp14_回文串] 分割回文串 II | 最长回文子序列 | 让字符串成为回文串的最少插入次数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147283142",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147249758",
+      "catalogIndex": 811,
+      "title": "[dp_13] 最长等差数列(len) | 等差数列划分 II - 子序列(num)",
+      "url": "https://lvynote.blog.csdn.net/article/details/147249758",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147227513",
+      "catalogIndex": 812,
+      "title": "[dp11_最长子序列(不连续)] 最长数对链 | 最长定差子序列 最长的斐波那契子序列的长度",
+      "url": "https://lvynote.blog.csdn.net/article/details/147227513",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147223002",
+      "catalogIndex": 813,
+      "title": "[dp12_回文子串] 最长回文子串 | 分割回文串 IV",
+      "url": "https://lvynote.blog.csdn.net/article/details/147223002",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147209933",
+      "catalogIndex": 814,
+      "title": "[dp10_子序列] 最长递增子序列 | 摆动序列 | 最长递增子序列的个数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147209933",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147197123",
+      "catalogIndex": 815,
+      "title": "[dp9_子数组] 单词拆分 | 环绕字符串中唯一的子字符串",
+      "url": "https://lvynote.blog.csdn.net/article/details/147197123",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147196822",
+      "catalogIndex": 816,
+      "title": "[dp8_子数组] 乘积为正数的最长子数组长度 | 等差数列划分 | 最长湍流子数组",
+      "url": "https://lvynote.blog.csdn.net/article/details/147196822",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147191370",
+      "catalogIndex": 817,
+      "title": "[dp7_子数组] 最大子数组和 | 环形 | 最大子数组乘积",
+      "url": "https://lvynote.blog.csdn.net/article/details/147191370",
+      "status": "body_read",
+      "chapter": "dp-sequences-palindrome-and-subarray.md"
+    },
+    {
+      "id": "147001829",
+      "catalogIndex": 818,
+      "title": "[dp_6] 多状态 | 买卖股票的最佳时机 I II III IV | 含冷冻期 | 手续费 | 交易次数",
+      "url": "https://lvynote.blog.csdn.net/article/details/147001829",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146990449",
+      "catalogIndex": 819,
+      "title": "[dp5_多状态dp] 按摩师 | 打家劫舍 II | 删除并获得点数 | 粉刷房子",
+      "url": "https://lvynote.blog.csdn.net/article/details/146990449",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146989648",
+      "catalogIndex": 820,
+      "title": "[dp4_路径问题] 下降路径最小和 | 最小路径和 | 地下城游戏",
+      "url": "https://lvynote.blog.csdn.net/article/details/146989648",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146978842",
+      "catalogIndex": 821,
+      "title": "[dp_3 路径问题] 不同路径 | 障碍物 II | 珠宝的最高价值",
+      "url": "https://lvynote.blog.csdn.net/article/details/146978842",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146959182",
+      "catalogIndex": 822,
+      "title": "[dp_1] 使用最小花费爬楼梯 | 解码方法 | 虚拟dp[0]=0",
+      "url": "https://lvynote.blog.csdn.net/article/details/146959182",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146769412",
+      "catalogIndex": 823,
+      "title": "【dp_1] 第 N 个泰波那契数 | 三步问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/146769412",
+      "status": "body_read",
+      "chapter": "dp-multistate-grid-and-basics.md"
+    },
+    {
+      "id": "146508282",
+      "catalogIndex": 824,
+      "title": "[Lc18_拓扑排序] string+queue+map | 火星字典",
+      "url": "https://lvynote.blog.csdn.net/article/details/146508282",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146483372",
+      "catalogIndex": 825,
+      "title": "[Lc18_BFS拓扑排序] 邻接表 | 课程表I II",
+      "url": "https://lvynote.blog.csdn.net/article/details/146483372",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146463490",
+      "catalogIndex": 826,
+      "title": "[Lc17_多源 BFS_最短路] 矩阵 | 飞地的数量 | 地图中的最高点 | 地图分析",
+      "url": "https://lvynote.blog.csdn.net/article/details/146463490",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146402944",
+      "catalogIndex": 827,
+      "title": "[Lc16_bfs最短路_2] 单词接龙 | 为高尔夫比赛砍树",
+      "url": "https://lvynote.blog.csdn.net/article/details/146402944",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146373986",
+      "catalogIndex": 828,
+      "title": "[Lc16_bfs最短路] 迷宫中离入口最近的出口 | 最小基因变化",
+      "url": "https://lvynote.blog.csdn.net/article/details/146373986",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146347318",
+      "catalogIndex": 829,
+      "title": "[Lc15_bfs+floodfill] 图像渲染 | 岛屿数量 | 岛屿的最大面积 | 被围绕的区域",
+      "url": "https://lvynote.blog.csdn.net/article/details/146347318",
+      "status": "body_read",
+      "chapter": "graph-topology-multisource-floodfill.md"
+    },
+    {
+      "id": "146329248",
+      "catalogIndex": 830,
+      "title": "[Lc14_priority_queue] 最后一块石头重量 | 数据流中的第 K 大元素 | 前K个高频单词 | 数据流的中位数",
+      "url": "https://lvynote.blog.csdn.net/article/details/146329248",
+      "status": "body_read",
+      "chapter": "priority-queue-streaming-topk.md"
+    },
+    {
+      "id": "146281585",
+      "catalogIndex": 831,
+      "title": "[Lc13_queue+bfs] N 叉树的层序遍历 | 锯齿形层序遍历 | 二叉树最大宽度 | 每个树行中找最大值",
+      "url": "https://lvynote.blog.csdn.net/article/details/146281585",
+      "status": "body_read",
+      "chapter": "tree-level-and-recursive-invariants.md"
+    },
+    {
+      "id": "146190941",
+      "catalogIndex": 832,
+      "title": "[Lc12_栈] 删除相邻重复项 | 比较含退格的字符串 | 基本计算器 II",
+      "url": "https://lvynote.blog.csdn.net/article/details/146190941",
+      "status": "body_read",
+      "chapter": "stack-string-hash-foundations.md"
+    },
+    {
+      "id": "146177257",
+      "catalogIndex": 833,
+      "title": "[Lc11_字符串] 最长公共前缀 | 最长回文子串 | 二进制求和",
+      "url": "https://lvynote.blog.csdn.net/article/details/146177257",
+      "status": "body_read",
+      "chapter": "stack-string-hash-foundations.md"
+    },
+    {
+      "id": "146165252",
+      "catalogIndex": 834,
+      "title": "[Lc10_hash] 总结 | 两数之和 | 字符重排 | 存在重复元素 i ii | 字母异位词分组",
+      "url": "https://lvynote.blog.csdn.net/article/details/146165252",
+      "status": "body_read",
+      "chapter": "stack-string-hash-foundations.md"
+    },
+    {
+      "id": "146123800",
+      "catalogIndex": 835,
+      "title": "[Lc7_分治-快排] 快速选择排序 | 数组中的第K个最大元素 | 库存管理 III",
+      "url": "https://lvynote.blog.csdn.net/article/details/146123800",
+      "status": "body_read",
+      "chapter": "selection-partition-simulation-bits.md"
+    },
+    {
+      "id": "146120346",
+      "catalogIndex": 836,
+      "title": "[Lc7_分治-快排] 分治 | 颜色分类 | 快速排序",
+      "url": "https://lvynote.blog.csdn.net/article/details/146120346",
+      "status": "body_read",
+      "chapter": "selection-partition-simulation-bits.md"
+    },
+    {
+      "id": "146102647",
+      "catalogIndex": 837,
+      "title": "[Lc6_模拟] 替换所有的问号 | 提莫攻击 | Z 字形变换 | 外观数列",
+      "url": "https://lvynote.blog.csdn.net/article/details/146102647",
+      "status": "body_read",
+      "chapter": "selection-partition-simulation-bits.md"
+    },
+    {
+      "id": "146076791",
+      "catalogIndex": 838,
+      "title": "[Lc5 位运算_1] 常见用法 | 判定字符是否唯一 | 丢失的数字 | 两整数之和 | 只出现一次的数字 II",
+      "url": "https://lvynote.blog.csdn.net/article/details/146076791",
+      "status": "body_read",
+      "chapter": "selection-partition-simulation-bits.md"
+    },
+    {
+      "id": "146050787",
+      "catalogIndex": 839,
+      "title": "[Lc(4)前缀和_1] 一维/二维模板 | 寻找数组的中心下标 | 除自身以外数组的乘积",
+      "url": "https://lvynote.blog.csdn.net/article/details/146050787",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "146012994",
+      "catalogIndex": 840,
+      "title": "[Lc(2)滑动窗口_2] 水果成篮 | 字符串中所有字母异位词 | 串联所有单词的子串",
+      "url": "https://lvynote.blog.csdn.net/article/details/146012994",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "145970938",
+      "catalogIndex": 841,
+      "title": "[Lc(2)滑动窗口_1] 长度最小的数组 | 无重复字符的最长子串 | 最大连续1的个数 III | 将 x 减到 0 的最小操作数",
+      "url": "https://lvynote.blog.csdn.net/article/details/145970938",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "145951495",
+      "catalogIndex": 842,
+      "title": "[Lc(1)双指针_2] 盛水最多的容器 | 有效三角形的个数 | 和为S的两个数字",
+      "url": "https://lvynote.blog.csdn.net/article/details/145951495",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "145950432",
+      "catalogIndex": 843,
+      "title": "[Lc(1)双指针_3] 双指针 | 三数 | 四数之和",
+      "url": "https://lvynote.blog.csdn.net/article/details/145950432",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "145915942",
+      "catalogIndex": 844,
+      "title": "[Lc(1)双指针_1] 移动零 | 复写零 | 快乐数",
+      "url": "https://lvynote.blog.csdn.net/article/details/145915942",
+      "status": "body_read",
+      "chapter": "array-window-two-pointer-prefix.md"
+    },
+    {
+      "id": "155301657",
+      "catalogIndex": 845,
+      "title": "快慢指针|博弈dfs",
+      "url": "https://lvynote.blog.csdn.net/article/details/155301657",
+      "status": "body_read",
+      "chapter": "memoization-and-adversarial-dp.md"
+    },
+    {
+      "id": "149817426",
+      "catalogIndex": 846,
+      "title": "review 回溯",
+      "url": "https://lvynote.blog.csdn.net/article/details/149817426",
+      "status": "body_read",
+      "chapter": "backtracking-combinatorial-enumeration.md"
+    },
+    {
+      "id": "146965208",
+      "catalogIndex": 847,
+      "title": "[Lc6_记忆化搜索] 最长递增子序列 | 矩阵中的最长递增路径",
+      "url": "https://lvynote.blog.csdn.net/article/details/146965208",
+      "status": "body_read",
+      "chapter": "memoization-and-adversarial-dp.md"
+    },
+    {
+      "id": "146953129",
+      "catalogIndex": 848,
+      "title": "[Lc6_记忆化搜索] 不同路径 | 解决智力问题 | 有序三元组中的最大值",
+      "url": "https://lvynote.blog.csdn.net/article/details/146953129",
+      "status": "body_read",
+      "chapter": "memoization-and-adversarial-dp.md"
+    },
+    {
+      "id": "146925124",
+      "catalogIndex": 849,
+      "title": "[Lc6_记忆化搜索] 扫雷游戏 | 理解 递归vs记忆化搜索vs dp",
+      "url": "https://lvynote.blog.csdn.net/article/details/146925124",
+      "status": "body_read",
+      "chapter": "memoization-and-adversarial-dp.md"
+    },
+    {
+      "id": "146877352",
+      "catalogIndex": 850,
+      "title": "[Lc5_dfs+floodfill] 岛屿的最大面积(&传参) | 被围绕的区域 | 太平洋大西洋水流问题（双标记位传参）",
+      "url": "https://lvynote.blog.csdn.net/article/details/146877352",
+      "status": "body_read",
+      "chapter": "dfs-grid-and-constraint-search.md"
+    },
+    {
+      "id": "146779689",
+      "catalogIndex": 851,
+      "title": "[Lc5_dfs+floodfill] 简介 | 图像渲染 | 岛屿数量",
+      "url": "https://lvynote.blog.csdn.net/article/details/146779689",
+      "status": "body_read",
+      "chapter": "dfs-grid-and-constraint-search.md"
+    },
+    {
+      "id": "146711533",
+      "catalogIndex": 852,
+      "title": "[Lc4_dfs] 黄金矿工 | 不同路径 III",
+      "url": "https://lvynote.blog.csdn.net/article/details/146711533",
+      "status": "body_read",
+      "chapter": "dfs-grid-and-constraint-search.md"
+    },
+    {
+      "id": "146703524",
+      "catalogIndex": 853,
+      "title": "[Lc4_dfs] 解数独 | 单词搜索",
+      "url": "https://lvynote.blog.csdn.net/article/details/146703524",
+      "status": "body_read",
+      "chapter": "dfs-grid-and-constraint-search.md"
+    },
+    {
+      "id": "146631296",
+      "catalogIndex": 854,
+      "title": "[Lc4_dfs] N 皇后 | 有效的数独",
+      "url": "https://lvynote.blog.csdn.net/article/details/146631296",
+      "status": "body_read",
+      "chapter": "dfs-grid-and-constraint-search.md"
+    },
+    {
+      "id": "146556074",
+      "catalogIndex": 855,
+      "title": "[Lc4_dfs] 组合总和 | 字母大小写全排列 | 优美的排列",
+      "url": "https://lvynote.blog.csdn.net/article/details/146556074",
+      "status": "body_read",
+      "chapter": "backtracking-combinatorial-enumeration.md"
+    },
+    {
+      "id": "146541082",
+      "catalogIndex": 856,
+      "title": "[Lc4_dfs] 括号生成 | 组合 | 目标和",
+      "url": "https://lvynote.blog.csdn.net/article/details/146541082",
+      "status": "body_read",
+      "chapter": "backtracking-combinatorial-enumeration.md"
+    },
+    {
+      "id": "146534475",
+      "catalogIndex": 857,
+      "title": "[Lc4_dfs] 找出所有子集的异或求和 | 全排列 II | 电话号码的字母组合",
+      "url": "https://lvynote.blog.csdn.net/article/details/146534475",
+      "status": "body_read",
+      "chapter": "backtracking-combinatorial-enumeration.md"
+    },
+    {
+      "id": "146527379",
+      "catalogIndex": 858,
+      "title": "[Lc_3 回溯] 决策树 | 全排列 | 子集",
+      "url": "https://lvynote.blog.csdn.net/article/details/146527379",
+      "status": "body_read",
+      "chapter": "backtracking-combinatorial-enumeration.md"
+    },
+    {
+      "id": "146482519",
+      "catalogIndex": 859,
+      "title": "[Lc_2 二叉树dfs_2] 验证二叉搜索树 | 第K小的元素 | 二叉树的所有路径",
+      "url": "https://lvynote.blog.csdn.net/article/details/146482519",
+      "status": "body_read",
+      "chapter": "tree-level-and-recursive-invariants.md"
+    },
+    {
+      "id": "146447593",
+      "catalogIndex": 860,
+      "title": "[Lc_2 二叉树dfs] 布尔二叉树的值 | 根节点到叶节点数字之和 | 二叉树剪枝",
+      "url": "https://lvynote.blog.csdn.net/article/details/146447593",
+      "status": "body_read",
+      "chapter": "tree-level-and-recursive-invariants.md"
+    },
+    {
+      "id": "146417585",
+      "catalogIndex": 861,
+      "title": "[Lc_1 递归_2] 合并两个有序链表 | 反转链表 | 两两交换链表中的节点 | Pow(x, n)-快速幂",
+      "url": "https://lvynote.blog.csdn.net/article/details/146417585",
+      "status": "body_read",
+      "chapter": "recursion-lists-search-backtracking.md"
+    },
+    {
+      "id": "146394374",
+      "catalogIndex": 862,
+      "title": "[Lc_1 递归] 递归，搜索与回溯总结 | 详解汉诺塔问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/146394374",
+      "status": "body_read",
+      "chapter": "recursion-lists-search-backtracking.md"
+    },
+    {
+      "id": "145249134",
+      "catalogIndex": 863,
+      "title": "简单日志宏实现（C++）",
+      "url": "https://lvynote.blog.csdn.net/article/details/145249134",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145850162",
+      "catalogIndex": 864,
+      "title": "[实现Rpc] 测试 | rpc部分功能联调 | debug | 理解bind",
+      "url": "https://lvynote.blog.csdn.net/article/details/145850162",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145837534",
+      "catalogIndex": 865,
+      "title": "[实现Rpc] 客户端 | Requestor | RpcCaller的设计实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/145837534",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145802742",
+      "catalogIndex": 866,
+      "title": "[实现Rpc] 服务端 | RpcRouter实现 | Builder模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/145802742",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145786287",
+      "catalogIndex": 867,
+      "title": "[实现Rpc] Dispatcher类的实现 | 开闭原则 | 测试 | 传gitee",
+      "url": "https://lvynote.blog.csdn.net/article/details/145786287",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145755140",
+      "catalogIndex": 868,
+      "title": "[实现Rpc] 通信-Muduo库的实现 | && 完美转发 | reserve | unique_lock",
+      "url": "https://lvynote.blog.csdn.net/article/details/145755140",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145726101",
+      "catalogIndex": 869,
+      "title": "[实现Rpc] 消息类型的测试 | dynamic_pointer_cast | gdb使用",
+      "url": "https://lvynote.blog.csdn.net/article/details/145726101",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145712087",
+      "catalogIndex": 870,
+      "title": "[实现Rpc] 消息抽象层的具体实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/145712087",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145701259",
+      "catalogIndex": 871,
+      "title": "[实现Rpc] 通信类抽象层 | function | using | 解耦合设计思想",
+      "url": "https://lvynote.blog.csdn.net/article/details/145701259",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145670874",
+      "catalogIndex": 872,
+      "title": "[实现Rpc] 客户端划分 | 框架设计 | common类的实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/145670874",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145281278",
+      "catalogIndex": 873,
+      "title": "[实现Rpc] 项目设计 | 服务端模块划分 | rpc | topic | server",
+      "url": "https://lvynote.blog.csdn.net/article/details/145281278",
+      "status": "body_read",
+      "chapter": "json-rpc-cpp-architecture-and-testing.md"
+    },
+    {
+      "id": "145136554",
+      "catalogIndex": 874,
+      "title": "[ChatClient_1] 服务拆分 | 环境搭建 | model_1 | 命名",
+      "url": "https://lvynote.blog.csdn.net/article/details/145136554",
+      "status": "body_read",
+      "chapter": "chat-client-service-boundaries-and-model.md"
+    },
+    {
+      "id": "145808442",
+      "catalogIndex": 875,
+      "title": "[设计模式] Builder 建造者模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/145808442",
+      "status": "body_read",
+      "chapter": "builder-pattern-stepwise-construction.md"
+    },
+    {
+      "id": "151656715",
+      "catalogIndex": 876,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "code-review-scope-and-logging.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "151654677",
+      "catalogIndex": 877,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "code-review-scope-and-logging.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "150615556",
+      "catalogIndex": 878,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "150351879",
+      "catalogIndex": 879,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "149204207",
+      "catalogIndex": 880,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "backlog-markdown-task-manager.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "149207878",
+      "catalogIndex": 881,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "backlog-markdown-task-manager.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "144833635",
+      "catalogIndex": 882,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "144571981",
+      "catalogIndex": 883,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "144471238",
+      "catalogIndex": 884,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "144358195",
+      "catalogIndex": 885,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "git-history-diff-and-remote-workflow.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "145308270",
+      "catalogIndex": 886,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "cpp-learning-roadmap-and-language-design.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "149373945",
+      "catalogIndex": 887,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "regeneration-paper-reading-case-study.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "153738900",
+      "catalogIndex": 888,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "learning-notes-rag-language-and-acronym-critique.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "152793093",
+      "catalogIndex": 889,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "idea-driven-programming-and-typescript.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "151656139",
+      "catalogIndex": 890,
+      "title": null,
+      "url": null,
+      "status": "body_read",
+      "chapter": "cpp-learning-roadmap-and-language-design.md",
+      "method": "Chrome CUA rendered page body read in full"
+    },
+    {
+      "id": "151149612",
+      "catalogIndex": 891,
+      "title": "Interesting comment",
+      "url": "https://lvynote.blog.csdn.net/article/details/151149612",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "149723664",
+      "catalogIndex": 892,
+      "title": "哲学_书摘",
+      "url": "https://lvynote.blog.csdn.net/article/details/149723664",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "149464505",
+      "catalogIndex": 893,
+      "title": "计算机科学之美| 量子计算机 |模块 矛盾 平衡 |编年史",
+      "url": "https://lvynote.blog.csdn.net/article/details/149464505",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "145898530",
+      "catalogIndex": 894,
+      "title": "阅读英文文档_常见单词",
+      "url": "https://lvynote.blog.csdn.net/article/details/145898530",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "152904893",
+      "catalogIndex": 895,
+      "title": "逆向贪心|彩虹表|预存映射+空间换时间",
+      "url": "https://lvynote.blog.csdn.net/article/details/152904893",
+      "status": "body_read",
+      "chapter": "network-units-switching-and-crypto.md"
+    },
+    {
+      "id": "146883550",
+      "catalogIndex": 896,
+      "title": "[网络_2] 存储(KB) | 传输（kb) | 8大性能指标",
+      "url": "https://lvynote.blog.csdn.net/article/details/146883550",
+      "status": "body_read",
+      "chapter": "network-units-switching-and-crypto.md"
+    },
+    {
+      "id": "146883637",
+      "catalogIndex": 897,
+      "title": "[网络_1] 因特网 | 三种交换 | 拥塞 | 差错 | 流量控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/146883637",
+      "status": "body_read",
+      "chapter": "network-units-switching-and-crypto.md"
+    },
+    {
+      "id": "146462270",
+      "catalogIndex": 898,
+      "title": "直观理解ECC椭圆曲线加密算法",
+      "url": "https://lvynote.blog.csdn.net/article/details/146462270",
+      "status": "body_read",
+      "chapter": "network-units-switching-and-crypto.md"
+    },
+    {
+      "id": "151693998",
+      "catalogIndex": 899,
+      "title": "为什么伟大不能被计划",
+      "url": "https://lvynote.blog.csdn.net/article/details/151693998",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "151123132",
+      "catalogIndex": 900,
+      "title": "think",
+      "url": "https://lvynote.blog.csdn.net/article/details/151123132",
+      "status": "body_read",
+      "chapter": "learning-notes-and-technical-english.md"
+    },
+    {
+      "id": "149859065",
+      "catalogIndex": 901,
+      "title": "《c++面向对象入门与实战》笔记",
+      "url": "https://lvynote.blog.csdn.net/article/details/149859065",
+      "status": "body_read",
+      "chapter": "clean-code-naming-and-review.md"
+    },
+    {
+      "id": "148134378",
+      "catalogIndex": 902,
+      "title": "[人月神话_8] 全书总结 | 软件的特性--＞不存在银弹",
+      "url": "https://lvynote.blog.csdn.net/article/details/148134378",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "148049023",
+      "catalogIndex": 903,
+      "title": "[人月神话_6] 另外一面 | 一页流程图 | 没有银弹",
+      "url": "https://lvynote.blog.csdn.net/article/details/148049023",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "148007385",
+      "catalogIndex": 904,
+      "title": "[人月神话_3] 贯彻执行 | 巴比伦塔的失败 | 胸有成竹",
+      "url": "https://lvynote.blog.csdn.net/article/details/148007385",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "147989480",
+      "catalogIndex": 905,
+      "title": "[人月神话_2] 外科手术队伍 | 系统设计 | 画蛇添足--Second-System Effect",
+      "url": "https://lvynote.blog.csdn.net/article/details/147989480",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "148029143",
+      "catalogIndex": 906,
+      "title": "[人月神话_4] 削足适履 | 提纲挈领 | 未雨绸缪",
+      "url": "https://lvynote.blog.csdn.net/article/details/148029143",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "148055190",
+      "catalogIndex": 907,
+      "title": "[人月神话_7] 再论《没有银弹》",
+      "url": "https://lvynote.blog.csdn.net/article/details/148055190",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "147983280",
+      "catalogIndex": 908,
+      "title": "[人月神话_1] 焦油坑 | 项目与人月的关系",
+      "url": "https://lvynote.blog.csdn.net/article/details/147983280",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "148042722",
+      "catalogIndex": 909,
+      "title": "[人月神话_5] 兵器库 | 整体部分 | 祸起萧墙",
+      "url": "https://lvynote.blog.csdn.net/article/details/148042722",
+      "status": "body_read",
+      "chapter": "mythical-man-month-project-engineering.md"
+    },
+    {
+      "id": "147637384",
+      "catalogIndex": 910,
+      "title": "[程序员的自我修养_1] 内存分配 | 分段分页 | 系统接口",
+      "url": "https://lvynote.blog.csdn.net/article/details/147637384",
+      "status": "body_read",
+      "chapter": "process-virtual-memory-and-ffi.md"
+    },
+    {
+      "id": "147589681",
+      "catalogIndex": 911,
+      "title": "[代码整洁之道_2] 如何更好的对代码命名 | 函数书写准则",
+      "url": "https://lvynote.blog.csdn.net/article/details/147589681",
+      "status": "body_read",
+      "chapter": "clean-code-naming-and-review.md"
+    },
+    {
+      "id": "147619108",
+      "catalogIndex": 912,
+      "title": "[代码整洁之道_3] 代码的格式准则 | 类的单一权责SRP | DIP",
+      "url": "https://lvynote.blog.csdn.net/article/details/147619108",
+      "status": "body_read",
+      "chapter": "clean-code-naming-and-review.md"
+    },
+    {
+      "id": "147539786",
+      "catalogIndex": 913,
+      "title": "[Clean Code_1] 总结 | 好的代码为什么会变质？ | 如何写出好代码",
+      "url": "https://lvynote.blog.csdn.net/article/details/147539786",
+      "status": "body_read",
+      "chapter": "clean-code-naming-and-review.md"
+    },
+    {
+      "id": "148290805",
+      "catalogIndex": 914,
+      "title": "[Hackers and Painters] 读书笔记 | 设计模式思想 | LISP",
+      "url": "https://lvynote.blog.csdn.net/article/details/148290805",
+      "status": "body_read",
+      "chapter": "clean-code-naming-and-review.md"
+    },
+    {
+      "id": "146600587",
+      "catalogIndex": 915,
+      "title": "[CSAPP] 9.8 内存映射 | 虚拟内存 | 页表 | 物理内存 | 写时拷贝机制",
+      "url": "https://lvynote.blog.csdn.net/article/details/146600587",
+      "status": "body_read",
+      "chapter": "process-virtual-memory-and-ffi.md"
+    },
+    {
+      "id": "154878425",
+      "catalogIndex": 916,
+      "title": "Foreign Function Interface",
+      "url": "https://lvynote.blog.csdn.net/article/details/154878425",
+      "status": "body_read",
+      "chapter": "process-virtual-memory-and-ffi.md"
+    },
+    {
+      "id": "146281266",
+      "catalogIndex": 917,
+      "title": "[C] 数据存储 | SME格式 | 环形存储",
+      "url": "https://lvynote.blog.csdn.net/article/details/146281266",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "138570193",
+      "catalogIndex": 918,
+      "title": "9.为什么有时候会“烫烫烫”——之函数栈桢",
+      "url": "https://lvynote.blog.csdn.net/article/details/138570193",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "136834259",
+      "catalogIndex": 919,
+      "title": "15.C与指针--超全总结",
+      "url": "https://lvynote.blog.csdn.net/article/details/136834259",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "136965040",
+      "catalogIndex": 920,
+      "title": "16.字符串函数的使用和模拟实现(全）",
+      "url": "https://lvynote.blog.csdn.net/article/details/136965040",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137048022",
+      "catalogIndex": 921,
+      "title": "17.C语言内存函数",
+      "url": "https://lvynote.blog.csdn.net/article/details/137048022",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137246202",
+      "catalogIndex": 922,
+      "title": "18.（C进阶）数据在内存中的存储",
+      "url": "https://lvynote.blog.csdn.net/article/details/137246202",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137275226",
+      "catalogIndex": 923,
+      "title": "19.（C进阶）结构体（全）",
+      "url": "https://lvynote.blog.csdn.net/article/details/137275226",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137350203",
+      "catalogIndex": 924,
+      "title": "20.（C语言）联合和枚举全",
+      "url": "https://lvynote.blog.csdn.net/article/details/137350203",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137438082",
+      "catalogIndex": 925,
+      "title": "21.动态内存管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/137438082",
+      "status": "body_read",
+      "chapter": "c-memory-pointers-and-data-layout.md"
+    },
+    {
+      "id": "137523757",
+      "catalogIndex": 926,
+      "title": "23.（C语言）编译和链接",
+      "url": "https://lvynote.blog.csdn.net/article/details/137523757",
+      "status": "body_read",
+      "chapter": "c-build-preprocessor-and-files.md"
+    },
+    {
+      "id": "137623054",
+      "catalogIndex": 927,
+      "title": "24.预处理详解",
+      "url": "https://lvynote.blog.csdn.net/article/details/137623054",
+      "status": "body_read",
+      "chapter": "c-build-preprocessor-and-files.md"
+    },
+    {
+      "id": "137513306",
+      "catalogIndex": 928,
+      "title": "22.（C语言）文件操作",
+      "url": "https://lvynote.blog.csdn.net/article/details/137513306",
+      "status": "body_read",
+      "chapter": "c-build-preprocessor-and-files.md"
+    }
+  ],
+  "partial": [],
+  "notInspected": [],
+  "note": "이 배치는 600–928 전체를 완독했다고 주장하지 않는다. bodyRead는 본문을 실제로 열어 확인한 항목만 포함한다. partial은 일부만 확인한 문서이며 notInspected는 본문을 확인하지 않은 문서다. categoryClusters는 탐색 우선순위용 제목 기반 분류다."
+}

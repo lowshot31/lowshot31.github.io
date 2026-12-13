@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis 시작부터 SCAN과 RESP 클라이언트까지 | X-Plore 학습실</title><meta name="description" content="Redis 사용처·접속 경계·점진적 SCAN·RESP 메시지와 C++ 클라이언트 연결을 하나의 학습 경로로 정리한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/redis-fundamentals-scan-resp/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Redis 시작부터 SCAN과 RESP 클라이언트까지</h1><p>Redis 사용처·접속 경계·점진적 SCAN·RESP 메시지와 C++ 클라이언트 연결을 하나의 학습 경로로 정리한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표">학습 목표</h2><ul>
+<li>Redis가 빠른 인메모리 저장소인 동시에 지속성과 운영 설정이 필요한 서버임을 설명한다.</li>
+<li><code>SCAN</code>의 커서를 반복해서 사용해 키를 탐색한다.</li>
+<li>RESP 직렬화와 클라이언트 라이브러리의 역할을 구분한다.</li>
+</ul>
+<h2 id="1-redis는-어떤-문제에-쓰이는가">1. Redis는 어떤 문제에 쓰이는가</h2><p>원문은 Redis의 문자열·해시·리스트·집합·정렬 집합·스트림 등 자료형, 인메모리 접근, 지속성, 복제·클러스터와 캐시·세션·메시징 사례를 다룬다. Redis를 “무조건 빠른 데이터베이스”라고 결론 내리는 대신, 필요한 지연 시간·데이터 크기·복구 목표를 먼저 정한다. 캐시 데이터는 원본 데이터베이스에서 재구성할 수 있도록 하고, Redis를 유일한 원본으로 쓸 때는 지속성·백업·복제 장애 시나리오를 별도로 설계한다.</p>
+<p>원문은 Ubuntu에서 Redis를 설치하고 외부 연결을 위해 <code>bind 0.0.0.0</code>과 보호 모드를 해제하는 절차를 포함한다. 이는 서버를 모든 네트워크 인터페이스에 노출할 수 있어 그대로 따라 하면 안 된다. 기본 로컬 바인딩을 유지하고, 필요한 사설 인터페이스에만 바인딩하며, 인증·TLS·방화벽·네트워크 분리를 확인한다. 보호 모드나 인증을 끄지 않는다.</p>
+<h2 id="2-keys-대신-scan으로-키를-점진-탐색한다">2. <code>KEYS</code> 대신 <code>SCAN</code>으로 키를 점진 탐색한다</h2><p>원문은 <code>KEYS *</code>가 큰 데이터베이스에서 많은 작업을 한 번에 하므로 서버 응답에 영향을 줄 수 있다고 지적하고, <code>SCAN cursor [MATCH pattern] [COUNT count]</code>를 설명한다. <code>COUNT</code>는 서버가 반환할 양에 대한 힌트이지 정확한 결과 개수 보장은 아니다. 커서는 배열 인덱스가 아니며, 반환된 다음 커서를 0이 될 때까지 다시 전달한다. 탐색 중 키가 바뀌면 중복 또는 관찰 누락 가능성을 고려해야 한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>cursor = "0"</span></span>
+<span class="line"><span>반복:</span></span>
+<span class="line"><span>  nextCursor, keys = SCAN cursor MATCH "cache:*" COUNT 100</span></span>
+<span class="line"><span>  각 key를 멱등하게 처리</span></span>
+<span class="line"><span>  cursor = nextCursor</span></span>
+<span class="line"><span>  cursor == "0"이면 종료</span></span></code></pre></div><p>이 구조는 완전한 스냅샷을 만들지 않는다. 여러 번 나온 키를 처리해도 결과가 망가지지 않도록 작업을 멱등하게 하고, 일관된 전체 목록이 필요하면 데이터 변경을 통제할 수 있는 별도 내보내기 방법을 설계한다.</p>
+<h2 id="3-데이터베이스-선택과-삭제-명령">3. 데이터베이스 선택과 삭제 명령</h2><p>원문은 <code>SELECT</code>, <code>DBSIZE</code>, <code>FLUSHDB</code>, <code>FLUSHALL</code>을 소개한다. 환경에 따라 Redis 데이터베이스 개수와 사용 권장 방식이 다르며, 격리가 필요하면 논리 DB 인덱스에만 의존하지 않고 별도 인스턴스·권한·네트워크 경계를 고려한다. <code>FLUSHDB</code>와 <code>FLUSHALL</code>은 데이터를 지우므로 운영 환경에서 실행하지 않는다. 학습은 폐기 가능한 로컬 Redis 인스턴스에서 이름과 대상 DB를 확인하며 한다.</p>
+<h2 id="4-iredis는-작업을-돕는-대화형-셸이다">4. IRedis는 작업을 돕는 대화형 셸이다</h2><p>원문은 IRedis의 자동 완성·구문 강조·서버 URL/DSN·결과 표시·도움말을 소개한다. <code>iredis</code>는 <code>redis-cli</code>를 대체할 수 있는 대화형 클라이언트이지 서버를 안전하게 구성해 주는 경계가 아니다. DSN에 암호를 넣을 때 설정 파일 권한과 비밀 관리 정책을 확인한다. <code>--shell</code> 기능이 셸 실행을 허용하는 점도 신뢰된 로컬 환경에서만 평가한다. 명령 지원과 설치법은 현재 프로젝트 문서에서 확인한다.</p>
+<h2 id="5-resp와-프로그램-클라이언트">5. RESP와 프로그램 클라이언트</h2><p>Redis 클라이언트는 애플리케이션 프로토콜인 RESP에 따라 명령을 전송하고 응답을 해석한다. 원문은 단순 문자열 <code>+</code>, 오류 <code>-</code>, 정수 <code>:</code>, 벌크 문자열 <code>$</code>, 배열 <code>*</code> 등 표식을 보여 준다. 직접 TCP를 열고 메시지를 조립하기보다 <code>hiredis</code>·<code>redis-plus-plus</code> 같은 지원 라이브러리를 사용하면 프로토콜 경계와 리소스 관리를 맡길 수 있다. C++ 프로그램에서는 연결 실패·timeout·예외·재시도 중복 작업을 테스트한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 개념 예시: 실제 라이브러리 API와 링크 플래그는 버전 문서를 확인한다.</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Redis</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> redis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"tcp://127.0.0.1:6379"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pong </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> redis.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ping</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (pong </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "PONG"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    throw</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">runtime_error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Redis ping failed"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><h2 id="연습-문제">연습 문제</h2><ol>
+<li><code>SCAN 0 COUNT 100</code>이 정확히 100개 키를 반환한다고 보장하는가?</li>
+<li>반환 커서가 17일 때 다음 반복에서는 어떤 커서를 사용해야 하는가?</li>
+<li>원문에서 Redis 외부 연결을 쉽게 열기 위해 제안한 설정을 그대로 공개 서버에 적용하면 안 되는 이유는 무엇인가?</li>
+<li>RESP를 직접 만들지 않고 클라이언트 라이브러리를 쓰는 장점을 하나 적어라.</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>보장하지 않는다. <code>COUNT</code>는 힌트다.</li>
+<li>반환된 다음 커서 17을 다음 <code>SCAN</code> 호출에 넣는다.</li>
+<li>Redis가 비인가 네트워크에 노출되어 데이터 유출·변경·삭제가 발생할 수 있다.</li>
+<li>응답 형식 파싱, 바이너리 안전성, 연결·오류 처리를 검증된 라이브러리에 맡긴다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>인메모리 저장소</td>
+<td>주 데이터를 RAM에 두어 낮은 지연으로 접근하는 저장소</td>
+</tr>
+<tr>
+<td>커서</td>
+<td>점진적 반복에서 다음 탐색 위치를 나타내는 서버 반환 토큰</td>
+</tr>
+<tr>
+<td>멱등 처리</td>
+<td>같은 키·이벤트를 여러 번 처리해도 결과가 중복되지 않게 하는 방식</td>
+</tr>
+<tr>
+<td>RESP</td>
+<td>Redis 클라이언트와 서버 사이에서 쓰이는 직렬화 프로토콜</td>
+</tr>
+<tr>
+<td>DSN</td>
+<td>접속 대상과 옵션을 저장하는 데이터 소스 이름 문자열</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-범위">원문 출처와 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143983616">Redis 정의·사용처·설치 (ID 143983616)</a> — 자료형·성능·활용과 위험한 외부 연결 설정까지 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143999305">IRedis Linux 환경 설정 (ID 143999305)</a> — 기능·설치·DSN·설정 계층을 포함한 본문을 읽었다. 버전별 설치 기능은 현재 문서에서 확인해야 한다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144137678">Redis SCAN·RESP·C++ 클라이언트 (ID 144137678)</a> — 커서 탐색·논리 DB·RESP·C++ 예제를 읽었다. <code>FLUSH*</code> 명령은 격리된 실습에 한정했다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../gitbook-userscript-tooling/">← 이전 글<span>문서·명명 도구와 브라우저 사용자 스크립트</span></a><a href="../linux-foundations/">다음 글 →<span>Linux 원격 개발과 프로세스 간 통신 기초</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-redis는-어떤-문제에-쓰이는가">1. Redis는 어떤 문제에 쓰이는가</a><a href="#2-keys-대신-scan으로-키를-점진-탐색한다">2. <code>KEYS</code> 대신 <code>SCAN</code>으로 키를 점진 탐색한다</a><a href="#3-데이터베이스-선택과-삭제-명령">3. 데이터베이스 선택과 삭제 명령</a><a href="#4-iredis는-작업을-돕는-대화형-셸이다">4. IRedis는 작업을 돕는 대화형 셸이다</a><a href="#5-resp와-프로그램-클라이언트">5. RESP와 프로그램 클라이언트</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-출처와-범위">원문 출처와 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

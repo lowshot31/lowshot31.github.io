@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TLA+ 메모를 읽는 법: 형식 명세와 검증 가능한 주장 | X-Plore 학습실</title><meta name="description" content="TLA+와 알고리즘 코드 생성에 대한 짧은 원문을 비판적으로 읽고, 아이디어·가설·근거를 구분한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/tla-plus-reading-critique/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 읽기 비평과 학습 안내</p><h1>TLA+ 메모를 읽는 법: 형식 명세와 검증 가능한 주장</h1><p>TLA+와 알고리즘 코드 생성에 대한 짧은 원문을 비판적으로 읽고, 아이디어·가설·근거를 구분한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 자료의 본문은 TLA+ 명세가 AI 시대에 코드로 변환될 가능성에 대한 짧은 메모와 x86/RISC-V/ARM 시장 설명을 함께 담고 있다. 체계적인 TLA+ 튜토리얼이나 검증 결과를 제시하지는 않는다. 따라서 이 장은 본문을 완전한 기술 가이드로 확장하지 않고, 원문의 아이디어를 검증 가능한 학습 질문으로 바꾼다.</p>
+<h2 id="명세와-구현은-다른-산출물이다">명세와 구현은 다른 산출물이다</h2><p>TLA+는 동시성·분산 시스템의 상태와 전이, 불변 조건을 수학적 명세로 표현하는 데 쓰인다. 명세 모델 검증은 특정 모델 범위 안에서 상태 공간을 탐색해 불변 조건 위반을 찾는 과정이다. 그 결과가 곧바로 운영 코드의 정확성을 증명하거나 모든 구현 세부를 자동 생성한다는 뜻은 아니다.</p>
+<p>AI가 명세에서 코드를 생성한다면 최소한 아래 검증 고리가 필요하다.</p>
+<ol>
+<li>요구사항을 상태 변수와 전이로 정확히 표현했는가?</li>
+<li>명세의 불변 조건과 생성 코드의 테스트가 대응하는가?</li>
+<li>동시성 경계, 오류 복구, 시간 제한 같은 환경 조건이 모델에 있는가?</li>
+<li>생성된 코드를 독립적으로 검토하고 모델 기반·실행 테스트를 통과했는가?</li>
+</ol>
+<h3 id="연습">연습</h3><p>“명세를 넣으면 AI가 동시성 버그 없는 코드를 만든다”라는 문장을 연구 가설로 바꾸려면 어떤 측정이 필요할까?</p>
+&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>작업군과 기준선을 정하고, 명세 검증 여부·생성 모델·프롬프트를 고정한다. 생성 코드에서 발견된 결함 수, 테스트 통과율, 명세 반례와 코드 동작의 일치율, 사람의 수정량을 측정한다. 결함이 없다고 보이더라도 시험한 모델 범위와 실행 환경을 함께 공개해야 한다.</p>
+&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<li><strong>명세:</strong> 시스템이 어떤 상태와 동작을 가져야 하는지 정의한 형식적 설명.</li>
+<li><strong>불변 조건:</strong> 모든 유효 상태에서 항상 성립해야 하는 조건.</li>
+<li><strong>모델 검사:</strong> 유한 모델의 상태 전이를 탐색하여 속성 위반을 찾는 기법.</li>
+</ul>
+&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149665315">원문 149665315 — 7.26 CPU와 TLA+ 메모</a></li>
+</ul>
+&lt;/details&gt;
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../moneyprinterturbo-ui-workflow-state/">← 이전 글<span>MoneyPrinterTurbo의 UI·설정·작업 흐름</span></a><a href="../nagios-object-configuration/">다음 글 →<span>Nagios 구성 선언에서 모니터링 객체로</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#명세와-구현은-다른-산출물이다">명세와 구현은 다른 산출물이다</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

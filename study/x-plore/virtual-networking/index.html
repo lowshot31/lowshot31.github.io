@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가상 네트워크의 경계: VPC, 오버레이, TUN/TAP | X-Plore 학습실</title><meta name="description" content="주소 범위와 라우팅 격리에서 IP 터널 인터페이스의 커널·사용자 공간 전달까지 작은 토폴로지로 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/virtual-networking/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 개념·실습 교재</p><h1>가상 네트워크의 경계: VPC, 오버레이, TUN/TAP</h1><p>주소 범위와 라우팅 격리에서 IP 터널 인터페이스의 커널·사용자 공간 전달까지 작은 토폴로지로 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 클라우드의 기존 네트워크와 VPC를 비교한 글, Linux TUN 장치 글을 실제로 읽고 네트워크 계층과 제어 경계를 중심으로 다시 정리합니다. 실제 클라우드 공급자의 기능 이름과 세부 구현은 시점·상품·리전에 따라 달라집니다. 원문의 “클래식 네트워크는 격리가 약하다” 같은 단정은 모든 사업자에 그대로 적용하지 않고 역사적 모델의 비교로 한정합니다. 모든 예제는 학습용 설명이며 네트워크에 실행하지 마세요. (원문 ID: <code>153687056</code>, <code>150532530</code>)</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>VPC가 주소 공간·서브넷·라우팅 정책·접근 제어를 한 경계 안에서 구성하는 방식을 설명한다.</li>
+<li>SDN과 오버레이가 논리 네트워크를 물리 전송망 위에 만드는 이유를 설명한다.</li>
+<li>TUN과 TAP이 어느 계층의 패킷을 사용자 공간 프로그램에 전달하는지 구분한다.</li>
+<li>TUN 장치의 생성 코드와 라우팅 설정이 각각 담당하는 역할을 분리한다.</li>
+<li>네트워크 예제에서 공급자별 동작과 운영 권한 요구를 확인해야 하는 이유를 설명한다.</li>
+</ul>
+<h2 id="1-vpc는-네트워크를-논리적으로-나눈다">1. VPC는 네트워크를 논리적으로 나눈다</h2><p>VPC(Virtual Private Cloud)는 클라우드 자원에 적용하는 논리적인 사설 네트워크 경계입니다. 사용자는 사설 CIDR 범위를 정하고 서브넷을 나누며, 라우팅과 보안 규칙을 관리합니다. VPC 내부라는 이유만으로 모든 트래픽이 자동 허용되지는 않습니다. 주소가 겹치지 않는지, 라우트가 목적지까지 이어지는지, 방화벽 규칙이 허용하는지를 함께 확인합니다. (원문 <code>153687056</code>)</p>
+<p>예를 들어 다음 토폴로지는 “웹 계층은 인터넷 게이트웨이 방향으로 나갈 수 있고, 앱 계층은 웹 계층에서만 접근되며, DB는 앱 계층에서만 접근된다”는 의도를 표현합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>인터넷</span></span>
+<span class="line"><span>  │ HTTPS</span></span>
+<span class="line"><span>[공개 서브넷: 10.42.1.0/24]</span></span>
+<span class="line"><span>  │ 애플리케이션 포트만 허용</span></span>
+<span class="line"><span>[앱 서브넷:   10.42.2.0/24]</span></span>
+<span class="line"><span>  │ DB 포트만 허용</span></span>
+<span class="line"><span>[데이터 서브넷: 10.42.3.0/24]</span></span></code></pre></div><p>그림은 설계 의도일 뿐 구체적 규칙을 복사한 것이 아닙니다. 운영 적용 시 네트워크 ACL이 상태 비저장인지, 보안 그룹이 상태 저장인지, 반환 트래픽 규칙을 어떻게 처리하는지 공급자 문서를 확인해야 합니다. “프라이빗 서브넷이면 안전” 같은 이름만으로 보안을 판단할 수 없습니다.</p>
+<h2 id="2-sdn과-오버레이">2. SDN과 오버레이</h2><p>소프트웨어 정의 네트워킹(SDN)은 제어 정책을 소프트웨어에서 관리하고, 네트워크 장비나 가상 스위치가 정책에 따라 패킷을 전달하도록 하는 접근입니다. 오버레이 네트워크는 기존 IP 전송망 위에 추가 헤더를 붙여 별도의 논리 네트워크를 운반할 수 있게 합니다. VXLAN은 대표적인 캡슐화 방식 중 하나입니다. 내부 패킷의 논리 주소와 외부 전송 주소를 구분할 수 있어 물리 네트워크의 세부 배치와 사용자 네트워크를 느슨하게 분리합니다. (원문 <code>153687056</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>내부 프레임/패킷</span></span>
+<span class="line"><span>   ↓ 캡슐화</span></span>
+<span class="line"><span>[외부 IP/UDP + 오버레이 식별자 + 내부 패킷]</span></span>
+<span class="line"><span>   ↓ 물리 IP 네트워크를 통과</span></span>
+<span class="line"><span>수신 측에서 외부 헤더 제거 → 원래 논리 패킷 전달</span></span></code></pre></div><p>원문의 네임스페이스, OVS, VXLAN 명령은 개념 예시로 읽어야 합니다. 클라우드 사업자는 자체 제어 평면과 가상 네트워크 구현을 사용하기 때문에, 한 Linux 명령 조합을 특정 사업자의 VPC 내부 구현과 동일시할 수 없습니다. 이 글의 실습에서는 운영 네트워크를 변경하는 명령을 실행하지 않습니다.</p>
+<h2 id="3-tun과-tap-사용자-공간으로-올라오는-패킷">3. TUN과 TAP: 사용자 공간으로 올라오는 패킷</h2><p>Linux의 TUN/TAP은 사용자 공간 프로그램이 가상 네트워크 인터페이스를 통해 패킷을 읽고 쓸 수 있게 해줍니다. <strong>TUN은 IP 계층 패킷</strong>을, <strong>TAP은 이더넷 계층 프레임</strong>을 다룹니다. VPN 프로그램은 TUN에서 IP 패킷을 읽어 암호화·캡슐화한 뒤 원격 피어로 보내고, 반대편에서 받은 패킷을 TUN으로 다시 넣을 수 있습니다. (원문 <code>150532530</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>커널 라우팅</span></span>
+<span class="line"><span>  ├─ 목적지가 tun 인터페이스로 향함 → IP 패킷을 TUN 파일 디스크립터로 전달</span></span>
+<span class="line"><span>  └─ 사용자 공간 VPN 프로그램이 read()로 읽어 처리</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>사용자 공간 프로그램이 write()로 IP 패킷을 기록</span></span>
+<span class="line"><span>  → 커널은 이를 TUN 인터페이스로 들어온 패킷처럼 처리</span></span>
+<span class="line"><span>  → 라우팅/필터링/전달 규칙에 따라 다음 단계로 이동</span></span></code></pre></div><p>여기서 TUN 장치를 “만드는 것”과 패킷이 실제로 그 장치를 통과하도록 “라우팅하는 것”은 별개입니다. 장치를 열어도 올바른 라우트가 없으면 예상한 데이터가 도착하지 않을 수 있습니다. 운영 체제 권한, 방화벽, 네트워크 주소, 라우트와 VPN 프로그램의 캡슐화 처리를 함께 설계해야 합니다.</p>
+<h2 id="4-장치-생성-코드-읽기">4. 장치 생성 코드 읽기</h2><p>원문은 <code>/dev/net/tun</code>을 열고 <code>ioctl(TUNSETIFF)</code>로 인터페이스 유형을 연결하는 C 코드를 설명합니다. 핵심 흐름을 새로 간추리면 다음과 같습니다. (원문 <code>150532530</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">/* 개념 예시: 실제 실행용 전체 프로그램이 아님 */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> fd </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> open</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"/dev/net/tun"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, O_RDWR);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (fd </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    /* 오류 처리 */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> ifreq request </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">request.ifr_flags </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> IFF_TUN </span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> IFF_NO_PI;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">snprintf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(request.ifr_name, </span><span style="color:#D73A49;--shiki-dark:#F97583">sizeof</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> request.ifr_name, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%s</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"tun-study"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ioctl</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(fd, TUNSETIFF, </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70">request</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    close</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(fd);</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    /* 오류 처리 */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><ul>
+<li><code>open</code>은 장치를 제어할 파일 디스크립터를 연다.</li>
+<li><code>IFF_TUN</code>은 IP 계층의 TUN을 요청한다. TAP은 다른 플래그를 사용한다.</li>
+<li><code>IFF_NO_PI</code>는 패킷 앞의 추가 메타데이터 헤더를 생략하라는 요청이다. 읽기·쓰기 길이를 해석할 때 이를 고려한다.</li>
+<li><code>ioctl</code>은 열린 장치에 인터페이스 설정 요청을 보낸다. 성공했다고 해서 외부 통신 경로나 보안 정책까지 자동 구성되는 것은 아니다.</li>
+<li>이후 <code>read</code>, <code>write</code>, <code>poll</code> 등으로 파일 디스크립터를 다룰 수 있다. 장치 접근에는 일반적으로 관리자 권한 또는 적절한 capability가 필요하다.</li>
+</ul>
+<p>실제 코드에서는 이름 길이를 조용히 잘라내지 말고 길이를 검사하고, <code>errno</code>를 보존해 오류를 보고하며, 소유권과 인터페이스 정리 정책을 명확히 해야 합니다. 더 안전한 사용자 공간 문자열 복사는 크기를 제한하고 종료 문자를 확인해야 합니다. 여기의 조각은 API 역할을 설명하는 예시이며 컴파일·실행 프로그램이 아닙니다.</p>
+<h2 id="실습-경로와-계층-구분하기">실습: 경로와 계층 구분하기</h2><p>한 VPN 클라이언트가 TUN에서 IP 패킷을 읽어 암호화한 UDP 패킷에 넣어 서버로 전송합니다. 서버는 바깥 UDP를 복호화한 뒤 내부 IP 패킷을 자신의 TUN에 씁니다. 아래를 답해보세요.</p>
+<ol>
+<li>클라이언트가 TUN에서 읽는 것은 이더넷 프레임인가요, IP 패킷인가요?</li>
+<li>UDP 암호화 전송과 내부 라우팅은 같은 단계인가요?</li>
+<li>인터페이스 생성은 성공했지만 트래픽이 TUN을 지나지 않는다면 어디를 확인할까요?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>IP 계층의 패킷입니다. 이더넷 프레임이 필요하면 TAP 인터페이스를 고려합니다.</li>
+<li>아닙니다. TUN 경로 선택은 커널 라우팅 단계이고, 사용자 공간 프로그램이 읽은 패킷을 암호화하여 외부 UDP 전송으로 만드는 것은 VPN 응용 계층의 처리입니다.</li>
+<li>라우팅 테이블, 인터페이스 상태와 주소, 권한, 방화벽 규칙, 프로그램의 read/write 오류, 상대편의 캡슐화 해제와 경로를 확인합니다.</li>
+</ol>
+<h2 id="복습-문제">복습 문제</h2><ol>
+<li>VPC에서 CIDR을 정하고 서브넷을 나누는 것만으로 외부 접근 정책까지 완성되나요?</li>
+<li>캡슐화의 안쪽 패킷과 바깥쪽 헤더가 각각 어떤 역할을 하나요?</li>
+<li>같은 사용자 공간 프로그램이 TUN과 TAP에서 각각 읽는 데이터 단위를 설명하세요.</li>
+<li>여러 VPC를 서로 연결하려면 어떤 항목들을 추가로 설계해야 하나요?</li>
+</ol>
+<h3 id="정답-1">정답</h3><ol>
+<li>아닙니다. 라우트, 게이트웨이, 방화벽·ACL, 공급자별 전달 동작 등을 함께 구성해야 합니다.</li>
+<li>안쪽 패킷은 원래 논리망의 통신 내용이고, 바깥 헤더는 물리 전송망에서 다음 전달 지점을 찾는 데 사용됩니다.</li>
+<li>TUN은 IP 패킷, TAP은 이더넷 프레임입니다.</li>
+<li>주소 대역 중복 여부, 피어링/VPN/전용 연결, 양쪽 라우팅, 접근 제어, 전송 비용과 장애 경로 등을 검토합니다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>VPC</strong>: 클라우드 안에 논리적으로 분리해 만든 사설 네트워크.</li>
+<li><strong>CIDR</strong>: IP 네트워크 범위를 접두 길이로 표현하는 표기법(예: <code>10.42.0.0/16</code>).</li>
+<li><strong>SDN</strong>: 소프트웨어 기반 정책·제어를 사용해 네트워크 전달 동작을 관리하는 설계 접근.</li>
+<li><strong>오버레이 네트워크</strong>: 기존 네트워크 위에 캡슐화 등을 사용해 별도의 논리 토폴로지를 구성한 네트워크.</li>
+<li><strong>TUN</strong>: 사용자 공간에 IP 계층 패킷을 전달하는 Linux 가상 네트워크 인터페이스.</li>
+<li><strong>TAP</strong>: 사용자 공간에 이더넷 프레임을 전달하는 Linux 가상 네트워크 인터페이스.</li>
+<li><strong><code>ioctl</code></strong>: 파일 디스크립터가 가리키는 장치에 특정 제어 요청을 보내는 시스템 호출 인터페이스.</li>
+</ul>
+<h2 id="원문-출처">원문 출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153687056">[Cloud Computing] Classic Network → VPC: Isolation through SDN and Overlay</a> — 기존 네트워크/VPC 비교, CIDR·라우팅·접근 제어, SDN·오버레이 예시.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150532530">[Linux] TUN mode in networking</a> — TUN/TAP 계층 비교, <code>/dev/net/tun</code>, <code>ioctl</code>, 읽기·쓰기와 응용 사례.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../mysql-indexes/">← 이전 글<span>MySQL 인덱스와 B+트리 이해하기</span></a><a href="../voicerag-realtime-rag/">다음 글 →<span>VoiceRAG 구축 흐름: 지식 인덱싱·검색 도구·실시간 음성·배포</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-vpc는-네트워크를-논리적으로-나눈다">1. VPC는 네트워크를 논리적으로 나눈다</a><a href="#2-sdn과-오버레이">2. SDN과 오버레이</a><a href="#3-tun과-tap-사용자-공간으로-올라오는-패킷">3. TUN과 TAP: 사용자 공간으로 올라오는 패킷</a><a href="#4-장치-생성-코드-읽기">4. 장치 생성 코드 읽기</a><a href="#실습-경로와-계층-구분하기">실습: 경로와 계층 구분하기</a><a href="#복습-문제">복습 문제</a><a href="#용어-정리">용어 정리</a><a href="#원문-출처">원문 출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

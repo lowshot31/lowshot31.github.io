@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qt 위젯과 레이아웃으로 입력 화면 만들기 | X-Plore 학습실</title><meta name="description" content="입력 위젯·컨테이너·레이아웃을 목적에 맞춰 고르고, GUI 스레드에서 안전하게 화면을 갱신한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/qt-widgets-layouts-inputs/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Qt 위젯과 레이아웃으로 입력 화면 만들기</h1><p>입력 위젯·컨테이너·레이아웃을 목적에 맞춰 고르고, GUI 스레드에서 안전하게 화면을 갱신한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>Qt Widgets 화면은 입력 컨트롤, 여러 항목을 담는 컨테이너, 크기와 위치를 관리하는 레이아웃으로 조합한다. 원문들은 버튼·레이블·진행 표시부터 텍스트 입력과 표·탭 컨테이너까지 폭넓게 열거한다. 핵심은 위젯 이름을 외우는 것이 아니라, 데이터의 형태와 사용자 작업에 맞는 컨트롤을 선택하는 것이다.</p>
+<h2 id="1-입력-형태에-맞는-위젯">1. 입력 형태에 맞는 위젯</h2><table>
+<thead>
+<tr>
+<th>사용자 입력</th>
+<th>후보</th>
+<th>선택 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>짧은 한 줄 문자열</td>
+<td><code>QLineEdit</code></td>
+<td>입력 마스크·검증기가 필요할 수 있음</td>
+</tr>
+<tr>
+<td>여러 줄 문서</td>
+<td><code>QTextEdit</code> 또는 <code>QPlainTextEdit</code></td>
+<td>서식 문서인지 일반 텍스트인지 구분</td>
+</tr>
+<tr>
+<td>미리 정한 항목 중 선택</td>
+<td><code>QComboBox</code></td>
+<td>항목 수와 검색 필요성 고려</td>
+</tr>
+<tr>
+<td>정수·범위</td>
+<td><code>QSpinBox</code></td>
+<td>최소·최대·증가 단위 지정</td>
+</tr>
+<tr>
+<td>날짜와 시간</td>
+<td>날짜/시간 편집 위젯</td>
+<td>범위와 표시 형식 지정</td>
+</tr>
+<tr>
+<td>불리언 선택</td>
+<td>체크박스·라디오 버튼</td>
+<td>다중 선택인지 단일 선택인지 구분</td>
+</tr>
+<tr>
+<td>다수 행·열 데이터</td>
+<td><code>QTableWidget</code> 또는 모델/뷰</td>
+<td>단순 소형 목록인지 확장성 있는 데이터인지 판단</td>
+</tr>
+</tbody></table>
+<p><code>QLineEdit</code> 검증기는 사용자의 입력을 안내하는 도구이지 서버 검증을 대체하지 않는다. 정규식 validator API는 Qt 버전에 따라 다르므로, 예전 원문의 <code>QRegExpValidator</code> 예제를 복사하기보다 현재 버전의 <code>QRegularExpressionValidator</code> 등 공식 API를 확인한다. 마찬가지로 텍스트 편집기에서 Markdown이 자동으로 편집·렌더링된다고 가정하지 않는다. 표시·편집 모드와 지원 API를 사용하는 Qt 버전의 문서에서 확인한다.</p>
+<h2 id="2-컨테이너와-레이아웃">2. 컨테이너와 레이아웃</h2><ul>
+<li><code>QGroupBox</code>: 관련 입력을 시각적으로 묶고 제목을 붙인다.</li>
+<li><code>QTabWidget</code>: 서로 다른 작업 묶음을 탭으로 전환한다. 탭 수가 많으면 탐색성이 나빠진다.</li>
+<li><code>QListWidget</code>, <code>QTableWidget</code>, <code>QTreeWidget</code>: 간단한 항목을 빠르게 표시한다. 복잡하거나 큰 데이터는 모델/뷰 구조를 고려한다.</li>
+<li><code>QVBoxLayout</code>, <code>QHBoxLayout</code>, <code>QGridLayout</code>, <code>QFormLayout</code>: 세로·가로·격자·라벨-입력 쌍의 배치를 표현한다.</li>
+</ul>
+<p>레이아웃은 창 크기나 폰트가 바뀔 때 자식 위젯 크기를 재계산한다. 여백을 고정 좌표로 맞추기보다 레이아웃의 간격, stretch, 크기 정책을 조정한다. 수평으로 남는 공간은 stretch factor로 배분할 수 있다.</p>
+<h2 id="3-작업-상태를-표시하기">3. 작업 상태를 표시하기</h2><p>버튼은 사용자 행동을 시작하고, 레이블은 짧은 상태를 보여 주며, 진행 막대는 긴 작업의 진행 상황을 전달한다. <code>QProgressBar</code>는 퍼센트만 바꾸기보다 현재 단계·취소 여부·실패 메시지와 함께 설계한다. 원문 중에는 작업 스레드에서 직접 GUI 위젯을 갱신하는 예제가 있지만, Qt Widgets 객체는 GUI 스레드에서 다루어야 한다. 백그라운드 작업은 결과 신호를 GUI 스레드의 슬롯에 전달하고 거기서 위젯을 변경한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// GUI 스레드에서 결과를 받는 쪽의 개념 예시</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">connect</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(worker, </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Worker</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::progressChanged,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, [</span><span style="color:#005CC5;--shiki-dark:#79B8FF">this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">](</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            ui->progressBar-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">setValue</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(value);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        });</span></span></code></pre></div><p>실제 작업 스레드는 종료·취소·객체 수명·스레드 간 신호 전달을 함께 설계해야 한다. 예제만 보고 워커를 임의로 파괴하면 안 된다.</p>
+<h2 id="4-미니-실습-폼-레이아웃과-입력-검증">4. 미니 실습: 폼 레이아웃과 입력 검증</h2><div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">form </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> QFormLayout;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">name </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> QLineEdit;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">count </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> QSpinBox;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">count-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">setRange</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">form-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">addRow</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"작업명"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, name);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">form-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">addRow</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"반복 횟수"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, count);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">group </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> QGroupBox</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"실행 설정"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">group-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">setLayout</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(form);</span></span></code></pre></div><p>폼에서 사용자가 입력한 문자열은 저장 전에 공백·빈 값·중복 여부를 별도로 검증한다. <code>QSpinBox</code>는 정수 범위를 UI 수준에서 제한하지만, 파일이나 API에서 들어온 값은 저장 계층에서도 검사해야 한다.</p>
+<h2 id="연습">연습</h2><ol>
+<li>고정된 3개 모드 중 하나를 고르게 할 때 긴 자유 입력란보다 적절한 컨트롤은?</li>
+<li>큰 창에서 위젯이 서로 겹치는 문제를 줄이는 기본 선택은?</li>
+<li>워커 스레드가 계산한 퍼센트를 UI에 반영할 때 직접 위젯을 호출하지 않는 이유는?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>항목 수가 적고 모두 보여도 괜찮다면 <code>QComboBox</code>가 간결하다.</li>
+<li>부모에 적절한 레이아웃을 설정하고 크기 정책을 지정한다.</li>
+<li>GUI 위젯은 GUI 스레드에서 다루어야 한다. 워커의 신호를 GUI 스레드 슬롯에서 받아 반영한다.</li>
+</ol>
+<h2 id="용어">용어</h2><ul>
+<li><strong>Validator</strong>: 위젯 입력이 형식 규칙을 따르는지 안내하는 객체.</li>
+<li><strong>레이아웃</strong>: 부모 영역 안에서 자식 위젯의 크기와 배치를 관리하는 객체.</li>
+<li><strong>모델/뷰</strong>: 데이터 저장 모델과 표시 위젯을 분리하는 Qt의 구조.</li>
+<li><strong>GUI 스레드</strong>: GUI 이벤트 루프와 위젯을 처리하는 주 스레드.</li>
+</ul>
+<h2 id="원문">원문</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144995803">다중 요소 컨트롤과 레이아웃 (144995803)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144931663">Qt 입력 위젯 (144931663)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144916745">버튼·레이블·진행 표시 위젯 (144916745)</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../regeneration-paper-reading-case-study/">← 이전 글<span>재생 연구를 읽는 법: 상처 반응과 레티노산 가설</span></a><a href="../application-protocol-http-https/">다음 글 →<span>응용 프로토콜 만들기: 직렬화, HTTP 서버와 HTTPS</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-입력-형태에-맞는-위젯">1. 입력 형태에 맞는 위젯</a><a href="#2-컨테이너와-레이아웃">2. 컨테이너와 레이아웃</a><a href="#3-작업-상태를-표시하기">3. 작업 상태를 표시하기</a><a href="#4-미니-실습-폼-레이아웃과-입력-검증">4. 미니 실습: 폼 레이아웃과 입력 검증</a><a href="#연습">연습</a><a href="#용어">용어</a><a href="#원문">원문</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

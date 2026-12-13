@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ 날짜와 시간 기초: tm, mktime, localtime | X-Plore 학습실</title><meta name="description" content="tm 필드의 기준과 달력 날짜를 time_t로 변환하는 과정, 시간대와 범위 주의점을 이해한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-time-calendar/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>C++ 날짜와 시간 기초: tm, mktime, localtime</h1><p>tm 필드의 기준과 달력 날짜를 time_t로 변환하는 과정, 시간대와 범위 주의점을 이해한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>날짜의 연·월·일을 요일로 바꾸려면 달력 필드와 시간값 사이를 변환해야 한다. <code>&lt;ctime&gt;</code>의 <code>std::tm</code>, <code>std::mktime</code>, <code>std::localtime</code>은 전통적인 C 호환 인터페이스다. 각각 필드의 기준과 지역 시간대 영향을 이해해야 실수 없이 쓸 수 있다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li><code>tm_mon</code>, <code>tm_year</code>, <code>tm_wday</code> 필드의 기준을 안다.</li>
+<li><code>mktime</code>이 지역 시간대 기준으로 구조체를 정규화하는 점을 이해한다.</li>
+<li><code>localtime</code> 결과 포인터의 수명과 스레드 안전성을 고려한다.</li>
+<li>초 단위 시각이 필요한지, 날짜 전용 연산인지 요구사항을 구분한다.</li>
+</ul>
+<h2 id="1-tm-구조체의-필드-기준">1. tm 구조체의 필드 기준</h2><p>주요 필드는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th>필드</th>
+<th>의미</th>
+<th>값의 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tm_sec</code></td>
+<td>초</td>
+<td>보통 0–59</td>
+</tr>
+<tr>
+<td><code>tm_min</code></td>
+<td>분</td>
+<td>0–59</td>
+</tr>
+<tr>
+<td><code>tm_hour</code></td>
+<td>시</td>
+<td>0–23</td>
+</tr>
+<tr>
+<td><code>tm_mday</code></td>
+<td>월의 날짜</td>
+<td>1–31</td>
+</tr>
+<tr>
+<td><code>tm_mon</code></td>
+<td>월</td>
+<td>0부터 시작, 0은 1월</td>
+</tr>
+<tr>
+<td><code>tm_year</code></td>
+<td>연도</td>
+<td>1900년 이후 경과 연수</td>
+</tr>
+<tr>
+<td><code>tm_wday</code></td>
+<td>요일</td>
+<td>0은 일요일, 6은 토요일</td>
+</tr>
+<tr>
+<td><code>tm_yday</code></td>
+<td>연중 일수</td>
+<td>0부터 시작</td>
+</tr>
+</tbody></table>
+<p>따라서 외부에서 받은 연·월은 보통 <code>year - 1900</code>, <code>month - 1</code>로 변환한다.</p>
+<h2 id="2-mktime과-localtime">2. mktime과 localtime</h2><p><code>std::mktime(&amp;tm)</code>은 <code>tm</code>의 필드를 지역 시간대의 달력 날짜/시간으로 해석해 <code>std::time_t</code>로 변환한다. 날짜 필드가 범위를 넘어가면 정규화할 수 있다. 유효하지 않은 입력도 자동 보정될 수 있으므로 엄격한 날짜 검증이 필요하면 변환 전 달력 규칙을 검사한다.</p>
+<p><code>std::localtime(&amp;time)</code>은 <code>time_t</code>를 현재 지역 시간대의 <code>tm</code> 필드로 변환한다. 전통 인터페이스는 내부 정적 저장 공간을 가리키는 포인터를 돌려줄 수 있어 다음 호출에서 내용이 바뀌고, 동시 호출에 안전하지 않을 수 있다. 가능한 환경에서는 <code>localtime_r</code>(POSIX) 또는 <code>localtime_s</code>(환경별) 같은 안전한 변형을 사용한다.</p>
+<h2 id="3-요일-구하기-예제">3. 요일 구하기 예제</h2><div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;array></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;ctime></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;optional></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">optional</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">weekday</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> year</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> month</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> day</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (year </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> year </span><span style="color:#D73A49;--shiki-dark:#F97583">></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 9999</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> month </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> month </span><span style="color:#D73A49;--shiki-dark:#F97583">></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 12</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> day </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> day </span><span style="color:#D73A49;--shiki-dark:#F97583">></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 31</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::nullopt;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">tm</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value{};</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    value.tm_year </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> year </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1900</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    value.tm_mon </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> month </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    value.tm_mday </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> day;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    value.tm_hour </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 12</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    value.tm_isdst </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // DST 판단을 라이브러리에 맡김</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#D73A49;--shiki-dark:#F97583">time_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> stamp </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">mktime</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">value);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (stamp </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#D73A49;--shiki-dark:#F97583">time_t></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value.tm_year </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> year </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1900</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        value.tm_mon </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> month </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> ||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value.tm_mday </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> day) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::nullopt;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value.tm_wday;</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // mktime은 구조체 필드를 정규화</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>mktime</code>은 2월 30일 같은 값을 3월 날짜로 정규화할 수 있으므로 변환 뒤 연·월·일을 원래 입력과 대조한다. 이 코드는 지역 정오로 변환하므로 시간대와 플랫폼의 <code>time_t</code> 표현 범위에 의존한다. 시간대와 무관하게 달력만 다루려면 C++20의 <code>std::chrono::year_month_day</code>와 <code>ok()</code>를 사용할 수 있다.</p>
+<h2 id="실습-요일-이름-반환">실습: 요일 이름 반환</h2><p>위 함수가 반환한 0–6 값을 요일 이름 배열의 인덱스로 사용한다. 변환 실패나 잘못된 월/일을 어떻게 사용자에게 알릴지도 설계해 보자.</p>
+<h3 id="풀이-예시">풀이 예시</h3><div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;array></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;string_view></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">constexpr</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">array</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string_view</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> names{</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "Sunday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Monday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Tuesday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Wednesday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "Thursday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Friday"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Saturday"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><p>호출부에서는 <code>weekday(...)</code>가 값이 있을 때만 <code>names[*result]</code>를 조회한다. <code>2025-02-29</code>는 값 없음, <code>2024-02-29</code>는 목요일을 기대한다. 다른 예제에서 <code>localtime</code>을 호출하고 반환값을 즉시 복사해도 호출과 복사 사이에 다른 스레드가 공유 저장 공간을 바꿀 수 있다. 동시 호출이 필요하면 운영체제가 제공하는 스레드 안전 변형을 사용한다.</p>
+<h2 id="확인-문제">확인 문제</h2><ol>
+<li><code>tm_mon = 0</code>은 몇 월인가?</li>
+<li><code>tm_year</code>가 126이면 어떤 해를 뜻하는가?</li>
+<li><code>mktime</code>은 UTC 기준으로 변환하는가, 지역 시간 기준으로 해석하는가?</li>
+<li><code>localtime</code> 반환 포인터를 장기간 보관할 때 주의해야 하는 이유는 무엇인가?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>1월이다.</li>
+<li>2026년이다.</li>
+<li>지역 시간대 기준이다.</li>
+<li>내부 정적 저장 공간을 가리킬 수 있어 다음 호출에서 내용이 바뀌거나 동시 호출이 안전하지 않을 수 있다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>tm</strong>: 달력 날짜와 시각 필드를 담는 C 호환 구조체.</li>
+<li><strong>time_t</strong>: 시간값을 표현하는 구현 정의 산술 타입.</li>
+<li><strong>정규화</strong>: 범위를 벗어난 달력 필드를 인접 월·연도 등의 정상 값으로 조정하는 과정.</li>
+<li><strong>DST</strong>: 일광 절약 시간제.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154405052">tm, mktime, localtime</a> — 요일 계산 코드와 필드 기준 및 함수 설명 본문을 직접 읽었다.</li>
+<li>안전성·시간대 주의사항과 코드는 학습을 위해 보완 작성했다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../oneprompt-onestory/">← 이전 글<span>1Prompt1Story: 슬라이딩 윈도우와 생성 제어를 비판적으로 읽기</span></a><a href="../sam2-interactive-video-segmentation/">다음 글 →<span>SAM 2의 대화형 이미지·비디오 분할 흐름</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-tm-구조체의-필드-기준">1. tm 구조체의 필드 기준</a><a href="#2-mktime과-localtime">2. mktime과 localtime</a><a href="#3-요일-구하기-예제">3. 요일 구하기 예제</a><a href="#실습-요일-이름-반환">실습: 요일 이름 반환</a><a href="#확인-문제">확인 문제</a><a href="#용어-정리">용어 정리</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

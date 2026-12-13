@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis 확장 자료형: Streams, 좌표, 근사 카운터와 비트 | X-Plore 학습실</title><meta name="description" content="Redis 확장 자료형: Streams, 좌표, 근사 카운터와 비트의 개념과 예제를 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/redis-advanced-types/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Redis 확장 자료형: Streams, 좌표, 근사 카운터와 비트</h1><p>Redis 확장 자료형: Streams, 좌표, 근사 카운터와 비트의 개념과 예제를 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표">학습 목표</h2><p>기본 String/Hash/List/Set/ZSet이 해결하기 어려운 문제에 Redis의 특수 자료형을 적용한다. 각 자료형이 보존하는 정보와 버리는 정보를 비교하고, 업무 요구에 따라 정확한 Set, 메모리 절약형 HyperLogLog, Bitmap 중 어떤 선택이 맞는지 판단한다.</p>
+<h2 id="1-stream-이벤트-로그와-소비자-그룹">1. Stream: 이벤트 로그와 소비자 그룹</h2><p>List 기반 <code>LPUSH + BRPOP</code>은 단순 큐를 만들 수 있지만, 꺼낸 항목을 즉시 제거한다. Stream은 이벤트를 ID가 붙은 로그 항목으로 추가하고, 범위를 읽으며, consumer group으로 소비 진행 상태를 추적할 수 있다. 따라서 이벤트를 잠시 보관하고 소비 실패를 확인·재처리하려는 경우에 List보다 적합하다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>XADD orders * order_id 501 status created</span></span>
+<span class="line"><span>XADD orders * order_id 501 status paid</span></span>
+<span class="line"><span>XRANGE orders - +</span></span></code></pre></div><p><code>*</code>는 Redis가 항목 ID를 생성하게 한다. 소비자 그룹을 만드는 대표 흐름은 다음과 같다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>XGROUP CREATE orders billing 0 MKSTREAM</span></span>
+<span class="line"><span>XREADGROUP GROUP billing worker-1 COUNT 10 BLOCK 5000 STREAMS orders ></span></span></code></pre></div><p><code>&gt;</code>는 아직 그룹에 전달되지 않은 새 항목을 요청한다. 처리에 성공한 메시지는 <code>XACK orders billing &lt;id&gt;</code>로 확인 응답하고, 처리 중 소비자가 사라진 항목은 pending 상태를 점검해 회수 정책을 정한다. Stream이 메시지 처리의 정확히 한 번 실행을 자동 보장하는 것은 아니다. 재전달 가능성에 대비해 업무 처리를 멱등하게 만들고, 보존 길이 제한·pending 적체·재시도·죽은 편지 큐 정책을 정한다.</p>
+<h2 id="2-geospatial-좌표와-거리-기반-조회">2. Geospatial: 좌표와 거리 기반 조회</h2><p>Geospatial 자료형은 경도·위도 좌표를 멤버에 연결해 저장하고, 특정 좌표 주변의 장소를 찾는 데 쓴다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>GEOADD stores 126.9780 37.5665 seoul-center</span></span>
+<span class="line"><span>GEOADD stores 127.0276 37.4979 gangnam</span></span>
+<span class="line"><span>GEOSEARCH stores FROMLONLAT 126.9780 37.5665 BYRADIUS 5 km WITHDIST</span></span></code></pre></div><p>좌표 기반 후보 검색은 편리하지만, 실제 위치 서비스에서 좌표 정밀도, 거리 계산 기준, 오래된 좌표, 사용자 동의와 위치정보 보관 기간을 함께 설계해야 한다. 주소나 영업시간 같은 상점의 원본 정보를 통째로 Geospatial에 넣는 대신 좌표 검색 결과를 다른 키와 연결할 수 있다.</p>
+<h2 id="3-hyperloglog-정확한-목록-대신-고유-수의-근삿값">3. HyperLogLog: 정확한 목록 대신 고유 수의 근삿값</h2><p>Set은 중복 제거와 정확한 멤버 목록을 제공하지만, 멤버 수에 비례해 메모리를 사용한다. HyperLogLog는 각 원소의 특징을 요약해 고유 원소 개수를 작게 추정한다. 본문에서는 최대 약 12KB와 표준 오차 약 0.81%를 설명한다. 실제 수치·동작은 Redis 버전과 구현 기준을 함께 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>PFADD uv:today user-1 user-2 user-1</span></span>
+<span class="line"><span>PFCOUNT uv:today</span></span></code></pre></div><p>HyperLogLog는 누가 방문했는지 열거하거나 한 사용자의 상세 행동을 복원할 수 없다. 결과는 추정값이므로 청구·정산·권한처럼 정확성이 필요한 데이터에는 쓰지 않는다. 서로 다른 기간의 추정 집합을 합칠 때는 <code>PFMERGE</code>를 사용할 수 있다.</p>
+<h2 id="4-bitmap-정수-인덱스별-참-거짓-기록">4. Bitmap: 정수 인덱스별 참/거짓 기록</h2><p>Bitmap은 String의 바이트를 비트 단위로 다루는 패턴이다. 숫자 ID를 위치로 정할 수 있는 문제(예: 날짜별 사용자 활동 여부)에 메모리를 아끼는 데 쓸 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SETBIT active:2026-12-07 42 1</span></span>
+<span class="line"><span>GETBIT active:2026-12-07 42</span></span>
+<span class="line"><span>BITCOUNT active:2026-12-07</span></span></code></pre></div><p>비트 인덱스 42는 사용자 ID 42가 활동했음을 표시하는 모델이다. 다만 ID 공간이 아주 넓고 희소하면 가장 큰 인덱스까지의 바이트 공간이 필요해 낭비가 커질 수 있다. 짧은 사용자 문자열을 직접 비트맵에 담는 것이 아니라, 충돌·재사용이 없도록 정수 인덱스 체계를 설계해야 한다.</p>
+<h2 id="5-bitfield-비트-구간을-정수-필드처럼-읽고-쓰기">5. Bitfield: 비트 구간을 정수 필드처럼 읽고 쓰기</h2><p>Bitfield는 String 내부의 비트 범위를 부호 있는/없는 정수 필드처럼 취급한다. 여러 작은 숫자를 고정 비트 폭으로 포장해 공간을 줄일 수 있지만, 필드 배치·부호·범위 넘침 규칙을 알아야 한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>BITFIELD sensor:42 SET u8 0 21 SET u16 8 1500</span></span>
+<span class="line"><span>BITFIELD sensor:42 GET u8 0 GET u16 8</span></span>
+<span class="line"><span>BITFIELD sensor:42 OVERFLOW SAT INCRBY u8 0 1</span></span></code></pre></div><p>위 예제는 첫 8비트와 다음 16비트를 각각 정수 필드로 사용한다. 필드 오프셋·폭을 바꾸면 데이터 해석이 깨지므로 포맷 버전을 관리한다. 오버플로 정책은 <code>WRAP</code>, <code>SAT</code>, <code>FAIL</code> 중 요구에 맞게 고르고, 비트 배치가 복잡해지면 Hash처럼 명시적인 필드 표현이 더 안전할 수 있다.</p>
+<h2 id="6-자료형-선택표">6. 자료형 선택표</h2><table>
+<thead>
+<tr>
+<th>요구</th>
+<th>우선 검토</th>
+<th>핵심 제한</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>고유 멤버를 열거하고 정확히 세기</td>
+<td>Set</td>
+<td>멤버 수에 따라 메모리 증가</td>
+</tr>
+<tr>
+<td>정확한 방문자 ID 목록은 필요 없고 총 고유 수만 알기</td>
+<td>HyperLogLog</td>
+<td>추정 오차, 원소 복원 불가</td>
+</tr>
+<tr>
+<td>조밀한 정수 ID의 출석/활동 여부</td>
+<td>Bitmap</td>
+<td>큰 인덱스·희소 ID의 공간 낭비</td>
+</tr>
+<tr>
+<td>이벤트 보관, 그룹 소비, 미확인 항목 추적</td>
+<td>Stream</td>
+<td>pending·재시도·보존 정책 필요</td>
+</tr>
+<tr>
+<td>좌표 반경 검색</td>
+<td>Geospatial</td>
+<td>위치 데이터의 정밀도·민감도 정책</td>
+</tr>
+<tr>
+<td>작은 정수 필드를 비트 단위로 포장</td>
+<td>Bitfield</td>
+<td>포맷과 오버플로 관리가 복잡함</td>
+</tr>
+</tbody></table>
+<h2 id="실습">실습</h2><h3 id="a-set과-hyperloglog-차이">A. Set과 HyperLogLog 차이</h3><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SADD lab:uv:set u1 u2 u1</span></span>
+<span class="line"><span>PFADD lab:uv:hll u1 u2 u1</span></span>
+<span class="line"><span>SCARD lab:uv:set</span></span>
+<span class="line"><span>PFCOUNT lab:uv:hll</span></span></code></pre></div><p>두 결과가 모두 2로 보일 수 있어도 Set은 멤버를 열거할 수 있고 HyperLogLog는 추정 카운트만 제공한다. 많은 값을 넣어 오차와 메모리 사용 차이를 관찰한다.</p>
+<h3 id="b-stream-이벤트-처리-흐름">B. Stream 이벤트 처리 흐름</h3><ol>
+<li><code>XADD lab:events * type signup user 42</code>로 이벤트를 추가한다.</li>
+<li><code>XGROUP CREATE lab:events analytics 0 MKSTREAM</code>으로 그룹을 준비한다.</li>
+<li><code>XREADGROUP GROUP analytics worker-a COUNT 5 BLOCK 1000 STREAMS lab:events &gt;</code>로 새 항목을 받는다.</li>
+<li>소비자가 처리했다고 가정한 항목의 ID를 확인하고 <code>XACK</code>으로 확인 응답한다.</li>
+<li>처리 전/후 <code>XPENDING</code>을 확인해 pending 상태의 의미를 설명한다.</li>
+</ol>
+<h3 id="c-bitmap-인덱스-설계">C. Bitmap 인덱스 설계</h3><p>사용자 ID를 42와 90으로 정해 <code>SETBIT</code>, <code>GETBIT</code>, <code>BITCOUNT</code>를 실행한다. 10억에 가까운 ID가 들어오면 Bitmap의 메모리 요구가 어떻게 커지는지 바이트 단위로 계산하고, 희소 ID에는 다른 자료형을 선택할지 토론한다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>중복 제거한 정확한 ID 목록이 필요할 때 HyperLogLog를 쓰면 안 되는 이유는?</li>
+<li>하루 고유 방문자 수의 대략적인 추정만 필요하다. 어떤 자료형과 명령을 택할까?</li>
+<li>Stream 소비자가 메시지를 가져간 뒤 확인 응답 전에 죽었다. 어떤 상태를 확인하며 어떤 재처리가 필요한가?</li>
+<li>Bitmap에서 사용자 ID를 비트 번호로 직접 쓰기 전에 확인할 공간 문제는 무엇인가?</li>
+<li>Geospatial 인덱스가 상점 주소 전체를 대체하지 못하는 이유는?</li>
+</ol>
+<h3 id="답">답</h3><ol>
+<li>HyperLogLog는 개별 원소를 저장·열거하지 않고 고유 수만 추정한다.</li>
+<li>HyperLogLog와 <code>PFADD</code>/<code>PFCOUNT</code>를 선택하되, 오차 허용 여부를 확인한다.</li>
+<li>해당 메시지가 pending에 남을 수 있다. pending 상태·소비자 생존·idle 시간 기준을 살핀 뒤 회수 및 중복 안전 처리를 한다.</li>
+<li>큰 ID는 높은 인덱스까지 공간을 확장하고, 희소한 ID 집합은 낭비가 심해질 수 있다.</li>
+<li>Geospatial은 좌표 기반 검색 구조이지 주소·영업시간 같은 전체 도메인 레코드 저장 모델은 아니다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><ul>
+<li><strong>이벤트 로그</strong>: 시간 흐름에 따라 추가되는 사건 기록.</li>
+<li><strong>consumer group</strong>: Stream 항목을 여러 소비자가 나눠 처리하도록 관리하는 단위.</li>
+<li><strong>pending</strong>: 전달됐지만 아직 확인 응답이 오지 않은 Stream 항목 상태.</li>
+<li><strong>근사 카운트</strong>: 작은 메모리로 정확한 수 대신 오차가 있는 고유 개수를 계산하는 방식.</li>
+<li><strong>비트맵</strong>: 각 비트가 한 상태를 나타내는 조밀한 비트 배열.</li>
+<li><strong>희소 데이터</strong>: 가능한 인덱스 공간에 비해 실제 값이 드문 데이터.</li>
+</ul>
+<h2 id="원문-근거">원문 근거</h2><ul>
+<li>X-Plore 자원 412: <a href="https://lvynote.blog.csdn.net/article/details/144122840">Redis#9 Stream·Geospatial·HyperLogLog·Bitmap·Bitfield</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../process-as-state-machine/">← 이전 글<span>프로세스와 프로그램을 상태기계로 이해하기</span></a><a href="../riscv-firmware-boot/">다음 글 →<span>RISC-V에서 펌웨어부터 운영체제까지 부팅하기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-stream-이벤트-로그와-소비자-그룹">1. Stream: 이벤트 로그와 소비자 그룹</a><a href="#2-geospatial-좌표와-거리-기반-조회">2. Geospatial: 좌표와 거리 기반 조회</a><a href="#3-hyperloglog-정확한-목록-대신-고유-수의-근삿값">3. HyperLogLog: 정확한 목록 대신 고유 수의 근삿값</a><a href="#4-bitmap-정수-인덱스별-참-거짓-기록">4. Bitmap: 정수 인덱스별 참/거짓 기록</a><a href="#5-bitfield-비트-구간을-정수-필드처럼-읽고-쓰기">5. Bitfield: 비트 구간을 정수 필드처럼 읽고 쓰기</a><a href="#6-자료형-선택표">6. 자료형 선택표</a><a href="#실습">실습</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-근거">원문 근거</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

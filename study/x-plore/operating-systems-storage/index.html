@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>운영체제 관점에서 보는 애플리케이션 데이터 저장 | X-Plore 학습실</title><meta name="description" content="파일 API와 동기화·크래시 일관성 문제에서 관계형 DB와 키-값 저장소가 등장한 이유를 따라간다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/operating-systems-storage/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>운영체제 관점에서 보는 애플리케이션 데이터 저장</h1><p>파일 API와 동기화·크래시 일관성 문제에서 관계형 DB와 키-값 저장소가 등장한 이유를 따라간다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="메모리-상태를-재시작-뒤에도-남기기">메모리 상태를 재시작 뒤에도 남기기</h2><p>애플리케이션의 실행 상태는 메모리에 있지만 프로세스가 끝나거나 전원이 끊겨도 필요한 데이터는 파일이나 데이터베이스에 남겨야 한다. 게임의 저장 파일, 주문 기록, 계정 데이터처럼 어떤 상태를 보존하고 어떤 작업을 원자적으로 처리할지 먼저 정한다.</p>
+<p>파일 API는 <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>stat</code>, <code>rename</code> 등으로 바이트와 메타데이터를 다룬다. <code>mmap</code>은 파일 내용을 주소 공간에 매핑해 메모리처럼 접근하도록 돕지만, 매핑 수정이 곧바로 내구성 있는 디스크 기록을 보장하는 것은 아니다. 앱은 <code>fsync</code> 계열 동기화와 파일시스템·장치의 보장 조건을 이해해야 한다.</p>
+<h2 id="크래시-일관성-원자성-동시성">크래시 일관성·원자성·동시성</h2><p>한 작업이 여러 번의 쓰기로 구성되면 중간에 전원이 끊겼을 때 일부만 저장될 수 있다. 예를 들어 수강생 목록 파일을 여러 개 쓴 뒤 마지막에 목차를 갱신하는 작업은 중간 실패 때 목록과 목차가 서로 다른 상태가 될 수 있다. 임시 파일을 쓰고 동기화한 뒤 <code>rename</code>으로 교체하는 패턴은 일부 환경에서 한 파일 교체의 원자성을 돕지만, 디렉터리 메타데이터 동기화나 여러 파일 묶음의 원자성까지 자동 제공하지는 않는다.</p>
+<p><code>fsync(fd)</code>는 해당 파일의 데이터와 메타데이터를 동기화하려는 요청이고 <code>fdatasync(fd)</code>는 데이터와 데이터 복구에 필요한 메타데이터 중심이다. 성공의 의미와 실제 장치 캐시 보장은 OS·파일시스템·스토리지에 따라 다르다. <code>sync</code>와 <code>syncfs</code>는 범위가 더 넓지만 일반 애플리케이션 트랜잭션의 대체 수단이 아니다. 단순히 <code>write()</code>가 성공했다고 내구성까지 보장된다고 가정하지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>임시 파일에 전체 내용을 기록</span></span>
+<span class="line"><span>→ 파일을 fsync</span></span>
+<span class="line"><span>→ 임시 파일을 최종 경로로 rename</span></span>
+<span class="line"><span>→ 필요한 경우 상위 디렉터리도 fsync</span></span></code></pre></div><p>이 패턴은 하나의 파일 교체 시 흔히 고려하는 설계 스케치일 뿐, 운영체제·파일시스템별 세부 보장을 검증해야 한다. RAID는 디스크 장애 대응이나 성능 측면의 기술이지 백업과 동일하지 않다. 실수로 삭제·암호화된 데이터를 보호하려면 별도 매체/계정의 백업과 복구 검증이 필요하다.</p>
+<h2 id="관계형-데이터베이스가-제공하는-추상화">관계형 데이터베이스가 제공하는 추상화</h2><p>파일과 디렉터리에 직접 자료구조를 만들 수도 있지만, 여러 프로세스가 같은 데이터를 동시에 수정하거나 여러 레코드를 한꺼번에 커밋해야 할 때는 동시성 제어·복구·질의 기능을 직접 구현해야 한다. 관계형 모델은 테이블과 키로 데이터를 표현하고 SQL 및 트랜잭션을 제공한다. ACID는 원자성, 일관성, 격리성, 지속성이라는 목표를 요약한다. 실제 보장 범위는 DB 엔진, 격리 수준, 스토리지 구성과 설정으로 확인해야 한다.</p>
+<p>계좌 10에서 20으로 5,000원을 옮긴다고 가정한다. 다음은 각 SQL의 변경 행 수를 확인하는 애플리케이션 의사 코드다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>BEGIN</span></span>
+<span class="line"><span>debited = execute("UPDATE account SET balance = balance - 5000</span></span>
+<span class="line"><span>                   WHERE account_id = 10 AND balance >= 5000")</span></span>
+<span class="line"><span>if debited != 1:</span></span>
+<span class="line"><span>  ROLLBACK</span></span>
+<span class="line"><span>  return</span></span>
+<span class="line"><span>credited = execute("UPDATE account SET balance = balance + 5000</span></span>
+<span class="line"><span>                    WHERE account_id = 20")</span></span>
+<span class="line"><span>if credited != 1:</span></span>
+<span class="line"><span>  ROLLBACK</span></span>
+<span class="line"><span>  return</span></span>
+<span class="line"><span>COMMIT</span></span></code></pre></div><p>두 계좌가 모두 존재하고 잔액이 충분해야 이체가 성립한다. 예를 들어 입금 계좌가 없으면 입금이 0행을 바꾸므로 먼저 처리한 출금도 취소한다. 구현에서는 SQL 예외 발생 시 미확정 변경을 롤백하고 재시도 중복을 제어한다. SQL의 원자성 범위는 DB 변경이다. 외부 API의 변경은 별도로 일관성을 유지해야 한다.</p>
+<h2 id="다른-저장-모델">다른 저장 모델</h2><p>관계형 SQL은 복잡한 조건 검색과 조인에 유용하지만, 서비스의 접근 패턴이 단순 키 조회·목록 추가라면 키-값 구조가 더 직접적일 수 있다. 문서형 저장은 JSON과 같은 계층 문서를, 그래프 저장은 관계 탐색을, 컬럼형 시스템은 특정 분석 작업을 지원한다. NoSQL이라는 이름만으로 확장성이나 내구성이 자동 보장되는 것은 아니다. 복제, 합의, 파티셔닝, 백업, 트랜잭션 범위를 선택한 제품의 실제 보장으로 검토한다.</p>
+<p>Redis 같은 인메모리 저장소도 설정에 따라 스냅샷·AOF 지속성을 지원할 수 있다. “메모리에 있으니 항상 휘발”이나 “트랜잭션이 있으니 오류까지 전부 롤백”이라는 식의 단순화는 피한다. 데이터의 생명주기, 내구성 요구와 장애 시 복구 목표를 먼저 적는다.</p>
+<h2 id="실습-연습">실습·연습</h2><p>연습: 두 파일을 차례로 쓰는 애플리케이션이 첫 번째 파일 기록 직후 충돌했다. 왜 두 파일의 상태를 일관되게 보장하지 못하는가? 대안 하나와 한계를 설명하라.</p>
+<p>답: 두 쓰기는 파일시스템의 단일 원자 작업이 아니므로 한쪽만 반영될 수 있다. DB 트랜잭션으로 두 레코드를 묶거나, 버전 디렉터리 전체를 완성한 뒤 포인터 파일을 원자 교체하는 설계를 고려할 수 있다. 어떤 방법도 동기화 순서·파일시스템 보장·장치 고장을 검증해야 하며 백업을 대체하지 않는다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>영속성</strong>: 프로세스 종료나 재시작 뒤 데이터가 보존되는 성질.</li>
+<li><strong>크래시 일관성</strong>: 중단 시점이 달라도 복구 가능한 상태로 데이터를 남기는 성질.</li>
+<li><strong>원자성</strong>: 논리적으로 묶인 작업이 부분 결과 없이 적용되는 성질.</li>
+<li><strong><code>fsync</code> / <code>fdatasync</code></strong>: 파일 기술자에 대한 동기화 요청 API.</li>
+<li><strong>ACID</strong>: 트랜잭션의 원자성·일관성·격리성·지속성.</li>
+</ul>
+<h2 id="원문">원문</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148810794">148810794 — 애플리케이션 데이터 저장</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../database-design/">← 이전 글<span>데이터 모델링 실습: 함수 종속성 클로저와 ER 다이어그램</span></a><a href="../mysql-client/">다음 글 →<span>MySQL 클라이언트 연결: Workbench와 C API</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#메모리-상태를-재시작-뒤에도-남기기">메모리 상태를 재시작 뒤에도 남기기</a><a href="#크래시-일관성-원자성-동시성">크래시 일관성·원자성·동시성</a><a href="#관계형-데이터베이스가-제공하는-추상화">관계형 데이터베이스가 제공하는 추상화</a><a href="#다른-저장-모델">다른 저장 모델</a><a href="#실습-연습">실습·연습</a><a href="#용어">용어</a><a href="#원문">원문</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

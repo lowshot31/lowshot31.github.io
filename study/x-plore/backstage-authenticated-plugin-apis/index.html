@@ -1,0 +1,77 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backstage 로그인과 인증된 플러그인 API | X-Plore 학습실</title><meta name="description" content="외부 OAuth 제공자에서 Backstage 사용자 정체성·토큰으로 이어지는 로그인과, 서버 플러그인 API가 요청 자격 증명을 검증하는 흐름을 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/backstage-authenticated-plugin-apis/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Backstage 로그인과 인증된 플러그인 API</h1><p>외부 OAuth 제공자에서 Backstage 사용자 정체성·토큰으로 이어지는 로그인과, 서버 플러그인 API가 요청 자격 증명을 검증하는 흐름을 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 Backstage GitHub 로그인 예시와 서버 플러그인의 API 등록 예시를 함께 읽고, 외부 인증을 내부 사용자 정체성과 보호된 API 요청으로 연결한다. 인증(authentication)은 요청자가 누구인지 확인하는 일이고, 인가(authorization)는 확인된 요청자가 특정 자원이나 작업을 허용받는지 판단하는 일이다. JWT를 발급받았다는 사실만으로 모든 데이터에 접근할 권한이 생기는 것은 아니다.</p>
+<h2 id="1-외부-로그인-계정은-backstage-사용자와-연결되어야-한다">1. 외부 로그인 계정은 Backstage 사용자와 연결되어야 한다</h2><p>Backstage는 외부 인증 제공자(GitHub, Google, 조직 IdP 등)에 사용자의 로그인을 맡길 수 있다. 인증 제공자는 사용자가 계정을 소유하고 있는지 확인하고, Backstage의 sign-in resolver는 받은 외부 프로필을 내부 카탈로그의 <code>User</code> 엔티티로 연결한다. 이 매핑이 성공해야 Backstage 안에서 사용할 사용자 정체성을 확정할 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>브라우저에서 GitHub 로그인 시작</span></span>
+<span class="line"><span>          ↓ OAuth 리다이렉트</span></span>
+<span class="line"><span>GitHub가 사용자 로그인과 동의를 확인</span></span>
+<span class="line"><span>          ↓ 임시 authorization code로 콜백</span></span>
+<span class="line"><span>Backstage 서버가 제공자와 코드 교환</span></span>
+<span class="line"><span>          ↓ 외부 프로필 정보 확인</span></span>
+<span class="line"><span>resolver가 내부 User 엔티티와 연결</span></span>
+<span class="line"><span>          ↓</span></span>
+<span class="line"><span>Backstage 정체성이 담긴 토큰을 브라우저에 전달</span></span></code></pre></div><p>원문 예시는 GitHub 사용자명과 카탈로그 사용자 이름을 매칭하는 resolver를 보여준다. 이름이나 이메일 매핑은 조직 정책에 맞아야 한다. 이메일이 변경되거나 외부 계정 이름이 재사용될 가능성을 고려하고, 로그인 시 새 사용자를 자동으로 신뢰해 등록하는 방식은 피한다. 정확한 resolver 이름과 설정 형식은 Backstage 버전 및 인증 제공자 모듈의 공식 문서를 확인한다.</p>
+<h2 id="2-설정과-로그인-ui는-각각-제공자와-진입-버튼을-구성한다">2. 설정과 로그인 UI는 각각 제공자와 진입 버튼을 구성한다</h2><p>인증 설정에는 일반적으로 제공자 식별 정보, 클라이언트 자격 증명, sign-in resolver 선택이 들어간다. 프런트엔드는 로그인 버튼과 인증 API 참조를 제공하고, 백엔드는 인증 조정 플러그인과 해당 제공자 모듈을 구성한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>yaml</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 개념 예시. 실제 config schema와 secret 참조는 Backstage 환경에 맞춰 설정</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">auth</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  providers</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    github</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">      development</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">        clientId</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">${AUTH_GITHUB_CLIENT_ID}</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">        clientSecret</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">${AUTH_GITHUB_CLIENT_SECRET}</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">        signIn</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">          resolvers</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            - </span><span style="color:#22863A;--shiki-dark:#85E89D">resolver</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">usernameMatchingUserEntityName</span></span></code></pre></div><p>클라이언트 시크릿을 저장소에 직접 커밋하지 않는다. 로컬 개발 설정, 배포 환경의 비밀 관리, OAuth 콜백 URL 등록, 운영 환경의 HTTPS 설정을 함께 점검한다. <code>development</code> 값이 있다고 해서 운영에서도 같은 설정을 사용할 수 있다는 뜻은 아니다.</p>
+<h2 id="3-토큰은-요청-정체성을-전달하고-서버가-검증한다">3. 토큰은 요청 정체성을 전달하고, 서버가 검증한다</h2><p>로그인이 성공하면 Backstage는 내부 사용자 참조를 포함하는 토큰을 클라이언트에 전달할 수 있다. 이후 브라우저는 해당 자격 증명으로 Backstage API를 호출한다. 서버 플러그인은 요청에서 자격 증명을 추출하고 유효성을 검증한 뒤, 허용된 주체 유형과 사용자 참조를 사용해 처리한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>ts</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 개념 코드: 사용 중인 Backstage 버전의 HttpAuthService API 확인</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">router.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">get</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/summary'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">async</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#E36209;--shiki-dark:#FFAB70">req</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">res</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> credentials</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> httpAuth.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">credentials</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(req, {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    allow: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'user'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> userRef</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> credentials.principal.userEntityRef;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> summary</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> costService.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">summaryFor</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(userRef);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  res.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">json</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(summary);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span></code></pre></div><p><code>allow: [&#39;user&#39;]</code>와 같은 정책은 요청 주체가 사용자로 인증되어야 한다는 의미다. 인증된 사용자라 해도 실제 비용 데이터 접근이 허용되는지는 별도의 인가 규칙으로 확인해야 한다. 조직이나 팀 경계가 있다면 엔티티 소유 관계나 서비스 계층 정책을 확인한 다음 결과를 반환한다.</p>
+<p>원문에는 학습용 비용 요약 endpoint에 <code>unauthenticated</code> 허용 정책을 추가하는 예가 있다. 이 설정은 인증되지 않은 누구나 해당 데이터를 볼 수 있게 할 수 있으므로, 비용 정보처럼 민감할 수 있는 데이터에 그대로 복사하지 않는다. 공개 API로 설계한 경우에만 공개 범위, 필드, 호출 제한, 캐시 정책을 명시적으로 검토한다.</p>
+<h2 id="4-사용자-대신-다른-플러그인을-호출할-때는-주체를-전달한다">4. 사용자 대신 다른 플러그인을 호출할 때는 주체를 전달한다</h2><p>플러그인이 카탈로그나 Scaffolder 같은 다른 백엔드 플러그인을 호출할 때는 임의의 내부 토큰을 만들기보다 인증 서비스가 제공하는 요청 토큰 흐름을 사용한다. 사용자 요청을 대신 수행한다면 원래 사용자 자격 증명을 바탕으로 권한 맥락을 이어간다. 시스템 작업이라면 사용자 대신 플러그인 자체의 서비스 자격 증명을 사용한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>요청 종류                         토큰 주체</span></span>
+<span class="line"><span>─────────────────────────────────────────────</span></span>
+<span class="line"><span>사용자의 화면 요청을 처리          사용자 권한을 이어받는 요청 토큰</span></span>
+<span class="line"><span>스케줄러 등 플러그인 자체 작업      플러그인 서비스 정체성 토큰</span></span></code></pre></div><p>이 둘을 혼동하면 시스템 작업이 사용자 권한으로 과도하게 실행되거나, 사용자 요청이 서비스 계정 권한으로 불필요하게 높아질 수 있다. 요청 목적에 맞는 주체를 선택하고, 대상 플러그인과 허용 범위를 최소화한다.</p>
+<h2 id="5-플러그인-경계와-배포-격리를-구분한다">5. 플러그인 경계와 배포 격리를 구분한다</h2><p>Backstage 서버 플러그인은 서버에서 데이터 접근, 업무 규칙, 외부 시스템 연결을 맡으며, <code>coreServices</code>를 통해 로거와 HTTP 라우터 등을 요청할 수 있다. 원문은 플러그인 간 통신을 네트워크 경계로 설명하지만, 이것을 모든 Backstage 구성에서 플러그인이 별도 OS 프로세스나 독립 마이크로서비스로 배포된다는 뜻으로 받아들여서는 안 된다. 플러그인은 논리적 확장 단위이고, 실제 프로세스·컨테이너·네트워크 격리는 배포 구조에 따라 별도로 설계한다.</p>
+<p>HTTP endpoint를 등록할 때는 다음을 각각 확인한다.</p>
+<ul>
+<li>요청 인증: 자격 증명이 유효한가?</li>
+<li>주체 유형: 사용자 요청인가, 서비스 요청인가?</li>
+<li>인가: 해당 주체가 요청한 서비스 데이터에 접근할 수 있는가?</li>
+<li>응답 최소화: 꼭 필요한 데이터만 내보내는가?</li>
+<li>외부 호출: 제공자 토큰과 비밀 값이 로그나 응답에 노출되지 않는가?</li>
+</ul>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>OAuth 제공자가 로그인을 성공시켰지만 Backstage가 사용자를 확인하지 못하면 어떤 단계의 매핑을 점검해야 하는가?</li>
+<li>유효한 Backstage JWT를 받은 사용자에게 비용 API 접근이 항상 허용된다고 말할 수 없는 이유는 무엇인가?</li>
+<li>사용자의 요청을 처리하는 플러그인이 다른 플러그인을 호출할 때와, 스케줄러가 자체 작업을 할 때 토큰의 주체를 어떻게 구분해야 하는가?</li>
+<li>예제에서 <code>allow: &#39;unauthenticated&#39;</code>를 사용해도 되는 상황을 하나 제시하고, 그때 확인할 점을 두 가지 적어라.</li>
+</ol>
+<h3 id="정답-및-해설">정답 및 해설</h3><ol>
+<li>외부 프로필의 사용자명·이메일 등을 내부 카탈로그 <code>User</code> 엔티티에 연결하는 sign-in resolver 설정과 실제 엔티티 필드를 확인한다.</li>
+<li>인증은 신원 확인이며, 인가는 접근 가능한 데이터와 작업을 결정한다. 사용자 정체성이 확인되어도 팀·서비스별 권한 검사는 별도로 필요하다.</li>
+<li>사용자 요청에는 사용자의 권한 맥락을 이어가는 토큰을 사용하고, 플러그인 자체 작업에는 최소 권한의 서비스 자격 증명을 사용한다.</li>
+<li>의도적으로 공개한 비민감 상태 체크 API 등에서 사용할 수 있다. 공개 데이터가 정말 민감하지 않은지, 응답 범위와 남용 방지 정책이 적절한지 확인한다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>OAuth 제공자</strong>: 외부 계정 로그인과 동의를 처리하는 서비스.</li>
+<li><strong>Sign-in resolver</strong>: 외부 제공자 프로필을 내부 Backstage 사용자 정체성에 연결하는 규칙.</li>
+<li><strong>User 엔티티</strong>: 카탈로그에서 조직 사용자를 나타내는 엔티티.</li>
+<li><strong>JWT</strong>: 요청에서 정체성·클레임을 전달하는 서명된 토큰 형식.</li>
+<li><strong>인증(Authentication)</strong>: 요청자가 누구인지 확인하는 과정.</li>
+<li><strong>인가(Authorization)</strong>: 확인된 요청자의 작업과 데이터 접근 권한을 결정하는 과정.</li>
+<li><strong>요청 토큰</strong>: 한 플러그인이 대상 플러그인을 호출할 때 사용할 자격 증명.</li>
+<li><strong>서비스 정체성</strong>: 사용자 대신 시스템 작업을 수행하는 플러그인·서비스 주체.</li>
+<li><strong>HttpAuthService</strong>: HTTP 요청 자격 증명을 추출하고 검증하는 Backstage 서비스 계층.</li>
+<li><strong>논리적 플러그인 경계</strong>: 기능·패키지를 나누는 경계. 별도 프로세스 배포와 동일한 의미는 아니다.</li>
+</ul>
+<h2 id="원문-자료">원문 자료</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153272758">Backstage 인증 요청과 JWT</a> (ID: <code>153272758</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153272897">Backstage 백엔드 플러그인과 HTTP API</a> (ID: <code>153272897</code>)</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../automated-video-production-services/">← 이전 글<span>자동 영상 제작의 서비스들: 자막·소재·합성</span></a><a href="../pyspy-output-formats/">다음 글 →<span>프로파일 결과 읽기: Flamegraph, Speedscope와 Chrome Trace</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-외부-로그인-계정은-backstage-사용자와-연결되어야-한다">1. 외부 로그인 계정은 Backstage 사용자와 연결되어야 한다</a><a href="#2-설정과-로그인-ui는-각각-제공자와-진입-버튼을-구성한다">2. 설정과 로그인 UI는 각각 제공자와 진입 버튼을 구성한다</a><a href="#3-토큰은-요청-정체성을-전달하고-서버가-검증한다">3. 토큰은 요청 정체성을 전달하고, 서버가 검증한다</a><a href="#4-사용자-대신-다른-플러그인을-호출할-때는-주체를-전달한다">4. 사용자 대신 다른 플러그인을 호출할 때는 주체를 전달한다</a><a href="#5-플러그인-경계와-배포-격리를-구분한다">5. 플러그인 경계와 배포 격리를 구분한다</a><a href="#연습-문제">연습 문제</a><a href="#용어-정리">용어 정리</a><a href="#원문-자료">원문 자료</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

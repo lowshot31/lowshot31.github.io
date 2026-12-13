@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스마트홈 기기 통합의 신뢰 경계: HomeKit, NFC, MQTT와 NVS | X-Plore 학습실</title><meta name="description" content="ESP32 HomeKit 액세서리 구조를 개념적으로 읽고 인증·명령·이벤트·저장 데이터 경계를 검토한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/smart-home-trust-boundaries/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 보안 아키텍처 교재</p><h1>스마트홈 기기 통합의 신뢰 경계: HomeKit, NFC, MQTT와 NVS</h1><p>ESP32 HomeKit 액세서리 구조를 개념적으로 읽고 인증·명령·이벤트·저장 데이터 경계를 검토한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>원문 HomeKey-ESP32는 HomeSpan으로 HomeKit 서비스/특성을 노출하고, NFC 처리 계층이 인증 결과를 만들고, MQTT로 스마트홈과 상태를 공유하며, NVS에 설정을 유지하는 구성을 설명한다. 스마트 도어락은 물리적 출입을 제어하는 보안 기기다. 이 장은 모듈 관계와 검토 원칙을 다루며 인증 프로토콜 재현·키 추출·잠금/해제 실행 코드는 싣지 않는다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>HomeKit 서비스와 특성, NFC 인증, MQTT의 역할을 나눈다.</li>
+<li>인증 결과와 일반 상태 이벤트의 차이를 설명한다.</li>
+<li>영구 설정이 RAM과 비휘발성 저장 사이를 이동하는 흐름을 안다.</li>
+<li>스마트락 연동에서 최소 권한과 안전한 실패 정책을 도출한다.</li>
+</ul>
+<h2 id="1-컴포넌트-경계">1. 컴포넌트 경계</h2><ul>
+<li><strong>HomeSpan</strong>: ESP32 기능을 HomeKit accessory/service/characteristic으로 표현하는 프레임워크.</li>
+<li><strong>NFC 인증 계층</strong>: 외부 자격 증명이 유효하고 승인됐는지 판단하는 민감한 경계.</li>
+<li><strong>MQTT</strong>: 시스템 사이 상태 이벤트·명령 메시지를 전달하는 브로커 채널.</li>
+<li><strong>NVS</strong>: 전원이 끊겨도 설정을 보존하는 비휘발성 저장소.</li>
+<li><strong>Application/driver</strong>: 검증된 상태를 보드와 연결한다.</li>
+</ul>
+<p>UI에 목표 상태가 보이는 것과 물리 잠금 장치의 실제 상태는 다르다. 명령 성공 이벤트만으로 실제 상태를 가정하지 말고 센서 피드백을 구분해 표시한다.</p>
+<h2 id="2-이벤트와-명령의-신뢰-수준">2. 이벤트와 명령의 신뢰 수준</h2><p>MQTT broker에 메시지를 게시할 수 있다는 사실은 잠금 동작을 허용할 자격 증명이 아니다. 명령 수신자는 topic ACL, TLS, 장치별 인증, replay 방지, payload 검증과 감사 기록을 적용해야 한다. 인증 성공 이벤트를 외부에 공유할 때 사용자 식별자나 key ID를 기본적으로 노출하지 말고 필요한 최소 정보만 보낸다.</p>
+<p>NFC 인증 내부 handshake 세부사항은 공개 표준과 검증된 라이브러리에 위임한다. 직접 암호를 설계하거나 debug 경로에서 검증을 생략하지 않는다. 인증 실패·통신 불일치 시 임의로 잠금을 변경하지 않는 정책과 수동 절차를 검증한다.</p>
+<h2 id="3-nvs-영속-설정">3. NVS 영속 설정</h2><p>원문은 MQTT·HomeKit·장치 설정을 NVS blob에서 읽어 RAM의 구조화 C++ 객체로 변환하고, 변경 값을 다시 저장하는 흐름을 보여준다. schema version, 유효성 검사, 원자성, 손상/마이그레이션, 기본값 복구를 고려한다. 비밀번호·키·pairing 데이터는 일반 로그에 남기지 않고 보호와 수명 주기를 정의한다. raw struct 메모리 복사를 영구 포맷으로 삼으면 컴파일러 padding과 버전 변경에 취약하므로 안정된 serialization schema를 쓴다.</p>
+<h2 id="설계-검토-질문">설계 검토 질문</h2><ol>
+<li>MQTT broker의 비인가 클라이언트는 어떤 권한을 갖는가?</li>
+<li>오래된 retained message가 재생되면 UI는 어떻게 표시되는가?</li>
+<li>실제 잠금 센서와 목표 characteristic이 다르면 어떤 경고를 내는가?</li>
+<li>NVS 손상 시 pairing/credential을 어떻게 안전하게 복구 또는 폐기하는가?</li>
+</ol>
+<p><strong>답 방향:</strong> 최소 권한 ACL과 인증된 TLS, sequence/replay 대응, 실제 센서 기반 현재 상태, 비밀 삭제·재등록 절차를 검토한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>accessory/service/characteristic</strong>: HomeKit의 기기·기능·상태 속성 계층.</li>
+<li><strong>retained message</strong>: MQTT broker가 구독자에게 마지막 값을 다시 전달하도록 저장하는 메시지.</li>
+<li><strong>NVS</strong>: ESP 계열 장치의 설정 등을 보존하는 비휘발성 저장소.</li>
+<li><strong>least privilege</strong>: 서비스가 필요한 최소 권한만 갖게 하는 원칙.</li>
+<li><strong>desired/actual state</strong>: 요청된 목표 상태와 하드웨어에서 확인한 실제 상태.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/155284149">ESP32 HomeSpan/HomeKit 구성</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/155284405">HomeKey NFC 프로토콜 계층</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/155284509">MQTT 상태 이벤트와 메시지 흐름</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/155310524">NVS 설정 지속화</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../vt-refine-simulation-workflow/">← 이전 글<span>VT-Refine의 시뮬레이션에서 미세 조정까지</span></a><a href="../selection-partition-simulation-bits/">다음 글 →<span>선택·분할·비트 연산: 정렬 없이 순위를 찾는 법</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-컴포넌트-경계">1. 컴포넌트 경계</a><a href="#2-이벤트와-명령의-신뢰-수준">2. 이벤트와 명령의 신뢰 수준</a><a href="#3-nvs-영속-설정">3. NVS 영속 설정</a><a href="#설계-검토-질문">설계 검토 질문</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

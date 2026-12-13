@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust를 공부하고 코드베이스를 읽는 실전 순서 | X-Plore 학습실</title><meta name="description" content="기초 문서, 컴파일러 피드백, 생태계 라이브러리와 프로젝트 읽기를 단계별로 구성한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/rust-learning-roadmap/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Rust를 공부하고 코드베이스를 읽는 실전 순서</h1><p>기초 문서, 컴파일러 피드백, 생태계 라이브러리와 프로젝트 읽기를 단계별로 구성한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="단계를-작게-나누기">단계를 작게 나누기</h2><p>Rust는 먼저 문법 목록을 외우기보다 작은 프로그램을 만들고 컴파일러의 진단을 읽으며 소유권·borrow·수명·오류 처리를 익히는 편이 효율적이다. 원문은 Rust Book, Rust by Example, rustlings를 입문 학습 축으로 제안하고, rust-analyzer와 Cargo 생태계를 도구로 든다.</p>
+<ol>
+<li><strong>기초:</strong> 공식 책의 소유권·참조·열거형·오류 처리·모듈 장을 따라 작은 예제를 직접 수정한다.</li>
+<li><strong>반복 연습:</strong> rustlings로 컴파일 오류를 고치고, 각 오류가 지키려는 불변식을 메모한다.</li>
+<li><strong>도구:</strong> rustfmt와 Clippy를 적용하고, rust-analyzer로 타입/정의 이동을 익힌다.</li>
+<li><strong>작은 결과물:</strong> clap으로 CLI를 만들거나 serde로 구조체를 JSON 직렬화한다.</li>
+<li><strong>비동기:</strong> Tokio와 Axum 등은 동기 기본기를 익힌 뒤 네트워크 과제로 들어간다.</li>
+<li><strong>코드 읽기:</strong> ripgrep, fd, bat 같은 비교적 작은 도구부터 README→예제→핵심 모듈→테스트 순으로 추적한다.</li>
+<li><strong>확장 분야:</strong> Bevy, Candle, tract, Redox 등은 관심 분야의 재현 가능한 예제로 시작한다.</li>
+</ol>
+<h2 id="추상화의-이름보다-얻는-이득을-본다">추상화의 이름보다 얻는 이득을 본다</h2><p>원문의 짧은 설계 메모는 함수·객체·인터페이스·서비스·의존성 주입을 “코드를 다른 경계에 두고 호출하는 방식”으로 농담처럼 비유한다. 실제로는 이름만 바뀌는 것이 아니다. 각 추상화는 재사용, 대체 가능성, 독립 배포, 테스트 격리 같은 비용과 이득을 가진다. 복잡성을 늘리기 전에 “무엇이 바뀔 수 있고, 어떤 의존을 끊는가?”를 설명할 수 있어야 한다.</p>
+<h2 id="한-주-학습-실험">한 주 학습 실험</h2><ul>
+<li>작은 CLI의 입력 검증을 작성한다.</li>
+<li>정상·경계·오류 입력 테스트를 만든다.</li>
+<li>파일을 함수와 모듈로 나누고, 왜 그 경계가 필요한지 기록한다.</li>
+<li><code>cargo fmt</code>, <code>cargo clippy</code>, <code>cargo test</code>를 실행한다.</li>
+<li>README의 실행 예시와 실패 시 동작을 적는다.</li>
+<li>다른 사람의 작은 오픈소스 코드에서 하나의 함수와 그 호출자를 추적한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2><p>모든 코드를 처음부터 trait와 여러 서비스 계층으로 나누면 더 좋은 설계인가?</p>
+<p><strong>답:</strong> 아니다. 변할 지점, 재사용, 테스트 대역 등 구체적인 이유 없이 추상화를 늘리면 이동 경로와 이해 비용만 증가할 수 있다. 우선 단순한 구조로 작성하고 반복·변경 압력이 관찰될 때 추상화를 만든다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>소유권:</strong> 값의 생명 주기와 해제 책임을 정하는 규칙.</li>
+<li><strong>borrow:</strong> 소유권 이동 없이 참조로 값에 접근하는 것.</li>
+<li><strong>trait:</strong> 타입이 제공해야 하는 동작의 집합을 정의하는 인터페이스.</li>
+<li><strong>모듈 경계:</strong> 코드의 책임·가시성·의존 관계를 나누는 단위.</li>
+<li><strong>테스트 피드백:</strong> 동작이 기대와 맞는지 반복적으로 확인하는 짧은 개발 순환.</li>
+</ul>
+<h2 id="원문-출처">원문 출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153740389">153740389</a> — Rust 입문 자료, 도구, 라이브러리, 코드 읽기와 오픈소스 참여 경로.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149433836">149433836</a> — 함수형·객체지향·인터페이스·서비스·DI에 관한 설계 메모와 학습 방식 의견.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../cpp-class-special-members/">← 이전 글<span>C++ 클래스의 생성과 복사: 생성자, 소멸자, 연산자</span></a><a href="../coze-loop-infrastructure/">다음 글 →<span>Coze Loop 인프라 계층: 저장소·캐시·큐·ID·객체 스토리지</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#단계를-작게-나누기">단계를 작게 나누기</a><a href="#추상화의-이름보다-얻는-이득을-본다">추상화의 이름보다 얻는 이득을 본다</a><a href="#한-주-학습-실험">한 주 학습 실험</a><a href="#확인-문제">확인 문제</a><a href="#용어">용어</a><a href="#원문-출처">원문 출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

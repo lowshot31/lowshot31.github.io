@@ -1,0 +1,107 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MySQL 인덱스와 B+트리 이해하기 | X-Plore 학습실</title><meta name="description" content="InnoDB 페이지·B+트리·보조 인덱스의 구조를 읽고 복합 인덱스를 검증한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/mysql-indexes/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>MySQL 인덱스와 B+트리 이해하기</h1><p>InnoDB 페이지·B+트리·보조 인덱스의 구조를 읽고 복합 인덱스를 검증한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>인덱스는 검색할 값을 빠르게 찾아가도록 데이터의 탐색 경로를 따로 구성한 자료구조다. 읽기 탐색을 줄이는 대신 저장 공간을 쓰고, 행 삽입·갱신·삭제 때 인덱스도 함께 관리해야 한다. 이 장은 원문 두 편의 핵심 개념인 데이터 페이지, 페이지 디렉터리, B+트리, 클러스터/보조 인덱스, 복합 인덱스, 인덱스 선택과 <code>EXPLAIN</code>을 학습 순서로 다시 묶었다.</p>
+<h2 id="1-데이터-페이지와-버퍼-풀">1. 데이터 페이지와 버퍼 풀</h2><p>InnoDB는 데이터를 작은 고정 단위 페이지(page)로 관리한다. 기본 페이지 크기는 흔히 16 KiB지만 설정으로 달라질 수 있다. 운영체제의 파일 시스템 블록과 InnoDB 페이지는 서로 다른 계층의 단위이며, 모든 시스템이 특정 4 KiB I/O 흐름을 동일하게 거친다고 단정하지 않는다.</p>
+<p>쿼리에서 필요한 페이지가 메모리의 Buffer Pool에 있으면 디스크에서 다시 읽지 않아도 된다. 없으면 저장장치에서 페이지를 가져온다. 그래서 데이터베이스의 비용은 CPU 계산뿐 아니라 필요한 페이지를 얼마나 읽어야 하는지에 좌우된다. “모든 질의 연산은 처음부터 끝까지 메모리에서만 수행된다”가 아니라, 디스크 읽기를 줄이도록 캐시와 페이지 단위 접근을 활용한다고 이해한다.</p>
+<h2 id="2-페이지-디렉터리에서-b-트리까지">2. 페이지 디렉터리에서 B+트리까지</h2><p>한 페이지의 많은 키를 매번 처음부터 순서대로 검사하면 느리다. InnoDB의 인덱스 페이지는 내부 디렉터리 정보를 사용해 페이지 내 검색도 좁힌다. 데이터가 여러 페이지로 커지면 페이지들을 한 줄로만 연결해서는 적절한 시작점을 찾기 어렵다. 상위 페이지에 하위 페이지의 키 범위를 가리키는 항목을 두고 계층을 쌓으면 루트에서 leaf까지 탐색하는 B+트리 구조가 된다.</p>
+<p>전형적인 B+트리의 핵심은 다음과 같다.</p>
+<ul>
+<li>내부 노드는 키와 자식 페이지 포인터로 검색 경로를 안내한다.</li>
+<li>InnoDB 클러스터 인덱스에서는 리프 페이지에 행 데이터가 저장된다.</li>
+<li>정렬된 키로 루트부터 내려가므로 전체 행을 선형 스캔할 필요가 줄어든다.</li>
+<li>리프 수준의 순서 구조는 범위 검색과 순차 읽기에 유리하다.</li>
+</ul>
+<p>원문은 페이지 크기를 고정 16 KiB로 두고 설명하지만, MySQL에서 페이지 크기는 기본 설정 또는 엔진/인스턴스 설정을 확인해야 한다. HDD의 물리 실린더·헤드 설명은 역사적인 저장장치 배경으로는 유용하지만, 현대 SSD/NVMe에서 쿼리 비용을 설명하는 중심 모델은 아니다.</p>
+<h2 id="3-클러스터-인덱스와-보조-인덱스">3. 클러스터 인덱스와 보조 인덱스</h2><p>InnoDB 테이블은 기본 키를 중심으로 행이 클러스터 인덱스의 leaf에 저장된다. 명시적 기본 키가 없다면 InnoDB는 적절한 고유 not-null 인덱스를 이용하거나 내부 행 ID를 사용할 수 있다. “모든 MySQL 표가 기본 키를 자동 생성한다”는 설명은 정확하지 않으므로 InnoDB 동작으로 범위를 좁혀 이해한다.</p>
+<p>보조 인덱스(secondary index)의 leaf에는 보통 검색 키와 해당 행의 기본 키 값이 들어간다. 보조 인덱스에서 행을 찾은 뒤 필요한 열이 인덱스에 없으면 기본 키를 따라 클러스터 인덱스로 다시 이동하는 lookup이 일어난다. 필요한 조건·출력 열이 인덱스에 모두 있으면 테이블 본문을 추가로 읽지 않고 끝날 수 있으며 이를 커버링 인덱스라고 한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>sql</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">CREATE</span><span style="color:#D73A49;--shiki-dark:#F97583"> INDEX</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> idx_employee_dept_name</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">ON</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> employees (department_id, </span><span style="color:#D73A49;--shiki-dark:#F97583">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- 인덱스에 두 열이 모두 있어 커버링 가능성을 확인할 예</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">SELECT</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> department_id, </span><span style="color:#D73A49;--shiki-dark:#F97583">name</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">FROM</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> employees</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">WHERE</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> department_id </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre></div><p>커버링 여부와 실제 사용 여부는 옵티마이저, 통계와 쿼리 형태에 따라 달라진다. <code>EXPLAIN</code>으로 <code>key</code>, access type, 예상 행 수와 선택된 계획을 살펴본다. <code>EXPLAIN ANALYZE</code>가 제공되는 버전에서는 실제 행/시간도 비교할 수 있다.</p>
+<h2 id="4-복합-인덱스와-왼쪽-접두부">4. 복합 인덱스와 왼쪽 접두부</h2><p><code>(department_id, name)</code> 인덱스는 정렬 키가 먼저 부서 번호, 그 안에서 이름인 하나의 복합 인덱스다. 그래서 선두 열인 <code>department_id</code> 조건으로 시작하는 검색과 두 열을 함께 지정하는 검색은 활용 가능성이 있지만, <code>name</code>만으로 검색할 때는 선두 키가 없어 같은 효율로 사용할 수 있다고 기대하기 어렵다. 이것이 왼쪽 접두부(leftmost prefix) 규칙의 기본 그림이다.</p>
+<p>원문에는 복합 키의 두 열을 “동시에 맞춰야 한다”는 식의 설명이 있으나, 실제로는 왼쪽 열 접두부를 이용한 검색과 범위 조건도 가능하다. 열 순서는 쿼리의 필터·정렬 패턴, 선택도, 범위 조건에 따라 설계해야 한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>sql</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- idx_employee_dept_name의 접두부인 department_id 사용 가능성 있음</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">SELECT</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> department_id, </span><span style="color:#D73A49;--shiki-dark:#F97583">name</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">FROM</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> employees</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">WHERE</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> department_id </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- 선두 열이 없는 name 단독 검색은 같은 인덱스가 적합하다고 단정할 수 없음</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">SELECT</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> department_id, </span><span style="color:#D73A49;--shiki-dark:#F97583">name</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">FROM</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> employees</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">WHERE</span><span style="color:#D73A49;--shiki-dark:#F97583"> name</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '민수'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre></div><h2 id="5-인덱스는-공짜가-아니다">5. 인덱스는 공짜가 아니다</h2><p>자주 읽고 선택도가 있는 조건 열에 인덱스를 고려한다. 값 종류가 매우 적은 열 하나만 인덱싱하면 많은 행이 같은 키 범위에 남을 수 있다. 자주 수정되는 열에 인덱스를 추가하면 데이터뿐 아니라 인덱스 구조도 갱신해야 한다. 사용되지 않는 인덱스는 저장 공간과 쓰기 비용만 더할 수 있다.</p>
+<p>따라서 인덱스 설계는 다음 순서로 한다.</p>
+<ol>
+<li>실제 자주 실행되는 쿼리와 정렬/범위 조건을 모은다.</li>
+<li>대상 데이터 크기와 분포를 확인한다.</li>
+<li>적절한 키 순서로 후보 인덱스를 만든다.</li>
+<li><code>EXPLAIN</code>과 실제 벤치마크로 선택 여부와 응답 시간을 확인한다.</li>
+<li>읽기 이득과 쓰기/저장 비용을 함께 평가한다.</li>
+</ol>
+<h2 id="6-인덱스-유형과-관리">6. 인덱스 유형과 관리</h2><p>원문에서 설명하는 주요 구분은 기본 키(primary key), 고유 제약/고유 인덱스(unique), 일반 보조 인덱스(index), 전문 검색(full-text)이다. 기본 키는 한 테이블의 행 식별 기준이며 하나만 둘 수 있지만, 복합 열로 구성할 수 있다. 고유 제약은 중복 값 제한을 제공하고, 일반 인덱스는 해당 제약 없이 탐색을 돕는다. 실제 내부 구조와 NULL 처리 등은 인덱스 타입 및 엔진/버전에 따라 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>sql</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">-- 생성/조회/삭제의 대표 예</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">CREATE</span><span style="color:#D73A49;--shiki-dark:#F97583"> INDEX</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> idx_orders_customer</span><span style="color:#D73A49;--shiki-dark:#F97583"> ON</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> orders(customer_id);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">SHOW </span><span style="color:#D73A49;--shiki-dark:#F97583">INDEX</span><span style="color:#D73A49;--shiki-dark:#F97583"> FROM</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> orders;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">DROP</span><span style="color:#D73A49;--shiki-dark:#F97583"> INDEX</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> idx_orders_customer </span><span style="color:#D73A49;--shiki-dark:#F97583">ON</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> orders;</span></span></code></pre></div><p>원문의 전문 검색 설명은 MyISAM 전용이며 기본으로 중국어를 지원하지 않는다고 적지만, 이는 최신 MySQL 전체에 대한 설명으로 사용할 수 없다. InnoDB도 FULLTEXT 인덱스를 제공하는 버전이 있으며, 중국어 토큰 분리는 parser/버전 구성에 의존한다. 긴 텍스트 검색 요구는 현재 서버의 공식 문서와 파서 지원을 먼저 확인하고, <code>EXPLAIN</code>으로 실제 계획을 본다.</p>
+<h2 id="연습-문제와-정답">연습 문제와 정답</h2><ol>
+<li>페이지 디렉터리/B+트리는 무엇을 줄여 주는가?</li>
+<li>InnoDB 보조 인덱스에서 찾은 뒤 기본 키로 한 번 더 읽는 경우가 왜 생기는가?</li>
+<li><code>(department_id, name)</code> 인덱스에서 <code>name</code> 단독 조건만으로 효율적인 검색이 항상 가능할까?</li>
+<li>인덱스를 많이 만들었을 때 쓰기 작업에 생기는 비용은?</li>
+<li><code>WHERE body LIKE &#39;%keyword%&#39;</code>가 FULLTEXT 인덱스를 사용한다고 가정해도 되는가?</li>
+</ol>
+<p><strong>정답:</strong> 1) 트리 탐색으로 전체 페이지를 선형 스캔하는 것과 불필요한 저장장치 읽기를 줄인다. 2) 보조 인덱스 leaf에는 행 전체가 아니라 보통 기본 키가 있어 필요한 나머지 열을 클러스터 인덱스에서 가져와야 할 수 있다. 3) 아니다. 선두 열이 빠져 있어 왼쪽 접두부 조건에 해당하지 않는다. 4) 삽입·갱신·삭제 시 각 관련 인덱스도 유지하므로 추가 CPU/I/O·저장 공간이 든다. 5) 아니다. 일반 부분 문자열 LIKE와 FULLTEXT 검색은 다르며 실행 계획을 확인해야 한다.</p>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Page</td>
+<td>InnoDB가 데이터를 관리하는 저장 단위. 기본값은 흔히 16 KiB이나 설정에 따라 확인 필요</td>
+</tr>
+<tr>
+<td>Buffer Pool</td>
+<td>InnoDB 데이터/인덱스 페이지를 캐시하는 메모리 영역</td>
+</tr>
+<tr>
+<td>B+트리</td>
+<td>내부 노드가 탐색 경로를 안내하고 리프 계층에 정렬 키/데이터를 둔 트리 인덱스</td>
+</tr>
+<tr>
+<td>Clustered index</td>
+<td>InnoDB 기본 키 순서와 행 저장을 결합하는 인덱스</td>
+</tr>
+<tr>
+<td>Secondary index</td>
+<td>기본 키 외 열로 만든 보조 탐색 구조</td>
+</tr>
+<tr>
+<td>Covering index</td>
+<td>쿼리 조건과 필요한 결과 열을 인덱스만으로 제공할 수 있는 경우</td>
+</tr>
+<tr>
+<td>Composite index</td>
+<td>둘 이상의 열을 순서 있게 조합한 하나의 인덱스</td>
+</tr>
+<tr>
+<td>Leftmost prefix</td>
+<td>복합 인덱스의 선두 열부터 연속한 일부 열 조건을 이용하는 원칙</td>
+</tr>
+<tr>
+<td>FULLTEXT</td>
+<td>장문 텍스트 검색용 전문 인덱스 기능</td>
+</tr>
+<tr>
+<td>EXPLAIN</td>
+<td>옵티마이저의 쿼리 실행 계획을 확인하는 기능</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-정정-사항">원문 출처와 정정 사항</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143442327">MySQL #10 — 인덱스 기반(1): Page와 페이지 디렉터리 (ID 143442327)</a> — 본문 끝까지 확인.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143453278">MySQL #11 — 인덱스 기반(2): B+트리, 인덱스 CRUD, 전문 검색 (ID 143453278)</a> — 본문 끝까지 확인.</li>
+</ul>
+<p>원문은 개념을 전개하는 교재 흐름의 출발점으로 사용했다. 페이지 크기·파일시스템/디스크 동작·B+트리 상세·복합 인덱스 탐색·FULLTEXT 엔진 지원에는 버전/설정 의존성이 있어 현재 운영 버전의 MySQL 공식 문서와 실행 계획으로 검증하도록 정정했다. SQL과 설명은 학습용으로 재작성했다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../agent-platform-case-study/">← 이전 글<span>AI 에이전트 플랫폼 설계 사례: 워크플로·정책·격리·기억·관측</span></a><a href="../virtual-networking/">다음 글 →<span>가상 네트워크의 경계: VPC, 오버레이, TUN/TAP</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-데이터-페이지와-버퍼-풀">1. 데이터 페이지와 버퍼 풀</a><a href="#2-페이지-디렉터리에서-b-트리까지">2. 페이지 디렉터리에서 B+트리까지</a><a href="#3-클러스터-인덱스와-보조-인덱스">3. 클러스터 인덱스와 보조 인덱스</a><a href="#4-복합-인덱스와-왼쪽-접두부">4. 복합 인덱스와 왼쪽 접두부</a><a href="#5-인덱스는-공짜가-아니다">5. 인덱스는 공짜가 아니다</a><a href="#6-인덱스-유형과-관리">6. 인덱스 유형과 관리</a><a href="#연습-문제와-정답">연습 문제와 정답</a><a href="#용어집">용어집</a><a href="#원문-출처와-정정-사항">원문 출처와 정정 사항</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

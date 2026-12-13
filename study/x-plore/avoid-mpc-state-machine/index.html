@@ -1,0 +1,196 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avoid-MPC의 비행 상태 머신과 데이터 흐름 | X-Plore 학습실</title><meta name="description" content="ROS 기반 드론 회피 시스템에서 상태 전이, 센서 콜백, 주기 실행, 제어 명령이 맡는 역할을 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/avoid-mpc-state-machine/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Avoid-MPC의 비행 상태 머신과 데이터 흐름</h1><p>ROS 기반 드론 회피 시스템에서 상태 전이, 센서 콜백, 주기 실행, 제어 명령이 맡는 역할을 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 X-Plore의 Avoid-MPC 개요와 <code>AvoidanceStateMachine</code> 설명을 읽고, 비행 제어 프로그램을 상태·입력·판단·출력으로 나누어 다시 구성한다. 프로젝트 개요는 깊은 수식보다 시스템의 큰 흐름을 소개하고, 상태 머신 원문은 <code>INIT</code>, <code>WAIT</code>, <code>TAKEOFF</code>, <code>TASK</code>, <code>LAND</code>의 전이와 ROS 콜백·타이머·명령 발행 예를 다룬다. 실제 비행 성능이나 안전성을 검증한 설명은 아니므로, 시뮬레이터 밖에 그대로 적용하면 안 된다.</p>
+<h2 id="1-전체-흐름-관측에서-제어까지">1. 전체 흐름: 관측에서 제어까지</h2><p>비행 제어기는 센서 데이터를 받고 현재 상태를 갱신한 뒤, 정해진 주기로 다음 행동을 계산하여 비행체에 명령한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>센서/운영 명령</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>콜백이 상태 데이터 갱신</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>주기적 Step()이 현재 상태와 조건 확인</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>상태 전이 또는 계산 결과 결정</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>ROS 토픽으로 제어 명령 발행</span></span></code></pre></div><p>원문에 나온 예시는 위치·속도 정보를 담는 오도메트리, 자세·가속도와 관련된 IMU, 장애물 관측을 위한 깊이 영상이다. MPC와 이중 KD-tree는 별도의 계획·근접 장애물 처리 모듈이다. 이 글의 원문에는 해당 수식과 내부 구현이 충분히 설명되어 있지 않으므로 여기서는 상태 머신이 이 모듈의 출력과 어떻게 이어지는지만 설명한다.</p>
+<h2 id="2-상태는-허용된-생애주기를-표현한다">2. 상태는 허용된 생애주기를 표현한다</h2><p>상태를 열거형으로 두면 “지금 어떤 동작을 수행해야 하는가”를 한 값으로 표현할 수 있다.</p>
+<table>
+<thead>
+<tr>
+<th>상태</th>
+<th>의미</th>
+<th>다음으로 넘어가는 예시 조건</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INIT</code></td>
+<td>노드·센서 준비</td>
+<td>유효하고 최신인 오도메트리 확인</td>
+</tr>
+<tr>
+<td><code>WAIT</code></td>
+<td>시뮬레이터가 시작 요청을 기다림</td>
+<td>오도메트리가 여전히 유효하고 최신이며, 명시적 시작 요청이 있음</td>
+</tr>
+<tr>
+<td><code>TAKEOFF</code></td>
+<td>목표 고도까지 상승</td>
+<td>목표 고도 도달</td>
+</tr>
+<tr>
+<td><code>TASK</code></td>
+<td>경로 추종과 장애물 회피 수행</td>
+<td>임무 완료 또는 착륙 요청</td>
+</tr>
+<tr>
+<td><code>LAND</code></td>
+<td>착륙 명령 처리</td>
+<td>착륙 완료 여부 확인은 별도 설계 필요</td>
+</tr>
+</tbody></table>
+<p>아래 모델은 시작 요청을 평가하는 순간의 입력을 다시 확인한다. 원문은 <code>LAND</code>에서 메시지를 반복 발행하는 구조를 다루고 착륙 완료 후의 처리까지는 자세히 보여 주지 않는다. 학습 모델은 상태 전이 판정에 집중한다.</p>
+<p>센서 입력을 세 가지 사전으로 표현해 같은 시작 요청을 받았을 때 결과를 비교한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> next_state</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(state, </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, odometry_valid, odometry_fresh, start_requested</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">               target_reached</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, task_finished</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, landing_requested</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    input_ready </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> odometry_valid </span><span style="color:#D73A49;--shiki-dark:#F97583">and</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> odometry_fresh</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "INIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> input_ready </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "INIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TAKEOFF"</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> input_ready </span><span style="color:#D73A49;--shiki-dark:#F97583">and</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> start_requested </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TAKEOFF"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TASK"</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> target_reached </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TAKEOFF"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TASK"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "LAND"</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> task_finished </span><span style="color:#D73A49;--shiki-dark:#F97583">or</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> landing_requested </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TASK"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"LAND"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"FAULT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> state</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "FAULT"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">ready </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_valid"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_fresh"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">stale </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_valid"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_fresh"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">missing </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_valid"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"odometry_fresh"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> next_state(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"INIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">**</span><span style="color:#24292E;--shiki-dark:#E1E4E8">ready) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> next_state(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"WAIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">start_requested</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">**</span><span style="color:#24292E;--shiki-dark:#E1E4E8">stale) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> next_state(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"WAIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">start_requested</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">**</span><span style="color:#24292E;--shiki-dark:#E1E4E8">missing) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> next_state(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"WAIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">**</span><span style="color:#24292E;--shiki-dark:#E1E4E8">ready) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WAIT"</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> next_state(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"WAIT"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">start_requested</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">**</span><span style="color:#24292E;--shiki-dark:#E1E4E8">ready) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "TAKEOFF"</span></span></code></pre></div><p>이 코드는 상태 이름만 반환하는 오프라인 시뮬레이션이다.</p>
+<h2 id="3-콜백은-비동기-입력을-저장한다">3. 콜백은 비동기 입력을 저장한다</h2><p>ROS 콜백은 메시지가 도착했을 때 호출된다. 원문 예에서는 오도메트리 콜백이 위치·자세·속도를 보관하고, IMU 콜백이 가속도 관련 값을 갱신하며, 깊이 영상 콜백이 장애물 지도에 관측값을 추가한다. 콜백의 역할은 외부 데이터를 받아 다음 제어 주기가 사용할 상태로 반영하는 것이다.</p>
+<p>콜백이 들어오는 시점과 <code>Step()</code>이 읽는 시점은 다를 수 있다. 다중 스레드 spinner 또는 별도 처리 스레드를 쓴다면 공유 상태의 동기화, 메시지 시간표시, 오래된 데이터 배제, 콜백 지연 처리를 확인해야 한다. 모든 콜백에서 무거운 최적화를 수행하기보다 입력을 안전하게 갱신하고 제어 루프의 실행 시간을 제한하는 방식이 보통 검토된다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> SensorSnapshot</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    bool</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> odometry_ready </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> x </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> y </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> z </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> received_at_monotonic_sec </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> on_odometry</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> OdometryMessage</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> msg</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">double</span><span style="color:#E36209;--shiki-dark:#FFAB70"> received_at_monotonic_sec</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">                 SensorSnapshot</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> snapshot</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    snapshot.x </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> msg.position_x;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    snapshot.y </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> msg.position_y;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    snapshot.z </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> msg.position_z;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    snapshot.received_at_monotonic_sec </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> received_at_monotonic_sec;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    snapshot.odometry_ready </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>OdometryMessage</code>는 설명용 타입이다. 호출부에서 받은 시점을 수신 측 단조 시계로 기록하고, 제어 주기도 같은 시계에서 현재 시점을 읽어 마지막 수신 이후 경과 시간을 구한다. 이 값으로 관측 자체의 나이를 판단할 수는 없다. 지연된 메시지의 관측 시각까지 검사하려면 메시지 시각을 별도로 보관하고 송수신 시각의 기준과 단위를 맞춘다.</p>
+<h2 id="4-주기적-step과-출력-명령">4. 주기적 Step과 출력 명령</h2><p>원문에서는 ROS 타이머가 <code>Step()</code>을 반복 호출하고, 그 안의 <code>switch</code>가 현재 상태에 맞는 작업을 실행한다. TAKEOFF 중에는 현재 고도를 목표와 비교해 이륙 메시지를 내보내거나 TASK로 전이하고, TASK에서는 MPC 출력 벡터를 명령 메시지로 바꾸어 발행한다. 핵심은 계산한 결과가 언제나 유효하다고 가정하지 않는 것이다.</p>
+<p>실습에서는 토픽이나 기기에 연결하지 않고 상태와 판정 사유를 로그에 남긴다. 가상의 입력이나 결과를 바꿨을 때 기록이 어떻게 바뀌는지 확인할 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>시뮬레이션 입력 → 입력 검증</span></span>
+<span class="line"><span>  입력 무효 또는 오래됨 → 판정 보류 로그</span></span>
+<span class="line"><span>  입력 유효 → 상태 판단</span></span>
+<span class="line"><span>    모의 계산 결과가 범위를 벗어남 → 실패 로그</span></span>
+<span class="line"><span>    정상 → 모의 상태 전이 결과 로그</span></span></code></pre></div><h2 id="5-검증-순서">5. 검증 순서</h2><p>상태 전이는 ROS 노드 전체를 실행하지 않고도 단위 테스트할 수 있다. 입력 조건과 기대 상태를 표로 만들고, 경계 상황을 먼저 확인한다.</p>
+<table>
+<thead>
+<tr>
+<th>현재 상태</th>
+<th>입력 조건</th>
+<th>기대 결과</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>INIT</td>
+<td>오도메트리 없음</td>
+<td>INIT 유지</td>
+</tr>
+<tr>
+<td>INIT</td>
+<td>현재 오도메트리가 유효하고 최신임</td>
+<td>WAIT</td>
+</tr>
+<tr>
+<td>WAIT</td>
+<td>현재 오도메트리가 유효하고 최신임, 시작 요청 없음</td>
+<td>WAIT 유지</td>
+</tr>
+<tr>
+<td>WAIT</td>
+<td>오도메트리가 끊겼거나 만료됨, 시작 요청 있음</td>
+<td>WAIT 유지</td>
+</tr>
+<tr>
+<td>WAIT</td>
+<td>현재 오도메트리가 유효하고 최신임, 시작 요청 있음</td>
+<td>TAKEOFF</td>
+</tr>
+<tr>
+<td>TAKEOFF</td>
+<td>고도 미도달</td>
+<td>TAKEOFF 유지</td>
+</tr>
+<tr>
+<td>TAKEOFF</td>
+<td>목표 고도 도달</td>
+<td>TASK</td>
+</tr>
+<tr>
+<td>TASK</td>
+<td>임무 완료</td>
+<td>LAND</td>
+</tr>
+</tbody></table>
+<p>그 뒤 시뮬레이터에서 센서 지연·손실, 잘못된 시간표시, 계획기 실패, 명령 한계 초과 등을 주입한다. 테스트 결과를 실제 환경에 일반화할 수는 없으며, 하드웨어 검증과 비행 안전 승인 절차는 별도로 필요하다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>오도메트리가 준비되기 전에 비행 시작 명령이 오면 어떤 상태에 머물러야 하는가?</li>
+<li>상태 전이 계산과 ROS 토픽 발행을 분리하면 어떤 테스트가 쉬워지는가?</li>
+<li><code>TASK</code>에서 계획 결과가 NaN이거나 허용 범위를 벗어나면 바로 명령을 발행해야 하는가?</li>
+<li>타이머 주기보다 계획 계산이 오래 걸리는 경우 확인할 문제 두 가지를 적어라.</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>INIT 또는 안전 대기 상태에 머물며 필요한 센서 조건이 충족될 때까지 이륙하지 않는다.</li>
+<li>전이 로직을 순수 함수처럼 단위 테스트하고, ROS 메시지 연결 문제와 상태 판단 문제를 분리해 진단할 수 있다.</li>
+<li>안 된다. 값의 유한성, 범위, 입력 신선도를 확인하고 실패 시 명시된 안전 경로로 전환해야 한다.</li>
+<li>제어 주기 지연/누락, 큐 적체, 오래된 센서 데이터 사용, 경합 또는 타임아웃 처리 등을 확인한다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>상태 머신</td>
+<td>상태 집합과 전이 조건으로 시스템 동작을 제한하는 모델</td>
+</tr>
+<tr>
+<td>오도메트리</td>
+<td>위치·자세·속도 등 이동 추정값을 나타내는 입력 데이터</td>
+</tr>
+<tr>
+<td>콜백</td>
+<td>메시지나 이벤트가 도착했을 때 호출되는 함수</td>
+</tr>
+<tr>
+<td>제어 주기</td>
+<td>입력을 읽고 판단·출력을 반복하는 시간 간격</td>
+</tr>
+<tr>
+<td>MPC</td>
+<td>미래 동작을 최적화 문제로 계산하는 모델 예측 제어 방식</td>
+</tr>
+<tr>
+<td>failsafe</td>
+<td>센서/통신/계산 실패 시 위험을 낮추기 위한 대체 동작</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-범위">원문 출처와 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154500290">Avoid-MPC 프로젝트 개요 — 이중 KD-tree와 MPC 기반 무지도 회피 요약 (ID 154500290)</a> — 본문 요약과 모듈 관계를 확인.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154500703">AvoidanceStateMachine — 상태·Step·콜백·명령 발행 (ID 154500703)</a> — 상태 흐름과 단순화된 코드 예시를 확인.</li>
+</ul>
+<p>이 장의 상태 전이 예제와 연습 코드는 학습을 위해 새로 구성했다. 원문은 일부 구현을 생략한 개념 설명이므로, 실제 API·메시지·스레딩·안전 특성은 해당 저장소의 같은 리비전 코드와 ROS 환경에서 확인해야 한다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../mlflow-serving-observability/">← 이전 글<span>MLflow AI 게이트웨이와 Trace 관측성</span></a><a href="../cpp-exceptions/">다음 글 →<span>C++ 오류 처리: 오류 코드, 예외 전파와 예외 안전</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-전체-흐름-관측에서-제어까지">1. 전체 흐름: 관측에서 제어까지</a><a href="#2-상태는-허용된-생애주기를-표현한다">2. 상태는 허용된 생애주기를 표현한다</a><a href="#3-콜백은-비동기-입력을-저장한다">3. 콜백은 비동기 입력을 저장한다</a><a href="#4-주기적-step과-출력-명령">4. 주기적 Step과 출력 명령</a><a href="#5-검증-순서">5. 검증 순서</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-출처와-범위">원문 출처와 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

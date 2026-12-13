@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis Hash와 List: 객체 필드와 작업 큐 | X-Plore 학습실</title><meta name="description" content="Redis Hash와 List: 객체 필드와 작업 큐의 개념과 예제를 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/redis-hash-list/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Redis Hash와 List: 객체 필드와 작업 큐</h1><p>Redis Hash와 List: 객체 필드와 작업 큐의 개념과 예제를 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표">학습 목표</h2><p>Hash가 객체의 필드별 캐시에 적합한 이유와 String/JSON 방식과의 차이를 설명한다. List의 양 끝 연산, 범위 조회, 블로킹 pop으로 단순 생산자·소비자 흐름을 구성하고, 장애 시 메시지 유실 가능성과 운영상 주의점을 이해한다.</p>
+<h2 id="1-hash는-redis-키-안의-작은-맵이다">1. Hash는 Redis 키 안의 작은 맵이다</h2><p>Redis의 바깥 구조는 <code>key -&gt; value</code>다. Hash를 값으로 선택하면 그 안에 <code>field -&gt; value</code> 맵이 한 겹 더 생긴다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>HSET user:42 name "민지" age 27 city "서울"</span></span>
+<span class="line"><span>HGET user:42 name</span></span>
+<span class="line"><span>HMGET user:42 name city email</span></span>
+<span class="line"><span>HINCRBY user:42 login_count 1</span></span>
+<span class="line"><span>HEXISTS user:42 city</span></span>
+<span class="line"><span>HLEN user:42</span></span></code></pre></div><p><code>HSET</code>은 여러 필드를 한 번에 넣을 수 있고, <code>HMGET</code>은 일부 필드만 가져온다. <code>HSETNX</code>는 필드가 없을 때만 설정한다. <code>HGETALL</code>은 전체 필드와 값을 가져오지만 필드 수에 비례해 응답이 커진다. 일부 필드만 필요하면 <code>HMGET</code>을, 큰 Hash를 전체 순회해야 한다면 <code>HSCAN</code>을 고려한다. <code>HKEYS</code>, <code>HVALS</code>, <code>HGETALL</code>의 전체 순회 결과를 대형 데이터에 무심코 요청하지 않는다.</p>
+<h2 id="2-string-json-hash-중-선택하기">2. String, JSON, Hash 중 선택하기</h2><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>잘 맞는 경우</th>
+<th>비용·주의점</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>필드마다 String 키</td>
+<td>개별 필드가 독립적으로 자주 바뀌는 작은 데이터</td>
+<td>키 개수가 늘고 객체 전체가 흩어짐</td>
+</tr>
+<tr>
+<td>객체 전체 JSON String</td>
+<td>대부분 전체를 읽고 쓰며, 애플리케이션에서 직렬화·역직렬화가 자연스러운 데이터</td>
+<td>한 필드만 바꿔도 전체 JSON을 읽고 다시 써야 함</td>
+</tr>
+<tr>
+<td>Hash</td>
+<td>여러 필드 중 일부만 읽고 수정하는 객체형 캐시</td>
+<td>필드 구조·직렬화 정책 필요, 관계형 조회를 대체하지 않음</td>
+</tr>
+</tbody></table>
+<p>예를 들어 사용자 프로필의 일부 필드만 수정한다면 Hash가 편리하다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>HSET cache:user:42 name "민지" age 27 plan "starter"</span></span>
+<span class="line"><span>HMGET cache:user:42 name plan</span></span>
+<span class="line"><span>HSET cache:user:42 plan "team"</span></span>
+<span class="line"><span>EXPIRE cache:user:42 900</span></span></code></pre></div><p>Hash는 관계형 테이블과 다르다. 사용자마다 필드 구성이 달라도 되고, 외래 키 관계나 JOIN·집계 쿼리를 제공하지 않는다. 원본 데이터의 정합성과 복잡한 탐색은 MySQL 같은 원본 저장소에 맡긴다.</p>
+<p>Redis는 작은 Hash를 메모리 효율적인 포맷으로 저장하다가 설정 임계값을 넘으면 해시 테이블 표현으로 바꿀 수 있다. 내부 인코딩의 이름이나 숫자를 코드에서 가정하지 말고, 용량 계획과 진단에 참고만 한다.</p>
+<h2 id="3-list의-양끝-연산과-인덱스">3. List의 양끝 연산과 인덱스</h2><p>List는 순서가 있고 중복을 허용하는 문자열 목록이다. 왼쪽을 머리, 오른쪽을 꼬리라고 생각하면 명령을 읽기 쉽다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>LPUSH tasks "task-1" "task-2"</span></span>
+<span class="line"><span>LRANGE tasks 0 -1</span></span>
+<span class="line"><span>RPUSH tasks "task-3"</span></span>
+<span class="line"><span>LLEN tasks</span></span>
+<span class="line"><span>LPOP tasks</span></span>
+<span class="line"><span>RPOP tasks</span></span></code></pre></div><p><code>LPUSH</code>는 왼쪽 삽입이므로 여러 항목을 입력한 순서와 결과 순서가 뒤집힌다. <code>RPUSH</code>는 오른쪽으로 붙인다. <code>LRANGE list start stop</code>은 양끝 포함 구간을 조회하고 음수 인덱스를 지원한다. <code>LREM key count value</code>는 count의 부호에 따라 왼쪽 또는 오른쪽부터 제거하며, 0이면 해당 값을 모두 제거한다. <code>LTRIM</code>은 범위 밖 데이터를 실제로 제거하므로 최신 N개를 유지할 때 쓸 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>RPUSH recent "a" "b" "c" "d"</span></span>
+<span class="line"><span>LTRIM recent 0 2</span></span>
+<span class="line"><span>LRANGE recent 0 -1</span></span></code></pre></div><p>결과는 <code>a, b, c</code>다. 반면 <code>LRANGE</code>에서 중간 인덱스를 자주 조회하는 작업은 List의 주된 장점과 맞지 않는다. 랜덤 페이지 조회가 중요하면 다른 자료 구조나 데이터 모델을 선택한다.</p>
+<h2 id="4-블로킹-큐-기초">4. 블로킹 큐 기초</h2><p><code>BLPOP</code>과 <code>BRPOP</code>은 목록이 비어 있으면 클라이언트가 기다리게 한다. 대기 클라이언트가 있는 동안 Redis는 다른 명령도 계속 처리한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>LPUSH queue:email '{"to":"a@example.com","template":"welcome"}'</span></span>
+<span class="line"><span>BRPOP queue:email 5</span></span></code></pre></div><p>여러 소비자가 같은 큐에서 <code>BRPOP queue:email 0</code>을 기다리면 메시지 하나는 한 소비자만 꺼낸다. 실제 서비스에서는 타임아웃, 소비자 식별자, 처리 시간, 실패 로그를 관리해야 한다.</p>
+<p>중요한 한계: <code>BLPOP</code>/<code>BRPOP</code>은 메시지를 큐에서 제거한 뒤 소비자에게 반환한다. 소비자가 가져간 직후 장애가 나면 메시지가 사라질 수 있다. 따라서 이 패턴은 단순한 작업 분배 예제로는 유용하지만, 재시도·가시성 타임아웃·확인 응답이 필요한 내구성 큐로 오해하면 안 된다. 유실 복구가 필요하면 Redis Streams의 consumer group이나 별도 메시지 브로커를 검토한다.</p>
+<p>큐가 커지지 않게 대기열 길이를 제한하고, 재시도 횟수와 실패 큐, 중복 처리를 고려한다. 메시지 핸들러는 가능하면 멱등성을 가져야 한다. 파이프라이닝은 여러 명령을 네트워크 왕복 한 번으로 보내는 통신 최적화이지, 여러 명령을 트랜잭션으로 묶거나 성공을 보장하는 기능은 아니다.</p>
+<h2 id="5-사용자-타임라인-모델">5. 사용자 타임라인 모델</h2><p>각 게시물은 Hash에 보관하고 사용자의 타임라인은 게시물 ID를 List로 보관하는 모델을 생각할 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>HSET post:501 title "첫 글" author 42 body "내용"</span></span>
+<span class="line"><span>LPUSH timeline:user:42 post:501</span></span>
+<span class="line"><span>LRANGE timeline:user:42 0 9</span></span>
+<span class="line"><span>HMGET post:501 title author</span></span></code></pre></div><p>타임라인에서 ID 10개를 얻고 각 게시물의 상세를 따로 읽으면 N+1 왕복이 생긴다. 클라이언트 파이프라인으로 요청을 묶거나, 게시물 캐시를 적절한 String(JSON)으로 두어 <code>MGET</code>을 쓸 수 있다. 사용자 타임라인이 수만 건으로 커졌을 때 모든 항목을 한 번에 읽지 말고 페이지 크기를 제한한다.</p>
+<h2 id="실습-1-최신-항목-3개만-보관">실습 1: 최신 항목 3개만 보관</h2><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>LPUSH lab:recent "build-101" "build-102" "build-103" "build-104"</span></span>
+<span class="line"><span>LTRIM lab:recent 0 2</span></span>
+<span class="line"><span>LRANGE lab:recent 0 -1</span></span></code></pre></div><p>목표는 왼쪽에 최신 값을 넣고 최근 3개만 남기는 것이다. 반복해서 새 값을 넣고 길이가 계속 3인지 확인한다.</p>
+<h2 id="실습-2-간단한-작업-분배">실습 2: 간단한 작업 분배</h2><p>터미널 A에서 실행:</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>BRPOP lab:jobs 10</span></span></code></pre></div><p>터미널 B에서 실행:</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>LPUSH lab:jobs "job-1"</span></span></code></pre></div><p>터미널 A는 값이 들어오면 큐에서 제거된 메시지를 돌려받는다. 반환된 뒤 소비자 처리를 일부러 중단하고, 대기 중인 다른 소비자가 메시지를 다시 볼 수 있는지 확인해 본다. 이 실험은 기본 List 큐의 유실 가능성을 보여 준다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>사용자 <code>42</code>의 <code>name</code>, <code>city</code> 필드를 저장하고 두 필드를 한 번의 명령으로 읽어라.</li>
+<li>List <code>feed</code>의 오른쪽에 <code>x</code>, <code>y</code>를 붙이고 전체를 출력하라.</li>
+<li><code>LPUSH q a b c</code> 뒤 목록의 왼쪽부터 실제 순서를 적어라.</li>
+<li>List를 큐로 사용할 때 메시지를 꺼낸 직후 소비자가 종료되면 어떻게 되는가?</li>
+<li>Hash의 전체 필드가 아주 많아 전체 응답이 부담스럽다. 선택지를 두 가지 적어라.</li>
+</ol>
+<h3 id="답">답</h3><ol>
+<li><code>HSET user:42 name ... city ...</code>; 이어서 <code>HMGET user:42 name city</code>.</li>
+<li><code>RPUSH feed x y</code>, <code>LRANGE feed 0 -1</code>.</li>
+<li><code>c, b, a</code>. LPUSH는 각 값을 왼쪽에 넣으므로 명령 인자 순서가 뒤집힌다.</li>
+<li>pop과 함께 큐에서 제거되므로 재시도 장치가 없다면 유실된다.</li>
+<li>필요한 필드만 <code>HMGET</code>하거나 <code>HSCAN</code>으로 점진 순회한다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><ul>
+<li><strong>field-value</strong>: Hash 내부의 필드와 해당 값.</li>
+<li><strong>고내집도</strong>: 한 객체의 관련 속성을 한 자료 구조에 모아 두는 설계.</li>
+<li><strong>블로킹 pop</strong>: List가 비어 있을 때 메시지가 들어올 때까지 기다렸다가 꺼내는 명령.</li>
+<li><strong>파이프라이닝</strong>: 여러 Redis 명령을 네트워크 왕복을 줄여 묶어 보내는 클라이언트 기능.</li>
+<li><strong>멱등성</strong>: 같은 작업을 여러 번 수행해도 최종 결과가 한 번 수행한 것과 같도록 하는 성질.</li>
+</ul>
+<h2 id="원문-근거">원문 근거</h2><ul>
+<li>X-Plore 자원 416: <a href="https://lvynote.blog.csdn.net/article/details/144043196">Redis#5 Hash 명령, 내부 인코딩과 캐시 비교</a></li>
+<li>X-Plore 자원 415: <a href="https://lvynote.blog.csdn.net/article/details/144062399">Redis#6 List 명령, 블로킹 큐와 타임라인</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../algorithm-patterns-rust/">← 이전 글<span>그래프 탐색, DP, 투 포인터로 문제 풀이 구조화하기</span></a><a href="../bitcoin-p2p-consensus/">다음 글 →<span>비트코인 백서 읽기: 거래, 작업증명, 확인 수</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-hash는-redis-키-안의-작은-맵이다">1. Hash는 Redis 키 안의 작은 맵이다</a><a href="#2-string-json-hash-중-선택하기">2. String, JSON, Hash 중 선택하기</a><a href="#3-list의-양끝-연산과-인덱스">3. List의 양끝 연산과 인덱스</a><a href="#4-블로킹-큐-기초">4. 블로킹 큐 기초</a><a href="#5-사용자-타임라인-모델">5. 사용자 타임라인 모델</a><a href="#실습-1-최신-항목-3개만-보관">실습 1: 최신 항목 3개만 보관</a><a href="#실습-2-간단한-작업-분배">실습 2: 간단한 작업 분배</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-근거">원문 근거</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

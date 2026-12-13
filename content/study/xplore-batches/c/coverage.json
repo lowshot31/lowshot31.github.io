@@ -1,0 +1,1469 @@
+{
+  "scope": {
+    "start": 400,
+    "end": 599,
+    "total": 200
+  },
+  "method": "Chrome CUA visible CSDN article body",
+  "records": [
+    {
+      "index": 400,
+      "id": "143315181",
+      "title": "[MySQL#4] 表约束(1) | NULL | default | zerofill | 主键 | 自增长",
+      "url": "https://lvynote.blog.csdn.net/article/details/143315181",
+      "status": "body_read"
+    },
+    {
+      "index": 401,
+      "id": "143304019",
+      "title": "[MySQL#3] 数据约束 | 数值类 | varchar | timestamp | enum vs set",
+      "url": "https://lvynote.blog.csdn.net/article/details/143304019",
+      "status": "body_read"
+    },
+    {
+      "index": 402,
+      "id": "143245417",
+      "title": "[MySQL#2] 库 | 表 | 详解CRUD命令 | 字符集 | 校验规则",
+      "url": "https://lvynote.blog.csdn.net/article/details/143245417",
+      "status": "body_read"
+    },
+    {
+      "index": 403,
+      "id": "143220213",
+      "title": "[MySQL#1] database概述 | 常见的操作指令 | MySQL架构 | 存储引擎",
+      "url": "https://lvynote.blog.csdn.net/article/details/143220213",
+      "status": "body_read"
+    },
+    {
+      "index": 404,
+      "id": "144326900",
+      "title": "[Redis#19] 集群 | 数据分片 | docker模拟 | 故障转移 | 集群扩容",
+      "url": "https://lvynote.blog.csdn.net/article/details/144326900",
+      "status": "body_read"
+    },
+    {
+      "index": 405,
+      "id": "144312600",
+      "title": "[Redis#18] 哨兵机制 | docker 部署实验 | 选举机制(leader&主)",
+      "url": "https://lvynote.blog.csdn.net/article/details/144312600",
+      "status": "body_read"
+    },
+    {
+      "index": 406,
+      "id": "144302171",
+      "title": "[Redis#17] 主从复制 | 拓扑结构 | 复制原理 | 数据同步 | psync",
+      "url": "https://lvynote.blog.csdn.net/article/details/144302171",
+      "status": "body_read"
+    },
+    {
+      "index": 407,
+      "id": "144275550",
+      "title": "[Redis#16] 事务 | vs Mysql | 命令 | WATCH的实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/144275550",
+      "status": "body_read"
+    },
+    {
+      "index": 408,
+      "id": "144264234",
+      "title": "[Redis#15] 持久化 | AOF | rewrite | aof_buf | 混合持久化",
+      "url": "https://lvynote.blog.csdn.net/article/details/144264234",
+      "status": "body_read"
+    },
+    {
+      "index": 409,
+      "id": "144212232",
+      "title": "[Redis#14] 持久化 | RDB | bgsave | check-rdb | 灾备",
+      "url": "https://lvynote.blog.csdn.net/article/details/144212232",
+      "status": "body_read"
+    },
+    {
+      "index": 410,
+      "id": "144193200",
+      "title": "[Redis#13] cpp-redis接口 | set | hash |zset",
+      "url": "https://lvynote.blog.csdn.net/article/details/144193200",
+      "status": "body_read"
+    },
+    {
+      "index": 411,
+      "id": "144176847",
+      "title": "[Redis#12] 常用类型接口学习 | string | list",
+      "url": "https://lvynote.blog.csdn.net/article/details/144176847",
+      "status": "body_read"
+    },
+    {
+      "index": 412,
+      "id": "144122840",
+      "title": "[Redis#9] stream | geospatial | HyperLogLog | bitmaps | bitfields",
+      "url": "https://lvynote.blog.csdn.net/article/details/144122840",
+      "status": "body_read"
+    },
+    {
+      "index": 413,
+      "id": "144114125",
+      "title": "[Redis#8] zset | 命令 | 权重 | 集合 | 游戏天梯 | 热搜",
+      "url": "https://lvynote.blog.csdn.net/article/details/144114125",
+      "status": "body_read"
+    },
+    {
+      "index": 414,
+      "id": "144069194",
+      "title": "[Redis#7] set | 命令 | 集合 | 用户画像 | UV",
+      "url": "https://lvynote.blog.csdn.net/article/details/144069194",
+      "status": "body_read"
+    },
+    {
+      "index": 415,
+      "id": "144062399",
+      "title": "[Redis#6] list | 命令 | 应用 | 消息队列 | 微博 Timeline",
+      "url": "https://lvynote.blog.csdn.net/article/details/144062399",
+      "status": "body_read"
+    },
+    {
+      "index": 416,
+      "id": "144043196",
+      "title": "[Redis#5] hash | 命令 | 内部编码 | 应用 | cache: string, json, hash对比",
+      "url": "https://lvynote.blog.csdn.net/article/details/144043196",
+      "status": "body_read"
+    },
+    {
+      "index": 417,
+      "id": "144000628",
+      "title": "[Redis#4] string | 常用命令 | + mysql use：cache | session",
+      "url": "https://lvynote.blog.csdn.net/article/details/144000628",
+      "status": "body_read"
+    },
+    {
+      "index": 418,
+      "id": "143994667",
+      "title": "[Redis#3] 通用命令 | 数据类型 | 内部编码 | 单线程 | 快的原因",
+      "url": "https://lvynote.blog.csdn.net/article/details/143994667",
+      "status": "body_read"
+    },
+    {
+      "index": 419,
+      "id": "143864542",
+      "title": "[Redis#1] 前言 | 再谈服务端高并发分布式结构的演进",
+      "url": "https://lvynote.blog.csdn.net/article/details/143864542",
+      "status": "body_read"
+    },
+    {
+      "index": 420,
+      "id": "146261031",
+      "title": "[Sum] C++STL oj常用API",
+      "url": "https://lvynote.blog.csdn.net/article/details/146261031",
+      "status": "body_read"
+    },
+    {
+      "index": 421,
+      "id": "145680409",
+      "title": "C++11 异步操作 future类_文档学习",
+      "url": "https://lvynote.blog.csdn.net/article/details/145680409",
+      "status": "body_read"
+    },
+    {
+      "index": 422,
+      "id": "145291977",
+      "title": "What is Json?",
+      "url": "https://lvynote.blog.csdn.net/article/details/145291977",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 423,
+      "id": "142060154",
+      "title": "[C++11#48][智能指针] RAII原则 | 智能指针的类型 | 模拟实现 | shared_ptr | 解决循环引用",
+      "url": "https://lvynote.blog.csdn.net/article/details/142060154",
+      "status": "body_read"
+    },
+    {
+      "index": 424,
+      "id": "141985662",
+      "title": "[C++#33][异常] 错误码 | 抛出与捕获 | 异常安全 | 异常体系",
+      "url": "https://lvynote.blog.csdn.net/article/details/141985662",
+      "status": "body_read"
+    },
+    {
+      "index": 425,
+      "id": "141927700",
+      "title": "[C++#28][多态] 两个条件 | 虚函数表 | 抽象类 | override 和 final | 重载 重写 重定义",
+      "url": "https://lvynote.blog.csdn.net/article/details/141927700",
+      "status": "body_read"
+    },
+    {
+      "index": 426,
+      "id": "141902772",
+      "title": "[C++11#47] (四) function包装器 | bind 函数包装器 | 结合使用",
+      "url": "https://lvynote.blog.csdn.net/article/details/141902772",
+      "status": "body_read"
+    },
+    {
+      "index": 427,
+      "id": "141895959",
+      "title": "[C++11#46](三) 详解lambda | 可变参数模板 | emplace_back | 默认的移动构造",
+      "url": "https://lvynote.blog.csdn.net/article/details/141895959",
+      "status": "body_read"
+    },
+    {
+      "index": 428,
+      "id": "141871371",
+      "title": "[C++11#45](二) 右值引用 | 移动语义 | 万能引用 | 完美转发forward | 初识lambda",
+      "url": "https://lvynote.blog.csdn.net/article/details/141871371",
+      "status": "body_read"
+    },
+    {
+      "index": 429,
+      "id": "141831721",
+      "title": "[C++11#44](一) 统一的列表初始化 | 声明 | STL中一些变化 | emplace的优化 | move",
+      "url": "https://lvynote.blog.csdn.net/article/details/141831721",
+      "status": "body_read"
+    },
+    {
+      "index": 430,
+      "id": "140664113",
+      "title": "[C++][STL源码剖析] 详解AVL树的实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/140664113",
+      "status": "body_read"
+    },
+    {
+      "index": 431,
+      "id": "140648272",
+      "title": "【C++】关联容器探秘：Map与Multimap详解",
+      "url": "https://lvynote.blog.csdn.net/article/details/140648272",
+      "status": "body_read"
+    },
+    {
+      "index": 432,
+      "id": "140619574",
+      "title": "【C++】详解 set | multiset",
+      "url": "https://lvynote.blog.csdn.net/article/details/140619574",
+      "status": "body_read"
+    },
+    {
+      "index": 433,
+      "id": "140550186",
+      "title": "15. 【C++】详解搜索二叉树 | KV模型",
+      "url": "https://lvynote.blog.csdn.net/article/details/140550186",
+      "status": "body_read"
+    },
+    {
+      "index": 434,
+      "id": "140534196",
+      "title": "13. C++继承 | 详解 | 虚拟继承及底层实现",
+      "url": "https://lvynote.blog.csdn.net/article/details/140534196",
+      "status": "body_read"
+    },
+    {
+      "index": 435,
+      "id": "140498461",
+      "title": "12.C++模板进阶 | 代码膨胀",
+      "url": "https://lvynote.blog.csdn.net/article/details/140498461",
+      "status": "body_read"
+    },
+    {
+      "index": 436,
+      "id": "139445375",
+      "title": "【C++】手动模拟String底层与深浅拷贝",
+      "url": "https://lvynote.blog.csdn.net/article/details/139445375",
+      "status": "body_read"
+    },
+    {
+      "index": 437,
+      "id": "139031207",
+      "title": "10.STL中stack和queue的基本使用(附习题）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139031207",
+      "status": "body_read"
+    },
+    {
+      "index": 438,
+      "id": "139021610",
+      "title": "9.STL中list的常见操作（图文并茂）",
+      "url": "https://lvynote.blog.csdn.net/article/details/139021610",
+      "status": "body_read"
+    },
+    {
+      "index": 439,
+      "id": "138948264",
+      "title": "8.STL中Vector容器的常见操作（附习题）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138948264",
+      "status": "body_read"
+    },
+    {
+      "index": 440,
+      "id": "138758068",
+      "title": "7.C++中string的一些超常用函数 (附习题)",
+      "url": "https://lvynote.blog.csdn.net/article/details/138758068",
+      "status": "body_read"
+    },
+    {
+      "index": 441,
+      "id": "138376613",
+      "title": "7.学习STL和string类：版本、组件、构造、操作及应用",
+      "url": "https://lvynote.blog.csdn.net/article/details/138376613",
+      "status": "body_read"
+    },
+    {
+      "index": 442,
+      "id": "138367034",
+      "title": "6.C++模板（超全）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138367034",
+      "status": "body_read"
+    },
+    {
+      "index": 443,
+      "id": "138366785",
+      "title": "5.C++动态内存管理（超全）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138366785",
+      "status": "body_read"
+    },
+    {
+      "index": 444,
+      "id": "138259295",
+      "title": "4. C++类和对象（下）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138259295",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 445,
+      "id": "138199158",
+      "title": "3.C++类和对象(中)",
+      "url": "https://lvynote.blog.csdn.net/article/details/138199158",
+      "status": "body_read"
+    },
+    {
+      "index": 446,
+      "id": "138174527",
+      "title": "2.C++类和对象（上）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138174527",
+      "status": "body_read"
+    },
+    {
+      "index": 447,
+      "id": "138116957",
+      "title": "1.C++入门（下）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138116957",
+      "status": "body_read"
+    },
+    {
+      "index": 448,
+      "id": "138105440",
+      "title": "1.C++入门（中）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138105440",
+      "status": "body_read"
+    },
+    {
+      "index": 449,
+      "id": "138090254",
+      "title": "1.C++入门（上）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138090254",
+      "status": "body_read"
+    },
+    {
+      "index": 450,
+      "id": "138085394",
+      "title": "0.什么是C++（专栏前言）",
+      "url": "https://lvynote.blog.csdn.net/article/details/138085394",
+      "status": "body_read"
+    },
+    {
+      "index": 451,
+      "id": "154803137",
+      "title": "乱用upper_bound被惩罚了qwq|贪心",
+      "url": "https://lvynote.blog.csdn.net/article/details/154803137",
+      "status": "body_read"
+    },
+    {
+      "index": 452,
+      "id": "154617282",
+      "title": "一些C++的学习资料备忘",
+      "url": "https://lvynote.blog.csdn.net/article/details/154617282",
+      "status": "body_read"
+    },
+    {
+      "index": 453,
+      "id": "154405052",
+      "title": "[C++] 时间处理库函数 | `tm`、`mktime` 和 `localtime`",
+      "url": "https://lvynote.blog.csdn.net/article/details/154405052",
+      "status": "body_read"
+    },
+    {
+      "index": 454,
+      "id": "153527146",
+      "title": "c++|表达最值的更好方法|clamp",
+      "url": "https://lvynote.blog.csdn.net/article/details/153527146",
+      "status": "body_read"
+    },
+    {
+      "index": 455,
+      "id": "153273803",
+      "title": "c++20|第k大-快速选择|nth_element",
+      "url": "https://lvynote.blog.csdn.net/article/details/153273803",
+      "status": "body_read"
+    },
+    {
+      "index": 456,
+      "id": "151825957",
+      "title": "pbds vs stl",
+      "url": "https://lvynote.blog.csdn.net/article/details/151825957",
+      "status": "body_read"
+    },
+    {
+      "index": 457,
+      "id": "150500868",
+      "title": "pair＜int,int＞没有默认哈希函数的解决方案",
+      "url": "https://lvynote.blog.csdn.net/article/details/150500868",
+      "status": "body_read"
+    },
+    {
+      "index": 458,
+      "id": "150501432",
+      "title": "8.18 表达式树|浮点数绝对值",
+      "url": "https://lvynote.blog.csdn.net/article/details/150501432",
+      "status": "body_read"
+    },
+    {
+      "index": 459,
+      "id": "150022622",
+      "title": "[C++20]协程：语义、调度与异步 | Reactor 模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/150022622",
+      "status": "body_read"
+    },
+    {
+      "index": 460,
+      "id": "149445206",
+      "title": "Functional C++ for Fun & Profit",
+      "url": "https://lvynote.blog.csdn.net/article/details/149445206",
+      "status": "body_read"
+    },
+    {
+      "index": 461,
+      "id": "147254986",
+      "title": "[C++] 继承 | 隐藏 | 赋值兼容(切片）| 把基类当函数一样的调用构造",
+      "url": "https://lvynote.blog.csdn.net/article/details/147254986",
+      "status": "body_read"
+    },
+    {
+      "index": 462,
+      "id": "146977243",
+      "title": "[C++re_1] namespace | cout | 缺省参数 | 函数重载 | & vs 指针",
+      "url": "https://lvynote.blog.csdn.net/article/details/146977243",
+      "status": "body_read"
+    },
+    {
+      "index": 463,
+      "id": "146260528",
+      "title": "STL [begin,end) | end()最后一个元素的后一个（哨兵）",
+      "url": "https://lvynote.blog.csdn.net/article/details/146260528",
+      "status": "body_read"
+    },
+    {
+      "index": 464,
+      "id": "146002207",
+      "title": "[Lc_Notes] hash去重 | find | string逐字符处理 | 栈溢出",
+      "url": "https://lvynote.blog.csdn.net/article/details/146002207",
+      "status": "body_read"
+    },
+    {
+      "index": 465,
+      "id": "145951166",
+      "title": "[C++_] set | map | unordered_map",
+      "url": "https://lvynote.blog.csdn.net/article/details/145951166",
+      "status": "body_read"
+    },
+    {
+      "index": 466,
+      "id": "154455839",
+      "title": "[RE2] docs | FullMatch & PartialMatch | 自动匹配",
+      "url": "https://lvynote.blog.csdn.net/article/details/154455839",
+      "status": "body_read"
+    },
+    {
+      "index": 467,
+      "id": "154408546",
+      "title": "[fmt] 输出缓冲（`basic_memory_buffer`，`basic_appender`）",
+      "url": "https://lvynote.blog.csdn.net/article/details/154408546",
+      "status": "body_read"
+    },
+    {
+      "index": 468,
+      "id": "154408016",
+      "title": "[fmt] 格式化器 (formatter＜T, Char＞) | 简单情况的`format_as`",
+      "url": "https://lvynote.blog.csdn.net/article/details/154408016",
+      "status": "body_read"
+    },
+    {
+      "index": 469,
+      "id": "154148405",
+      "title": "[HDiffPatch] 补丁算法 | `patch_decompress_with_cache` | `getStreamClip` | RLE游程编码",
+      "url": "https://lvynote.blog.csdn.net/article/details/154148405",
+      "status": "body_read"
+    },
+    {
+      "index": 470,
+      "id": "154147779",
+      "title": "[HDiffPatch] 差异算法 | `serialize_compressed_diff`",
+      "url": "https://lvynote.blog.csdn.net/article/details/154147779",
+      "status": "body_read"
+    },
+    {
+      "index": 471,
+      "id": "154146296",
+      "title": "[HDiffPatch] docs | 基于流的输入输出 | hpatch_TFileStreamInput | read()",
+      "url": "https://lvynote.blog.csdn.net/article/details/154146296",
+      "status": "body_read"
+    },
+    {
+      "index": 472,
+      "id": "154078549",
+      "title": "[fmt] 格式字符串解析器(`parse_context`，`format_handler`) | syntax格式规范语言",
+      "url": "https://lvynote.blog.csdn.net/article/details/154078549",
+      "status": "body_read"
+    },
+    {
+      "index": 473,
+      "id": "154078235",
+      "title": "[fmt] 参数处理（`basic_format_arg`，`basic_format_args`）",
+      "url": "https://lvynote.blog.csdn.net/article/details/154078235",
+      "status": "body_read"
+    },
+    {
+      "index": 474,
+      "id": "154077833",
+      "title": "[fmt] 输入/输出适配器 | `fmt::print`|`fmt::format_to`|`fmt::output_file`",
+      "url": "https://lvynote.blog.csdn.net/article/details/154077833",
+      "status": "body_read"
+    },
+    {
+      "index": 475,
+      "id": "154077517",
+      "title": "[fmt] docs | 现代格式化库",
+      "url": "https://lvynote.blog.csdn.net/article/details/154077517",
+      "status": "body_read"
+    },
+    {
+      "index": 476,
+      "id": "153839493",
+      "title": "[cpprestsdk] ~异步流处理（eg`basic_istream`、`basic_ostream`、`streambuf`) 底层",
+      "url": "https://lvynote.blog.csdn.net/article/details/153839493",
+      "status": "body_read"
+    },
+    {
+      "index": 477,
+      "id": "153839408",
+      "title": "[cpprestsdk] JSON类--数据处理 (`json::value`, `json::object`, `json::array`)",
+      "url": "https://lvynote.blog.csdn.net/article/details/153839408",
+      "status": "body_read"
+    },
+    {
+      "index": 478,
+      "id": "153839025",
+      "title": "[cpprestsdk] 异步编程模型 | `pplx::task＜T＞`| `.get()`&`.then()`",
+      "url": "https://lvynote.blog.csdn.net/article/details/153839025",
+      "status": "body_read"
+    },
+    {
+      "index": 479,
+      "id": "153075059",
+      "title": "[cpprestsdk] http_client_config | GET | request()",
+      "url": "https://lvynote.blog.csdn.net/article/details/153075059",
+      "status": "body_read"
+    },
+    {
+      "index": 480,
+      "id": "153074820",
+      "title": "[cpprestsdk] 构建HTTP消息 | http_headers.h",
+      "url": "https://lvynote.blog.csdn.net/article/details/153074820",
+      "status": "body_read"
+    },
+    {
+      "index": 481,
+      "id": "153072374",
+      "title": "[cpprestsdk] 统一资源标识符 | uri_builder",
+      "url": "https://lvynote.blog.csdn.net/article/details/153072374",
+      "status": "body_read"
+    },
+    {
+      "index": 482,
+      "id": "149478916",
+      "title": "[simdjson] ondemand::value | object & array",
+      "url": "https://lvynote.blog.csdn.net/article/details/149478916",
+      "status": "body_read"
+    },
+    {
+      "index": 483,
+      "id": "149482450",
+      "title": "[simdjson] `error_code` | .get() | 异常 | is_fatal() | current_location() | 链式处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/149482450",
+      "status": "body_read"
+    },
+    {
+      "index": 484,
+      "id": "149487838",
+      "title": "[simdjson] 实现不同CPU调度 | 自动硬件适配的抽象",
+      "url": "https://lvynote.blog.csdn.net/article/details/149487838",
+      "status": "body_read"
+    },
+    {
+      "index": 485,
+      "id": "149299413",
+      "title": "[simdjson] Quick Start | 解析器 | `复用写`思想 | cpu simd✔️ vs gpu cuda",
+      "url": "https://lvynote.blog.csdn.net/article/details/149299413",
+      "status": "body_read"
+    },
+    {
+      "index": 486,
+      "id": "149402757",
+      "title": "[simdjson] 填充字符串 | `document` 对象 | on-demand 模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/149402757",
+      "status": "body_read"
+    },
+    {
+      "index": 487,
+      "id": "149486904",
+      "title": "[simdjson] document_stream | iterate_many() | batch_size | 线程加速 | 轻量handle",
+      "url": "https://lvynote.blog.csdn.net/article/details/149486904",
+      "status": "body_read"
+    },
+    {
+      "index": 488,
+      "id": "148812237",
+      "title": "[muduo] ThreadPool | TcpClient | 异步任务 | 通信测试",
+      "url": "https://lvynote.blog.csdn.net/article/details/148812237",
+      "status": "body_read"
+    },
+    {
+      "index": 489,
+      "id": "148811099",
+      "title": "[muduo] Buffer缓冲区 | TcpServer | Reactor模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/148811099",
+      "status": "body_read"
+    },
+    {
+      "index": 490,
+      "id": "148808635",
+      "title": "[muduo] TcpConnection | 回调交互",
+      "url": "https://lvynote.blog.csdn.net/article/details/148808635",
+      "status": "body_read"
+    },
+    {
+      "index": 491,
+      "id": "148795086",
+      "title": "[muduo] Poller轮询器 | 定时器队列",
+      "url": "https://lvynote.blog.csdn.net/article/details/148795086",
+      "status": "body_read"
+    },
+    {
+      "index": 492,
+      "id": "148793913",
+      "title": "[muduo] Channel通道 | Tie机制 | 边缘触发ET & LT",
+      "url": "https://lvynote.blog.csdn.net/article/details/148793913",
+      "status": "body_read"
+    },
+    {
+      "index": 493,
+      "id": "148784204",
+      "title": "[muduo_1] docs | 配置教程 | EventLoop | Thread",
+      "url": "https://lvynote.blog.csdn.net/article/details/148784204",
+      "status": "body_read"
+    },
+    {
+      "index": 494,
+      "id": "151792773",
+      "title": "[APItest-Karate] ScenarioEngine | 变量管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/151792773",
+      "status": "body_read"
+    },
+    {
+      "index": 495,
+      "id": "151821541",
+      "title": "[APItest-Karate] KarateProtocol | Gatling | 性能测试 | .scala",
+      "url": "https://lvynote.blog.csdn.net/article/details/151821541",
+      "status": "body_read"
+    },
+    {
+      "index": 496,
+      "id": "151820811",
+      "title": "[APItest-Karate] UI自动化 |`PlaywrightDriver` | `Element`接口",
+      "url": "https://lvynote.blog.csdn.net/article/details/151820811",
+      "status": "body_read"
+    },
+    {
+      "index": 497,
+      "id": "151794382",
+      "title": "[APItest-Karate] HttpRequestBuilder | HttpClient发送请求",
+      "url": "https://lvynote.blog.csdn.net/article/details/151794382",
+      "status": "body_read"
+    },
+    {
+      "index": 498,
+      "id": "151625699",
+      "title": "[code-review] Probot应用核心 | 审查协调器",
+      "url": "https://lvynote.blog.csdn.net/article/details/151625699",
+      "status": "body_read"
+    },
+    {
+      "index": 499,
+      "id": "150959124",
+      "title": "linux自动化运维|项目思考",
+      "url": "https://lvynote.blog.csdn.net/article/details/150959124",
+      "status": "body_short",
+      "authoring_note": "IAB에서 렌더링된 한 문장을 확인했다. 원문의 조언을 표시하고 운영 자동화의 설정 변경 계획은 독립 예제로 작성했다."
+    },
+    {
+      "index": 500,
+      "id": "150471163",
+      "title": "[辩论] TDD（测试驱动开发）",
+      "url": "https://lvynote.blog.csdn.net/article/details/150471163",
+      "status": "body_read"
+    },
+    {
+      "index": 501,
+      "id": "148862269",
+      "title": "[cursor-free-vip] 配置管理器.ini | 语言翻译器 | Cursor数据库接口",
+      "url": "https://lvynote.blog.csdn.net/article/details/148862269",
+      "status": "body_read"
+    },
+    {
+      "index": 502,
+      "id": "149310190",
+      "title": "[Subtitle Edit] 语言文件管理.xml | 测试框架(VSTest) | 构建流程(MSBuild) | AppVeyor(CI/CD)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149310190",
+      "status": "body_read"
+    },
+    {
+      "index": 503,
+      "id": "148869193",
+      "title": "[cursor-free-vip] 机器标识管理 | 自动化注册系统 | OAuth浏览器处理器",
+      "url": "https://lvynote.blog.csdn.net/article/details/148869193",
+      "status": "body_read",
+      "authoring_note": "본문 확인 완료. 장치 식별자 변경, 가입 자동화와 OAuth 토큰 처리의 정책·계정 보안 위험 및 안전한 대안만 기록했으며 anti-bot/CAPTCHA 우회 절차와 자동 가입 구현은 재현하지 않음.",
+      "chapter": "cursor-auth-account-security-boundaries.md"
+    },
+    {
+      "index": 504,
+      "id": "148454248",
+      "title": "[测试_10] Selenium IDE | cssSelector | XPath | 操作测试",
+      "url": "https://lvynote.blog.csdn.net/article/details/148454248",
+      "status": "body_read"
+    },
+    {
+      "index": 505,
+      "id": "148239757",
+      "title": "[软件测试_8] 分类 | 开发阶段_6 | a β测试 | 自动化测试 | 国家化测试",
+      "url": "https://lvynote.blog.csdn.net/article/details/148239757",
+      "status": "body_read"
+    },
+    {
+      "index": 506,
+      "id": "148219986",
+      "title": "[测试_7] 分类 | 按对象 | 按执行方式 | 按是否查看代码",
+      "url": "https://lvynote.blog.csdn.net/article/details/148219986",
+      "status": "body_read"
+    },
+    {
+      "index": 507,
+      "id": "148208009",
+      "title": "[测试_6] 场景设计法 | fiddler弱网模拟 | 有效性与粒度 | 评审",
+      "url": "https://lvynote.blog.csdn.net/article/details/148208009",
+      "status": "body_read"
+    },
+    {
+      "index": 508,
+      "id": "148196394",
+      "title": "[软件测试_5] 设计用例 | 等价法 | 判定表法 | 正交法(allpairs.exe)",
+      "url": "https://lvynote.blog.csdn.net/article/details/148196394",
+      "status": "body_read"
+    },
+    {
+      "index": 509,
+      "id": "148190375",
+      "title": "[软件测试_4] 沟通技巧 | 测试用例 | 设计方法",
+      "url": "https://lvynote.blog.csdn.net/article/details/148190375",
+      "status": "body_read"
+    },
+    {
+      "index": 510,
+      "id": "148124577",
+      "title": "[测试_3] 生命周期 | Bug级别 | 测试流程 | 思考",
+      "url": "https://lvynote.blog.csdn.net/article/details/148124577",
+      "status": "body_read"
+    },
+    {
+      "index": 511,
+      "id": "148117839",
+      "title": "[软件测试_2] 分析需求 | 测试用例 | BUG | 开发和测试模型",
+      "url": "https://lvynote.blog.csdn.net/article/details/148117839",
+      "status": "body_read"
+    },
+    {
+      "index": 512,
+      "id": "148090221",
+      "title": "[软件测试_1] 认识测试 | 是什么 | 做什么 | 怎么做",
+      "url": "https://lvynote.blog.csdn.net/article/details/148090221",
+      "status": "body_read"
+    },
+    {
+      "index": 513,
+      "id": "146916815",
+      "title": "[测试] Google Test | 主流的 C 测试框架",
+      "url": "https://lvynote.blog.csdn.net/article/details/146916815",
+      "status": "body_read"
+    },
+    {
+      "index": 514,
+      "id": "155361917",
+      "title": "[py-spy] 二进制与符号解析器 | Python进程监控",
+      "url": "https://lvynote.blog.csdn.net/article/details/155361917",
+      "status": "body_read"
+    },
+    {
+      "index": 515,
+      "id": "155359464",
+      "title": "[py-spy] 采样引擎 | 进程内存访问",
+      "url": "https://lvynote.blog.csdn.net/article/details/155359464",
+      "status": "body_read"
+    },
+    {
+      "index": 516,
+      "id": "155359170",
+      "title": "[py-spy] 性能分析输出格式 | 火焰图 | Speedscope JSON",
+      "url": "https://lvynote.blog.csdn.net/article/details/155359170",
+      "status": "body_read"
+    },
+    {
+      "index": 517,
+      "id": "154123026",
+      "title": "基于PyQt5和ffplay的视频播放器工具",
+      "url": "https://lvynote.blog.csdn.net/article/details/154123026",
+      "status": "body_read"
+    },
+    {
+      "index": 518,
+      "id": "149281906",
+      "title": "[Meetily后端框架] Whisper转录服务器 | 后端服务管理脚本",
+      "url": "https://lvynote.blog.csdn.net/article/details/149281906",
+      "status": "body_read"
+    },
+    {
+      "index": 519,
+      "id": "148830678",
+      "title": "[xiaozhi-esp32] 音频处理 | Display | 纯虚锁的抽象思想",
+      "url": "https://lvynote.blog.csdn.net/article/details/148830678",
+      "status": "body_read"
+    },
+    {
+      "index": 520,
+      "id": "148830081",
+      "title": "[xiaozhi-esp32] 应用层(9种state) | 音频编解码层 | 双循环架构",
+      "url": "https://lvynote.blog.csdn.net/article/details/148830081",
+      "status": "body_read"
+    },
+    {
+      "index": 521,
+      "id": "149469173",
+      "title": "[FFmpeg] AVFormatContext、AVInputFormat、AVOutputFormat | libavformat",
+      "url": "https://lvynote.blog.csdn.net/article/details/149469173",
+      "status": "body_read"
+    },
+    {
+      "index": 522,
+      "id": "149451181",
+      "title": "[FFmpeg] 输入输出访问 | 管道系统 | AVIOContext 与 URLProtocol | 门面模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/149451181",
+      "status": "body_read"
+    },
+    {
+      "index": 523,
+      "id": "149280017",
+      "title": "[Meetily后端框架] 多模型-Pydantic AI 代理-统一抽象 | SQLite管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/149280017",
+      "status": "body_read"
+    },
+    {
+      "index": 524,
+      "id": "149257497",
+      "title": "[Meetily后端框架] 转录处理逻辑 | try...except | 分块处理与结构化聚合",
+      "url": "https://lvynote.blog.csdn.net/article/details/149257497",
+      "status": "body_read"
+    },
+    {
+      "index": 525,
+      "id": "149257280",
+      "title": "[Meetily后端框架] AI摘要结构化 | `SummaryResponse`模型 | Pydantic库 | vs marshmallow库",
+      "url": "https://lvynote.blog.csdn.net/article/details/149257280",
+      "status": "body_read"
+    },
+    {
+      "index": 526,
+      "id": "153071991",
+      "title": "[GazeTracking] 视线数据获取 | refresh",
+      "url": "https://lvynote.blog.csdn.net/article/details/153071991",
+      "status": "body_read"
+    },
+    {
+      "index": 527,
+      "id": "153071134",
+      "title": "[GazeTracking] 视线追踪核心逻辑 | Dlib库",
+      "url": "https://lvynote.blog.csdn.net/article/details/153071134",
+      "status": "body_read"
+    },
+    {
+      "index": 528,
+      "id": "153070108",
+      "title": "[GazeTracking] 摄像头交互与显示 | OpenCV",
+      "url": "https://lvynote.blog.csdn.net/article/details/153070108",
+      "status": "body_read"
+    },
+    {
+      "index": 529,
+      "id": "150927630",
+      "title": "[pilot智驾系统] 车辆接口(CarInterface) | 横向控制(LatControl) | pandad守护进程",
+      "url": "https://lvynote.blog.csdn.net/article/details/150927630",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 530,
+      "id": "150852959",
+      "title": "[pilot智驾系统] 驾驶员监控守护进程(dmonitoringd)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150852959",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 531,
+      "id": "150851653",
+      "title": "[pilot智驾系统] 纵向规划器(LongitudinalPlanner) | 模型预测控制(MPC)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150851653",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 532,
+      "id": "150779829",
+      "title": "[pilot智驾系统] 控制守护进程(controlsd) | 纵向&横向 | 比例-积分-微分(PID)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150779829",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 533,
+      "id": "150771695",
+      "title": "[pilot智驾系统] 自动驾驶守护进程(selfdrived)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150771695",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 534,
+      "id": "150770535",
+      "title": "[pilot智驾系统] docs | 用户界面状态(UIState)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150770535",
+      "status": "body_read",
+      "authoring_note": "원문은 차량 주행 제어 계층을 설명함. 안전중요 시스템이므로 고수준 아키텍처와 감독 원칙만 교재화하고 실행 가능한 제어·튜닝 지침은 제외."
+    },
+    {
+      "index": 535,
+      "id": "150765435",
+      "title": "[车载音响] 应用核心(UI与状态)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150765435",
+      "status": "body_read"
+    },
+    {
+      "index": 536,
+      "id": "149181898",
+      "title": "[Vroom] 位置与矩阵 | 路由集成 | 抽象,解耦与通信",
+      "url": "https://lvynote.blog.csdn.net/article/details/149181898",
+      "status": "body_read"
+    },
+    {
+      "index": 537,
+      "id": "149181121",
+      "title": "[vroom] docs | 输入与问题定义 | 任务与运输工具 | json",
+      "url": "https://lvynote.blog.csdn.net/article/details/149181121",
+      "status": "body_read"
+    },
+    {
+      "index": 538,
+      "id": "149294659",
+      "title": "[Vroom] 时间窗口 | 载重与货量管控 | 内部路由表示机制 | 增量式更新算法O(1)",
+      "url": "https://lvynote.blog.csdn.net/article/details/149294659",
+      "status": "body_read"
+    },
+    {
+      "index": 539,
+      "id": "149295444",
+      "title": "[vroom] 启发式算法(路径评估) | 局部搜索优化引擎 | 解决方案输出解析",
+      "url": "https://lvynote.blog.csdn.net/article/details/149295444",
+      "status": "body_read"
+    },
+    {
+      "index": 540,
+      "id": "155424165",
+      "title": "C 语言仓库引入 Rust: MCUboot 为例",
+      "url": "https://lvynote.blog.csdn.net/article/details/155424165",
+      "status": "body_read"
+    },
+    {
+      "index": 541,
+      "id": "155310524",
+      "title": "[HomeKey] 持久化配置 | NVS闪存-＞加载入RAM-＞C++对象管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/155310524",
+      "status": "body_read",
+      "authoring_note": "스마트락 보안 맥락. 인증 우회·키 처리·잠금/해제 동작 구현은 제외하고 신뢰 경계·최소 권한·설정 보호만 다룸."
+    },
+    {
+      "index": 542,
+      "id": "155284509",
+      "title": "[HomeKey] MQTT集成 | 建立连接 | 发布-订阅模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/155284509",
+      "status": "body_read",
+      "authoring_note": "스마트락 보안 맥락. 인증 우회·키 처리·잠금/해제 동작 구현은 제외하고 신뢰 경계·최소 권한·설정 보호만 다룸."
+    },
+    {
+      "index": 543,
+      "id": "155284405",
+      "title": "[HomeKey] 握手协议 | NFC协议处理器",
+      "url": "https://lvynote.blog.csdn.net/article/details/155284405",
+      "status": "body_read",
+      "authoring_note": "스마트락 보안 맥락. 인증 우회·키 처리·잠금/해제 동작 구현은 제외하고 신뢰 경계·최소 권한·설정 보호만 다룸."
+    },
+    {
+      "index": 544,
+      "id": "155284149",
+      "title": "[HomeKey] docs | HomeSpan如何让ESP32成为HomeKit设备",
+      "url": "https://lvynote.blog.csdn.net/article/details/155284149",
+      "status": "body_read",
+      "authoring_note": "스마트락 보안 맥락. 인증 우회·키 처리·잠금/해제 동작 구현은 제외하고 신뢰 경계·최소 권한·설정 보호만 다룸."
+    },
+    {
+      "index": 545,
+      "id": "149315053",
+      "title": "[Nagios Core] struct监控对象 | 配置.cfg加载为内存模型",
+      "url": "https://lvynote.blog.csdn.net/article/details/149315053",
+      "status": "body_read"
+    },
+    {
+      "index": 546,
+      "id": "149333775",
+      "title": "[Nagios Core] 通知系统 | 事件代理 | NEB模块,事件,回调",
+      "url": "https://lvynote.blog.csdn.net/article/details/149333775",
+      "status": "body_read"
+    },
+    {
+      "index": 547,
+      "id": "149330355",
+      "title": "[Nagios Core] 工作进程 | 插件子进程 | 检查结果处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/149330355",
+      "status": "body_read"
+    },
+    {
+      "index": 548,
+      "id": "149326069",
+      "title": "[Nagios Core] 事件调度 | 检查执行 | 插件与进程",
+      "url": "https://lvynote.blog.csdn.net/article/details/149326069",
+      "status": "body_read"
+    },
+    {
+      "index": 549,
+      "id": "149311702",
+      "title": "[Nagios Core] CGI接口 | 状态数据管理.dat | 性能优化",
+      "url": "https://lvynote.blog.csdn.net/article/details/149311702",
+      "status": "body_read"
+    },
+    {
+      "index": 550,
+      "id": "150558888",
+      "title": "[OpenVela] 音乐播放器1.0",
+      "url": "https://lvynote.blog.csdn.net/article/details/150558888",
+      "status": "body_read"
+    },
+    {
+      "index": 551,
+      "id": "150534913",
+      "title": "[config] Linux下menuconfig与Kconfig基础知识",
+      "url": "https://lvynote.blog.csdn.net/article/details/150534913",
+      "status": "body_read"
+    },
+    {
+      "index": 552,
+      "id": "149860164",
+      "title": "[openvela] Hello World ：从零开始的完整实践与问题复盘",
+      "url": "https://lvynote.blog.csdn.net/article/details/149860164",
+      "status": "body_read"
+    },
+    {
+      "index": 553,
+      "id": "148740486",
+      "title": "[pyvips] GLib | GObject | GValue",
+      "url": "https://lvynote.blog.csdn.net/article/details/148740486",
+      "status": "body_read"
+    },
+    {
+      "index": 554,
+      "id": "148614146",
+      "title": "[vela os_5] 中断系统 | 任务调度 | 日志系统",
+      "url": "https://lvynote.blog.csdn.net/article/details/148614146",
+      "status": "body_read"
+    },
+    {
+      "index": 555,
+      "id": "148608419",
+      "title": "[vale os_3] 文件系统/VFS | 网络协议栈",
+      "url": "https://lvynote.blog.csdn.net/article/details/148608419",
+      "status": "body_read"
+    },
+    {
+      "index": 556,
+      "id": "148607550",
+      "title": "[vela os_2] 构建系统 | 驱动程序",
+      "url": "https://lvynote.blog.csdn.net/article/details/148607550",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 557,
+      "id": "148609134",
+      "title": "[vela os_4] 处理器间通信（IPC）| 内存管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/148609134",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 558,
+      "id": "148606729",
+      "title": "[vela os_1] docs | Kconfig",
+      "url": "https://lvynote.blog.csdn.net/article/details/148606729",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 559,
+      "id": "149748007",
+      "title": "[蓝牙通信] 回调定时器 | 定时事件管理机制 | eg智能灯光控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/149748007",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 560,
+      "id": "149724975",
+      "title": "[蓝牙通信] 事件管理 | 生产者-消费者模型 | weak_ptr.lock()",
+      "url": "https://lvynote.blog.csdn.net/article/details/149724975",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 561,
+      "id": "149721601",
+      "title": "[蓝牙通信] 临界区管理 | volatile | 同步(互斥锁与信号量) | handle",
+      "url": "https://lvynote.blog.csdn.net/article/details/149721601",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 562,
+      "id": "149719296",
+      "title": "[蓝牙通信] NimBLE init启动 | 时间抽象-转换",
+      "url": "https://lvynote.blog.csdn.net/article/details/149719296",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 563,
+      "id": "148839616",
+      "title": "[xiaozhi-esp32] IoT物联网 | Settings | NVS键值存储",
+      "url": "https://lvynote.blog.csdn.net/article/details/148839616",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 564,
+      "id": "148829192",
+      "title": "[xiaozhi-esp32] 构建智能AI设备 | 开发板抽象层 | 通信协议层",
+      "url": "https://lvynote.blog.csdn.net/article/details/148829192",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 565,
+      "id": "147855067",
+      "title": "[Linux网络_71] NAT技术 | 正反代理 | 网络协议总结 | 五种IO模型",
+      "url": "https://lvynote.blog.csdn.net/article/details/147855067",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 566,
+      "id": "147816165",
+      "title": "[Linux网络_70] ARP协议 | RARP | DNS | ICMP协议",
+      "url": "https://lvynote.blog.csdn.net/article/details/147816165",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 567,
+      "id": "147743089",
+      "title": "[Linux_69] 数据链路层 | Mac帧格式 | 局域网转发 | MTU & MSS",
+      "url": "https://lvynote.blog.csdn.net/article/details/147743089",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 568,
+      "id": "147605193",
+      "title": "[Linux网络_68] 转发 | 路由(Hop by Hop) | IP的分片和组装",
+      "url": "https://lvynote.blog.csdn.net/article/details/147605193",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 569,
+      "id": "147423425",
+      "title": "[进程通信] 管道 vs 共享内存 vs 网络",
+      "url": "https://lvynote.blog.csdn.net/article/details/147423425",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 570,
+      "id": "142936477",
+      "title": "[Linux#67][IP] 报头详解 | 网络划分 | CIDR无类别 | DHCP动态分配 | NAT转发 | 路由器",
+      "url": "https://lvynote.blog.csdn.net/article/details/142936477",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 571,
+      "id": "142905160",
+      "title": "[Linux#66][TCP-＞IP] 面向字节流 | TCP异常 | file&socket | 网络层IP",
+      "url": "https://lvynote.blog.csdn.net/article/details/142905160",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 572,
+      "id": "142887980",
+      "title": "[Linux#65][TCP] 详解 延迟应答 | 捎带应答 | 流量控制 | 拥塞控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/142887980",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 573,
+      "id": "142833281",
+      "title": "[Linux#63][TCP] 常见标志位 | 为什么是三次握手,四次挥手？",
+      "url": "https://lvynote.blog.csdn.net/article/details/142833281",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 574,
+      "id": "142768350",
+      "title": "[Linux#62][TCP] 首位长度：封装与分用 | 序号：可靠性原理 | 滑动窗口：流量控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/142768350",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 575,
+      "id": "142713095",
+      "title": "[Linux#61][UDP] port | netstat | udp缓冲区 | stm32",
+      "url": "https://lvynote.blog.csdn.net/article/details/142713095",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 576,
+      "id": "142642574",
+      "title": "[Linux#60][HTTPS] 加密 | 数字指纹 | 详解HTTPS工作方案 | CA认证",
+      "url": "https://lvynote.blog.csdn.net/article/details/142642574",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 577,
+      "id": "142611883",
+      "title": "[Linux#58][HTTP] 自己构建服务器 | 实现网页分离 | 设计思路",
+      "url": "https://lvynote.blog.csdn.net/article/details/142611883",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 578,
+      "id": "142550331",
+      "title": "[Linux#57][HTTP] URL结构 | 原理 | 请求与响应 | postman | fiddler",
+      "url": "https://lvynote.blog.csdn.net/article/details/142550331",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 579,
+      "id": "142388962",
+      "title": "[Linux#55][网络协议] 序列化与反序列化 | TcpCalculate为例",
+      "url": "https://lvynote.blog.csdn.net/article/details/142388962",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 580,
+      "id": "142217649",
+      "title": "[Linux#49][UDP] 2w字详解 | socketaddr | 常用API | 实操：实现简易Udp传输",
+      "url": "https://lvynote.blog.csdn.net/article/details/142217649",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 581,
+      "id": "142125276",
+      "title": "[Linux#48][网络] 令牌环网 | IPv4 | socket 套接字 | TCP | UDP | 网络字节序列",
+      "url": "https://lvynote.blog.csdn.net/article/details/142125276",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 582,
+      "id": "141524365",
+      "title": "[Linux#47][网络] 网络协议 | TCP/IP模型 | 以太网通信",
+      "url": "https://lvynote.blog.csdn.net/article/details/141524365",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 583,
+      "id": "141498413",
+      "title": "[Linux#46][线程-＞网络] 单例模式 | 饿汉与懒汉 | 自旋锁 |读写锁 | 网络基础 | 书单",
+      "url": "https://lvynote.blog.csdn.net/article/details/141498413",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 584,
+      "id": "141420716",
+      "title": "[Linux#44][线程] CP模型2.0 | 信号量接口 | 基于环形队列",
+      "url": "https://lvynote.blog.csdn.net/article/details/141420716",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 585,
+      "id": "141390564",
+      "title": "[Linux#43][线程] 死锁 | 同步 | 基于 BlockingQueue 的生产者消费者模型",
+      "url": "https://lvynote.blog.csdn.net/article/details/141390564",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 586,
+      "id": "141366660",
+      "title": "[Linux#42][线程] 锁的接口 | 原理 | 封装与运用 | 线程安全",
+      "url": "https://lvynote.blog.csdn.net/article/details/141366660",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 587,
+      "id": "141357003",
+      "title": "[Linux#41][线程] 线程的特性 | 分离线程 | 并发的问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/141357003",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 588,
+      "id": "141337815",
+      "title": "[Linux#40][线程] 线程控制 | 多线程",
+      "url": "https://lvynote.blog.csdn.net/article/details/141337815",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 589,
+      "id": "141301566",
+      "title": "[linux#39][线程] 详解线程的概念",
+      "url": "https://lvynote.blog.csdn.net/article/details/141301566",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 590,
+      "id": "141280254",
+      "title": "[Linux][OS][信号的捕捉] 可重入函数 | volatile | SIGCHLD信号",
+      "url": "https://lvynote.blog.csdn.net/article/details/141280254",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 591,
+      "id": "141269800",
+      "title": "[Linux][OS][信号的保存和处理]",
+      "url": "https://lvynote.blog.csdn.net/article/details/141269800",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 592,
+      "id": "141267270",
+      "title": "[Linux][OS][详解信号的产生]",
+      "url": "https://lvynote.blog.csdn.net/article/details/141267270",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 593,
+      "id": "141092512",
+      "title": "【Linux】详解IPC：共享内存",
+      "url": "https://lvynote.blog.csdn.net/article/details/141092512",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 594,
+      "id": "141061570",
+      "title": "【Linux】(32)详解命名管道 | 日志管理 | 进程池2.0",
+      "url": "https://lvynote.blog.csdn.net/article/details/141061570",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 595,
+      "id": "141036930",
+      "title": "【Linux】详解自定义Shell管道 | 构建简易进程池",
+      "url": "https://lvynote.blog.csdn.net/article/details/141036930",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 596,
+      "id": "140902553",
+      "title": "【Linux详解】基础IO：软硬连接 | 动静态库管理",
+      "url": "https://lvynote.blog.csdn.net/article/details/140902553",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 597,
+      "id": "140854649",
+      "title": "【Linux】(26) 详解磁盘与文件系统：从物理结构到inode机制",
+      "url": "https://lvynote.blog.csdn.net/article/details/140854649",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 598,
+      "id": "140419165",
+      "title": "【Linux】重定向 | 为什么说”一切皆文件？“",
+      "url": "https://lvynote.blog.csdn.net/article/details/140419165",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    },
+    {
+      "index": 599,
+      "id": "140291516",
+      "title": "【Linux】1w详解如何实现一个简单的shell",
+      "url": "https://lvynote.blog.csdn.net/article/details/140291516",
+      "status": "body_read",
+      "authoring_note": "본문을 로그인된 Chrome 렌더링 화면에서 확인하고 연결 교재에 반영함."
+    }
+  ]
+}

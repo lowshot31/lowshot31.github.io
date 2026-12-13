@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript 날짜 문자열과 V8 날짜 처리의 경계 | X-Plore 학습실</title><meta name="description" content="DateParser·MakeDate 원문 설명을 바탕으로 날짜 파싱 입력, UTC 밀리초, 표준 API와 엔진 내부 구현 주장을 구별한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/javascript-date-parsing-v8/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 비판적 교재</p><h1>JavaScript 날짜 문자열과 V8 날짜 처리의 경계</h1><p>DateParser·MakeDate 원문 설명을 바탕으로 날짜 파싱 입력, UTC 밀리초, 표준 API와 엔진 내부 구현 주장을 구별한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>원문은 V8 내부의 <code>DateParser</code>, <code>MakeDay</code>, <code>MakeDate</code>와 SIMD 처리 가능성을 설명한다. 페이지에서 읽은 내용을 바탕으로 날짜 파싱의 입력 요소와 날짜 산술이라는 개념을 정리하되, 내부 구현 설명과 SIMD 성능 주장은 특정 V8 리비전 코드나 재현 가능한 벤치마크로 확인되지 않았으므로 일반적인 V8 사실처럼 단정하지 않는다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>날짜 문자열을 파싱할 때 구성 요소와 시간대가 왜 중요한지 설명한다.</li>
+<li><code>Date</code>의 숫자 값과 사람이 읽는 문자열 표현을 구분한다.</li>
+<li>엔진 내부 구현 주장에는 버전과 근거가 필요한 이유를 설명한다.</li>
+</ul>
+<h2 id="1-문자열은-날짜-데이터-계약이다">1. 문자열은 날짜 데이터 계약이다</h2><p>원문은 연·월·일·시·분·초·밀리초·오프셋 같은 구성 요소를 토큰화하고, 유효한 입력을 날짜 값으로 조합하는 단계를 설명한다. 여기서 핵심은 <code>2025-03-01</code>만으로는 서비스가 의도한 순간이 완전히 정해지지 않을 수 있다는 점이다. 날짜만 나타내는 값, 현지 시각, UTC 시각은 다른 의미다. 브라우저와 서버 사이에서는 가능한 한 <code>2025-03-01T12:30:00.000Z</code>처럼 시간대가 명시된 형식을 사용한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>js</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> instant</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Date</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"2025-03-01T12:30:00.000Z"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">console.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">log</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(instant.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getTime</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()); </span><span style="color:#6A737D;--shiki-dark:#6A737D">// epoch 기준 밀리초</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">console.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">log</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(instant.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">toISOString</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()); </span><span style="color:#6A737D;--shiki-dark:#6A737D">// UTC로 다시 표현</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">console.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">log</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Intl.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">DateTimeFormat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"ko-KR"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  dateStyle: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"medium"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, timeStyle: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"short"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, timeZone: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Asia/Seoul"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}).</span><span style="color:#6F42C1;--shiki-dark:#B392F0">format</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(instant));</span></span></code></pre></div><p><code>Date</code>는 한 순간을 표현하고, <code>Intl.DateTimeFormat</code>은 그 순간을 지정한 시간대와 언어로 표시한다. 사용자 입력을 <code>new Date()</code>에 바로 넘길 때는 문자열 형식의 허용 범위와 시간대 규칙을 별도로 정해야 한다. 구현이 다른 엔진의 비표준 문자열 파싱 결과에 기대면 운영 환경에서 날짜가 달라질 수 있다.</p>
+<h2 id="2-날짜-구성-요소의-정규화">2. 날짜 구성 요소의 정규화</h2><p>숫자 인자를 받는 <code>Date.UTC(2025, 12, 1)</code>에서는 월이 0부터 시작하므로 다음 해 1월 1일로 정규화된다. 날짜 문자열에는 별도의 파싱 문법을 적용한다. <code>new Date(&quot;2025-13-01T00:00:00Z&quot;)</code>처럼 허용 범위를 벗어난 ISO 월은 유효한 날짜가 아니다. 원문의 <code>MakeDay</code>·<code>MakeDate</code>는 날짜 구성 요소에서 epoch 기반 값을 계산하는 내부 연산이다. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date">MDN Date 생성자</a></p>
+<p>예를 들어 <code>Date.UTC(2025, 2, 1)</code>의 월 인자는 0부터 시작하므로 2는 3월이다. 달 인덱스를 사람이 쓰는 월 번호와 혼동하면 버그가 난다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li><code>2025-03-01T12:30:00Z</code>와 <code>2025-03-01T12:30:00+09:00</code>은 같은 순간인가?</li>
+<li>날짜 값을 한국어로 표시하면서 항상 서울 시간대로 고정하려면 어떤 API 옵션이 필요한가?</li>
+<li>원문이 SIMD 기반 날짜 파싱 성능을 주장할 때 추가로 확인할 근거 두 가지를 쓰라.</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>아니다. 두 번째 값은 UTC 기준 03:30이므로 첫 번째보다 9시간 빠른 순간이다.</li>
+<li><code>Intl.DateTimeFormat</code>의 <code>timeZone: &quot;Asia/Seoul&quot;</code>을 지정한다.</li>
+<li>대상 V8 버전·소스 코드 위치와 벤치마크 입력·환경·비교 기준이 필요하다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>epoch 밀리초</td>
+<td>UTC 1970-01-01부터 지난 시간을 밀리초로 나타낸 숫자</td>
+</tr>
+<tr>
+<td>오프셋</td>
+<td>현지 시각과 UTC의 차이</td>
+</tr>
+<tr>
+<td>정규화</td>
+<td>범위를 벗어난 날짜 구성 요소를 유효한 달력 값으로 계산하는 과정</td>
+</tr>
+<tr>
+<td>파서</td>
+<td>텍스트 입력을 의미 있는 구성 요소로 해석하는 코드</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-범위">원문 출처와 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149246886">V8 날짜 처리: DateParser·MakeDate·SIMD 주장 (ID 149246886)</a> — 화면에서 날짜 파서와 날짜 구성 요소 설명을 확인했다. 엔진 내부 및 성능 주장은 독립 검증하지 않았다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../cursor-auth-account-security-boundaries/">← 이전 글<span>Cursor 인증 자동화 문서의 계정·정책 보안 경계</span></a><a href="../authentication-tool-selection/">다음 글 →<span>인증 도구를 고를 때 보는 보안과 복구 조건</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-문자열은-날짜-데이터-계약이다">1. 문자열은 날짜 데이터 계약이다</a><a href="#2-날짜-구성-요소의-정규화">2. 날짜 구성 요소의 정규화</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-출처와-범위">원문 출처와 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -1,0 +1,114 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DJI SDK 카메라와 짐벌 제어 기초 | X-Plore 학습실</title><meta name="description" content="카메라 촬영 설정과 짐벌 방향 조작을 구분하고, 장치별 초기화와 명령 결과를 다룬다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/dji-camera-gimbal-controls/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>DJI SDK 카메라와 짐벌 제어 기초</h1><p>카메라 촬영 설정과 짐벌 방향 조작을 구분하고, 장치별 초기화와 명령 결과를 다룬다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 X-Plore의 CameraModule/GimbalModule 본문을 읽고 촬영 장치와 방향 장치를 각각 어떤 역할로 다루는지 정리한다. 원문은 Vehicle에서 CameraManager와 GimbalManager를 얻고, 페이로드 인덱스로 대상 장치를 초기화한 뒤 촬영 모드를 설정하고 사진을 찍는 흐름을 제시한다. 기체 모델, 탑재물, SDK 버전에 따라 기능과 API가 다르므로 아래 코드는 구조를 익히는 학습용 의사 코드다.</p>
+<h2 id="1-카메라와-짐벌은-다른-기능-모듈">1. 카메라와 짐벌은 다른 기능 모듈</h2><table>
+<thead>
+<tr>
+<th>기능</th>
+<th>담당 모듈</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>사진 촬영·동영상 녹화</td>
+<td>CameraModule</td>
+<td>촬영 모드 설정, 단일 사진 또는 녹화 시작/중지</td>
+</tr>
+<tr>
+<td>영상 설정</td>
+<td>CameraModule</td>
+<td>ISO, 셔터, 노출 보정, 포커스, 줌 등 지원되는 값 변경</td>
+</tr>
+<tr>
+<td>시선 방향 조절</td>
+<td>GimbalModule</td>
+<td>피치·롤·요 회전, 기본 자세 복귀</td>
+</tr>
+<tr>
+<td>여러 장치 선택</td>
+<td>CameraManager/GimbalManager</td>
+<td>페이로드 인덱스로 실제 카메라·짐벌 모듈을 선택</td>
+</tr>
+</tbody></table>
+<p>사진의 노출/모드와 카메라가 향하는 방향은 별개의 상태다. 앱은 “사진을 찍는다”는 명령과 “짐벌을 아래로 향한다”는 명령을 각각 검사하고, 실제 장치 상태도 별도로 확인한다.</p>
+<h2 id="2-장치-선택과-초기화">2. 장치 선택과 초기화</h2><p>원문은 관리자에서 메인 페이로드 인덱스를 지정해 CameraModule과 GimbalModule을 초기화한다. 여러 카메라가 달린 기체에서는 0번 인덱스를 모든 환경에서 메인 카메라라고 가정하지 말고, 연결된 장치와 지원 기능을 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cameraManager </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> vehicle.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">camera_manager</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> gimbalManager </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> vehicle.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">gimbal_manager</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">PayloadIndex cameraId </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> discover_supported_camera</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">PayloadIndex gimbalId </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> discover_associated_gimbal</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(cameraId);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">cameraManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">initialize</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(cameraId)) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::CameraInit;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">gimbalManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">initialize</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(gimbalId)) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::GimbalInit;</span></span></code></pre></div><p>타입과 메서드는 구조를 보여 주기 위한 가상 API다. 실제 OSDK에는 해당 버전의 명칭·열거값·초기화 조건을 적용한다.</p>
+<h2 id="3-촬영-명령은-모드-전환부터">3. 촬영 명령은 모드 전환부터</h2><p>원문 예시는 사진을 찍기 전에 카메라를 촬영 모드로 바꾸고, 모드 변경 성공을 확인한 다음 단일 촬영을 요청한다. 실제 앱에서는 고정 <code>sleep()</code>으로 전환 완료를 추측하기보다 SDK가 주는 응답/상태 이벤트를 활용한다. 실패하면 사진 촬영 요청을 이어서 보내지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Result</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">capture_one_photo</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Camera</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> camera</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> modeResult </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> camera.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set_mode</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Mode</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::Photo);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">modeResult.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ok</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::ModeChangeFailed;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> captureResult </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> camera.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">capture</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">CaptureMode</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::Single);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">captureResult.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ok</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::CaptureFailed;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // 반환 성공을 파일 저장 완료로 단정하지 말고,</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // SDK 지원 상태나 저장 매체 이벤트로 완료를 확인한다.</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> wait_for_capture_completion</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(camera);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>사진이 촬영되었다는 결과와 이미지 파일이 저장·동기화되었다는 결과는 서로 다를 수 있다. 저장 매체 가용성, 남은 공간, 촬영 진행 상태와 오류 이벤트를 다룬다.</p>
+<h2 id="4-짐벌-방향과-좌표계">4. 짐벌 방향과 좌표계</h2><p>짐벌은 카메라의 방향을 제어한다. 원문은 아래쪽을 향하는 피치의 예로 약 <code>-90°</code>를 언급하지만, 축의 부호·좌표계·각도 한계는 모델과 SDK 정의로 확인해야 한다. 임의의 각도 값을 여러 기체에 공통 상수로 적용하면 안 된다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> limits </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> gimbal.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">query_limits</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">Angle pitch </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> clamp</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(requested_pitch, limits.pitch_min, limits.pitch_max);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> result </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> gimbal.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">rotate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({.pitch </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pitch,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                             .roll </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Angle{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                             .yaw </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Angle{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}});</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">result.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ok</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) </span><span style="color:#6F42C1;--shiki-dark:#B392F0">report_gimbal_error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(result);</span></span></code></pre></div><p>기체가 움직이는 중 카메라를 조작한다면 비행 임무의 제어 권한, 안전한 동작 범위, 충돌/촬영 금지 영역과 동시 제어 정책을 함께 검토한다. 원문 예제의 “카메라 동작에는 비행 제어 권한이 보통 필요 없다”는 설명을 비행 중 안전/권한 면제의 보장으로 해석하지 않는다.</p>
+<h2 id="5-작업-단위와-실패-복구">5. 작업 단위와 실패 복구</h2><p>촬영 기능을 하나의 요청으로 모델링할 때는 초기화, 모드, 촬영, 완료 확인 단계를 구분한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>대상 장치 발견</span></span>
+<span class="line"><span>   → Camera/Gimbal 모듈 초기화</span></span>
+<span class="line"><span>   → 촬영 모드 설정 및 확인</span></span>
+<span class="line"><span>   → 촬영 요청 및 ACK 확인</span></span>
+<span class="line"><span>   → 촬영 완료/저장 상태 확인</span></span>
+<span class="line"><span>   → 필요한 경우 짐벌 목표각 요청 및 도달 상태 확인</span></span></code></pre></div><p>명령 타임아웃은 카메라 상태가 바뀌지 않았다는 뜻이 아닐 수 있다. 먼저 장치 상태를 조회한 뒤 재시도 여부를 판단한다. 연속 촬영/녹화는 시작과 중지가 짝을 이루도록 하고 종료 경로에서도 카메라 리소스를 정리한다.</p>
+<h2 id="실습-촬영과-방향-제어를-분리하기">실습: 촬영과 방향 제어를 분리하기</h2><p>사용자가 “아래를 향해 사진 한 장”을 요청했다. 기능을 두 단계로 분리하고 각 단계의 실패 조건을 하나씩 적어라.</p>
+<p><strong>해설:</strong> 먼저 선택한 짐벌 모듈에서 허용 각도 범위와 회전 결과를 확인한다. 그 다음 카메라 모드가 사진 모드인지 확인하고 단일 촬영을 요청한 뒤 촬영/저장 완료 상태를 확인한다. 지원되지 않는 카메라, 초기화 실패, 각도 한계 초과, 모드 전환 실패, 저장 공간 부족, 명령 타임아웃을 별도 실패 상태로 기록한다. 실제 기체 대신 지원되는 시뮬레이터나 모의 장치로 상태 흐름을 검증한다.</p>
+<h2 id="연습-문제와-정답">연습 문제와 정답</h2><ol>
+<li><code>CameraModule</code>과 <code>GimbalModule</code>의 책임 차이는 무엇인가?</li>
+<li>사진 명령 전에 촬영 모드를 설정하는 이유는 무엇인가?</li>
+<li>사진 촬영 API가 성공 응답을 줬다면 파일이 이미 저장되었다고 확정해도 되는가?</li>
+<li>원문에서 말한 <code>-90°</code>를 모든 기체의 아래 방향으로 하드코딩해도 되는가?</li>
+<li>다중 카메라 기체에서 페이로드 인덱스를 선택할 때 확인할 정보는 무엇인가?</li>
+</ol>
+<p><strong>정답:</strong> 1) 카메라 모듈은 촬영·노출·줌 등 카메라 기능, 짐벌 모듈은 카메라 방향을 제어한다. 2) 원하는 촬영 동작을 수행할 수 있는 상태인지 보장하기 위해 모드를 먼저 설정하고 결과를 확인한다. 3) 아니다. 촬영 요청 수락과 파일 저장 완료는 다를 수 있으므로 지원 상태/이벤트를 확인한다. 4) 아니다. 축 정의·부호·각도 한계가 기체/SDK마다 다를 수 있다. 5) 실제 장치 연결, 카메라 종류, 짐벌 연결, 지원 기능과 SDK 버전을 확인한다.</p>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CameraModule</td>
+<td>사진·영상·노출 등 카메라 동작을 제어하는 모듈</td>
+</tr>
+<tr>
+<td>GimbalModule</td>
+<td>카메라 방향과 안정화를 제어하는 모듈</td>
+</tr>
+<tr>
+<td>Payload index</td>
+<td>기체에 연결된 카메라/짐벌 등 페이로드 장치를 구별하는 식별자</td>
+</tr>
+<tr>
+<td>Work mode</td>
+<td>사진·영상·재생 등 카메라 동작 상태</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>요청을 받았거나 처리했다는 통신 응답</td>
+</tr>
+<tr>
+<td>완료 이벤트</td>
+<td>촬영/저장 등 실제 동작이 끝났음을 나타내는 상태 신호</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-확인-범위">원문 출처와 확인 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154015681">CameraModule | GimbalModule — 장치 초기화, 사진 모드, 단일 촬영, 짐벌 방향 제어 (ID 154015681)</a> — 본문 전체를 확인.</li>
+</ul>
+<p>예제와 연습은 원문 개념으로 새로 구성했다. 원문에는 일부 축약된 코드와 고정 대기가 포함되어 있으므로, API 계약과 각도 한계는 대상 SDK 버전 및 연결된 장치의 공식 문서를 확인한다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../qlib-model-fit-and-predict/">← 이전 글<span>Qlib 모델 인터페이스: fit에서 predict까지</span></a><a href="../test-case-design-methods/">다음 글 →<span>테스트 설계: 동등 분할, 경계값, 결정표와 시나리오</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-카메라와-짐벌은-다른-기능-모듈">1. 카메라와 짐벌은 다른 기능 모듈</a><a href="#2-장치-선택과-초기화">2. 장치 선택과 초기화</a><a href="#3-촬영-명령은-모드-전환부터">3. 촬영 명령은 모드 전환부터</a><a href="#4-짐벌-방향과-좌표계">4. 짐벌 방향과 좌표계</a><a href="#5-작업-단위와-실패-복구">5. 작업 단위와 실패 복구</a><a href="#실습-촬영과-방향-제어를-분리하기">실습: 촬영과 방향 제어를 분리하기</a><a href="#연습-문제와-정답">연습 문제와 정답</a><a href="#용어집">용어집</a><a href="#원문-출처와-확인-범위">원문 출처와 확인 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

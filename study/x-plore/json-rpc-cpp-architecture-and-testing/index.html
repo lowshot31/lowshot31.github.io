@@ -1,0 +1,155 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ Json-RPC 만들기: 프레임·메시지·라우터·비동기 응답 | X-Plore 학습실</title><meta name="description" content="Muduo 기반 RPC 연재 원문을 따라 통신 계층, 메시지 모델, 디스패처, 서버 라우터, 클라이언트 요청 상관관계를 연결한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/json-rpc-cpp-architecture-and-testing/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>C++ Json-RPC 만들기: 프레임·메시지·라우터·비동기 응답</h1><p>Muduo 기반 RPC 연재 원문을 따라 통신 계층, 메시지 모델, 디스패처, 서버 라우터, 클라이언트 요청 상관관계를 연결한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표와-선행-지식">학습 목표와 선행 지식</h2><p>이 장은 원문에 실린 Json-RPC 프로젝트 설계와 구현 연재를 한 흐름으로 묶는다. 학습이 끝나면 TCP 바이트 스트림에서 프레임을 나누고, 메시지 타입에 맞는 처리기로 전달하며, 메서드와 매개변수를 검증해 호출하고, 요청 ID로 응답을 원래 호출자에게 돌려보내는 구조를 설명할 수 있어야 한다.[^145281278][^145670874]</p>
+<p>선행 지식은 C++ 클래스·상속·템플릿·스마트 포인터·콜백, JSON 객체, TCP 연결의 기본이다. Muduo와 JsonCpp API에 익숙하지 않아도 계층의 책임을 따라 읽을 수 있다. 원문 코드 조각은 연재의 학습 자료이며 이 저장소에서 전체 프로젝트를 빌드했다는 뜻은 아니다.</p>
+<h2 id="1-rpc가-해결하는-문제와-서버-기능-경계">1. RPC가 해결하는 문제와 서버 기능 경계</h2><p>RPC(Remote Procedure Call)는 호출자가 원격 서비스 이름과 인자를 보내고, 서버가 실제 함수를 실행한 뒤 결과를 돌려주는 통신 모델이다. 기본 요청·응답만으로는 여러 서버 중 제공자를 찾거나, 제공자가 추가·종료되었을 때 호출자에게 알리거나, 주제 구독자에게 메시지를 전달하는 일을 처리하기 어렵다. 원문 설계는 기능을 세 축으로 나눈다.[^145281278]</p>
+<table>
+<thead>
+<tr>
+<th>기능</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RPC 호출</td>
+<td>메서드와 매개변수를 받아 서비스 함수를 실행하고 결과를 회신</td>
+</tr>
+<tr>
+<td>서비스 레지스트리·디스커버리</td>
+<td>제공자의 서비스 등록, 호출자의 검색, 제공자 온라인·오프라인 알림</td>
+</tr>
+<tr>
+<td>주제 기반 발행·구독</td>
+<td>주제 생성·삭제·구독·취소와 구독자 대상 메시지 전달</td>
+</tr>
+</tbody></table>
+<p>서버 쪽 설계는 Network, Protocol, Dispatcher, RpcRouter, Publish-Subscribe, Registry-Discovery, Server로 나뉜다. 네트워크 계층은 Muduo를 사용하고, 상위 모듈은 네트워크 세부 구현을 직접 처리하지 않는다. 프로젝트를 작은 책임으로 분리하면 프로토콜이나 메시지 처리의 변경이 모든 기능에 퍼지는 것을 줄일 수 있다.[^145281278][^145701259]</p>
+<h2 id="2-tcp-스트림을-메시지-프레임으로-바꾸기">2. TCP 스트림을 메시지 프레임으로 바꾸기</h2><p>TCP는 메시지 경계를 보존하지 않고 바이트 스트림을 전달한다. 한 번의 읽기에서 메시지 하나 전체가 오거나, 두 메시지가 붙어 오거나, 메시지 하나가 여러 읽기로 쪼개져 올 수 있다. 따라서 수신 버퍼에서 “완전한 프레임이 도착했는지” 확인할 수 있는 응용 계층 형식이 필요하다.[^145281278][^145755140]</p>
+<p>이 프로젝트 연재는 Length-Value 형태의 필드를 사용한다. 본문 설계에서 제시된 프레임은 고정 길이의 전체 길이와 메시지 타입, ID 길이, 가변 길이 메시지 ID, 그리고 실제 본문을 이어 붙인다. 후속 Muduo 래퍼 글은 <code>[len][mtype][idlen][id][body]</code> 순서를 구체화한다. 길이 필드는 프레임 판별과 버퍼 경계 확인에 사용하고, 타입 필드는 역직렬화할 메시지 클래스를 고르는 데 사용한다.[^145281278][^145755140]</p>
+<p>수신 측의 개념 흐름은 다음과 같다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>네트워크에서 읽은 바이트를 Buffer에 추가</span></span>
+<span class="line"><span>→ 고정 길이 헤더가 도착했는지 확인</span></span>
+<span class="line"><span>→ Length를 해석해 프레임 전체 길이 계산</span></span>
+<span class="line"><span>→ 완전한 프레임이면 Protocol이 메시지로 역직렬화</span></span>
+<span class="line"><span>→ Dispatcher가 타입에 맞는 콜백을 선택</span></span></code></pre></div><p>길이 필드를 네트워크 바이트 순서로 쓰고 읽을 때는 <code>htonl</code>/<code>ntohl</code> 같은 변환을 고려해야 한다. 또한 버퍼의 <code>size</code>는 현재 데이터의 길이, <code>reserve</code>는 추가 공간을 확보하는 요청이라는 차이를 혼동하지 않아야 한다. 원문은 완전한 메시지 여부, 최대 프레임 크기, 버퍼 확장 등 구현상 경계를 다룬다.[^145755140]</p>
+<h2 id="3-메시지-추상화와-팩토리">3. 메시지 추상화와 팩토리</h2><p>여러 종류의 요청·응답은 공통 메시지 기반 클래스와 타입별 하위 클래스로 나타낼 수 있다. 원문에서 공통 추상화는 메시지 타입, ID, 본문 직렬화·역직렬화 같은 책임을 제공하며, JsonMessage 계층은 RPC·Topic·Service 메시지의 JSON 내용을 담는다. 메시지 팩토리는 wire의 타입을 보고 올바른 구체 메시지 객체를 생성한다.[^145701259][^145712087]</p>
+<p>정적 타입의 C++ 코드에서 메시지 타입을 확인한 뒤 구체 타입으로 내려갈 때 <code>dynamic_pointer_cast</code>를 사용할 수 있다. 캐스트 실패는 예상한 타입의 객체가 아니라는 뜻이므로, 실패를 무시하거나 곧바로 역참조하면 안 된다. 원문은 타입별 메시지를 생성·직렬화·역직렬화하고 다시 캐스트하는 테스트 및 GDB 디버깅을 별도 단계로 다룬다.[^145726101]</p>
+<h2 id="4-dispatcher-메시지-타입과-콜백-연결">4. Dispatcher: 메시지 타입과 콜백 연결</h2><p>Dispatcher는 메시지 타입과 처리 콜백의 맵을 가진다. 등록할 때 타입별 <code>CallbackT&lt;T&gt;</code>를 저장하고, 수신 시 메시지 타입을 찾아 해당 <code>T</code>로 캐스팅한 뒤 핸들러에 넘긴다. 새 메시지 종류마다 거대한 조건문을 수정하는 대신 새 콜백을 등록하는 형태가 개방-폐쇄 원칙에 더 가깝다는 것이 원문의 설계 설명이다.[^145786287]</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 이해를 위한 단순화 예제. 실제 프로젝트의 API와 동일하다는 뜻은 아니다.</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">using</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Handler</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">function</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Message</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)>;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::unordered_map</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">MessageType, Handler</span><span style="color:#D73A49;--shiki-dark:#F97583">></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> handlers;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> dispatch</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Message</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> message</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> it </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> handlers.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">find</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(message.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">type</span><span style="color:#24292E;--shiki-dark:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (it </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> handlers.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">end</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        throw</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">runtime_error</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"unsupported message type"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    it-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">second</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(message);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>위 예제는 제네릭 메시지 기반의 교육용 축약형이다. 원문의 템플릿 디스패처는 메시지 구체 타입에 맞춰 캐스팅한다. 동시성 코드에서 락을 잡은 채 사용자 콜백을 호출하면 콜백이 다시 Dispatcher를 접근할 때 교착되거나 락 점유가 길어질 수 있다. 원문 코드에서 보이는 락 범위는 실제 시스템 설계에서 검토할 지점으로만 기록하며, 실행 버그라고 단정하지 않는다.[^145786287]</p>
+<h2 id="5-서버-라우터와-builder로-서비스-등록">5. 서버 라우터와 Builder로 서비스 등록</h2><p>RPC 요청의 핵심은 메서드 이름과 매개변수다. <code>RpcRouter</code>는 메서드 이름을 서비스 설명과 연결하고, 해당 설명으로 매개변수 개수·이름·타입을 검증한 다음 등록된 콜백을 호출한다. 서버는 요청 메시지의 ID를 응답에 그대로 넣어 어떤 요청의 결과인지 식별한다.[^145281278][^145802742]</p>
+<p>원문의 서비스 설명에는 메서드 이름, 매개변수명과 타입, 반환 타입, 호출 콜백이 포함된다. <code>SDescribeFactory</code>는 이 정보를 Builder 형태로 단계적으로 모아 서비스 설명 객체를 구성한다. 조립이 끝나면 ServiceManager가 메서드별 설명을 보관하고, 라우터가 이를 조회해 검증·실행·응답을 담당한다.[^145802742]</p>
+<p>아래는 이 장에서 설명하는 <code>Add</code> 서비스에 전달하는 예제 요청이다.</p>
+<div class="code-block"><div class="code-toolbar"><span>json</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  "method"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Add"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  "parameters"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"left"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">11</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"right"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">22</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>실제 요청 처리 순서는 <strong>메서드 조회 → 필수 매개변수 검증 → 타입 확인 → 서비스 콜백 호출 → 상태와 결과를 포함한 응답 작성</strong>이다. 등록되지 않은 메서드와 인자 오류는 서비스 함수를 호출하기 전에 명시적 오류 응답으로 바뀌어야 한다. 원문은 RPC body에 JSON을 사용하고, 서비스 설명에서 인자 검증을 수행하는 설계를 제시한다.[^145281278][^145802742]</p>
+<h2 id="6-클라이언트-요청-상관관계와-비동기-결과">6. 클라이언트 요청 상관관계와 비동기 결과</h2><p>한 연결에서 여러 요청을 동시에 보내면 응답이 요청 순서대로 돌아온다고 가정할 수 없다. 요청마다 고유 ID를 부여하고, 클라이언트의 Requestor가 ID를 <code>promise</code>/<code>future</code> 또는 콜백과 연결해 둔다. 응답이 도착하면 ID를 조회해 기다리는 호출을 깨우거나 완료 콜백을 실행한다.[^145670874][^145837534]</p>
+<p><code>RpcCaller</code>는 동기 호출, <code>future</code> 기반 비동기 호출, 콜백 기반 호출을 호출자에게 제공하는 상위 API다. 요청자는 공통 네트워크 연결·요청 ID·응답 분배를 관리하고, RpcCaller는 사용하기 쉬운 호출 형태를 제공한다. 클라이언트 컴포넌트를 Network, Protocol, Dispatcher, Requestor, RpcCaller, 레지스트리/구독 기능으로 나누는 이유는 전송 세부와 업무 호출 경험을 분리하기 위해서다.[^145670874][^145837534]</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 개념 예시: 실제 프로젝트 타입·시그니처와는 다를 수 있음</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pending </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> requestor.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">registerRequest</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(requestId);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">connection.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">send</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">serialize</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(request));</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> response </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pending.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">get</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 응답 ID가 일치해야 이 요청의 결과를 받는다</span></span></code></pre></div><h3 id="비동기-호출에서-반드시-점검할-실패-경로">비동기 호출에서 반드시 점검할 실패 경로</h3><p>비동기 요청은 성공 응답뿐 아니라 오류 응답, 응답 파싱 실패, 연결 종료, 타임아웃, 취소에서도 대기자를 해제해야 한다. 원문에 표시된 RpcCaller 코드 조각 일부에서는 오류 응답 또는 형 변환 실패 시 콜백/프라미스를 완료시키지 않고 반환하는 흐름이 보인다. 이는 <code>future</code>가 계속 대기할 가능성이 있는 <strong>코드 검토 항목</strong>이다. 문맥 전체와 실행 결과를 확인한 것은 아니므로 실제 결함으로 확정하지 않는다.[^145837534]</p>
+<p>요청 관리 표에는 적어도 <code>request_id</code>, 완료 상태, 시간 제한, 성공/오류 결과를 기록하고, 모든 종결 경로가 정확히 한 번 완료되도록 테스트한다. 연결 종료 때 남은 요청을 어떤 오류로 끝낼지, 타임아웃과 늦게 도착한 응답을 어떻게 처리할지도 정해야 한다. 이 단락은 원문 구조를 바탕으로 덧붙인 일반적인 검토 제안이다.</p>
+<h2 id="7-통합-테스트와-디버깅-순서">7. 통합 테스트와 디버깅 순서</h2><p>연재는 한 번에 모든 기능을 검증하지 않고, 메시지 타입 테스트에서 시작해 RPC 요청·응답 통합으로 이동한다. 메시지 팩토리의 생성·직렬화·역직렬화와 타입 캐스트를 먼저 확인하고, 이어서 서버에 서비스를 등록하고 클라이언트가 호출해 응답을 받는 흐름을 확인한다.[^145726101][^145850162]</p>
+<p>디버깅할 때는 다음 순서로 경계를 좁힌다.</p>
+<ol>
+<li>전송 바이트의 길이와 타입 값이 예상과 맞는가?</li>
+<li>Protocol이 프레임을 완전하게 인식하고 JSON을 올바르게 읽는가?</li>
+<li>Dispatcher가 올바른 핸들러를 골랐는가?</li>
+<li>라우터가 메서드 설명을 찾고 매개변수를 검증했는가?</li>
+<li>응답이 요청과 같은 ID로 생성됐는가?</li>
+<li>Requestor가 해당 ID의 대기자를 찾아 정확히 한 번 완료했는가?</li>
+</ol>
+<p>GDB에서는 잘못된 타입의 포인터를 역참조하지 않는지 확인하고, 중단점으로 <code>onMessage</code>부터 처리기를 따라간다. 원문은 <code>bind</code>/placeholder를 이용한 콜백 연결과 BaseMessage/RpcResponse 타입 혼동을 통합 테스트와 디버깅 맥락에서 설명한다.[^145850162][^145726101]</p>
+<h2 id="8-로그-매크로-문제를-재현-가능한-사건으로-남기기">8. 로그 매크로: 문제를 재현 가능한 사건으로 남기기</h2><p>프로젝트의 단순 로그 매크로 글은 디버그·정보·오류 등 단계별 출력, 로그 임계값, 시각·파일명·줄 번호, 가변 인자 포맷을 다룬다. 아래는 그 글의 관찰 내용을 바탕으로 다시 쓴 형태 예시이며 원문의 코드 복사가 아니다.[^145249134]</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> LOG_ERROR</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(...) </span><span style="color:#6F42C1;--shiki-dark:#B392F0">logWrite</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"ERROR"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">__FILE__</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">__LINE__</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">__VA_ARGS__</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre></div><p>로그 레벨은 “얼마나 중요한 메시지를 출력할지”를 제어한다. 오류 로그는 요청 ID, 메서드, 처리 단계 같은 상관관계 정보를 넣으면 분산 흐름 추적에 도움이 된다. 다만 단순 매크로만으로는 동시 쓰기 안전성, 파일 회전, 런타임 레벨 변경, 포맷 문자열 검증이 해결되지 않는다. 원문도 파일 출력·스레드 안전성·동적 레벨을 향후 개선 지점으로 언급한다. <code>localtime()</code>의 스레드 안전성처럼 플랫폼 의존 요소는 별도로 확인해야 한다.[^145249134]</p>
+<h2 id="9-서버-확장-발행-구독과-서비스-발견">9. 서버 확장: 발행·구독과 서비스 발견</h2><p>주제 시스템은 주제와 구독 연결을 관리한다. 게시가 들어오면 해당 주제를 구독한 연결로 전달하고, 연결이 닫히면 그 연결이 등록한 구독 관계를 정리한다. Registry-Discovery는 서비스와 제공자 주소를 관리하고, 호출자의 검색 기록을 바탕으로 제공자의 추가·종료 알림을 전달한다. 원문 설계는 이렇게 RPC 라우팅과 다른 책임을 별도 모듈로 유지한다.[^145281278]</p>
+<p>서비스 제공자가 여러 곳에 있으면 호출자는 후보 중 하나를 선택할 수 있다. 원문은 이를 간단한 로드 밸런싱 가능성으로 설명하지만, 실제 분산 환경의 일관성·헬스 체크·재시도·중복 호출 처리까지 구현됐다고 말하지는 않는다. 이 차이를 설계 가능성과 구현 사실로 구분해야 한다.[^145281278]</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>TCP가 메시지 경계를 보존하지 않는 상황에서 Length 필드가 필요한 이유를 설명하세요.</li>
+<li>Dispatcher와 RpcRouter의 책임을 한 문장씩 구분하세요.</li>
+<li><code>promise</code>/<code>future</code>를 사용하는 비동기 RPC에서 응답 ID를 저장하지 않으면 어떤 실패가 생기는지 예를 드세요.</li>
+<li>서비스 매개변수 타입 오류가 발생하면 어떤 단계에서 응답 오류로 바꾸는 것이 안전한가요?</li>
+<li>핸들러 호출 전 Dispatcher의 락을 풀면 어떤 이점이 있고, 어떤 동시성 주의를 해야 하나요?</li>
+</ol>
+<h2 id="해설">해설</h2><ol>
+<li>읽기 호출이 프레임 중간에서 끝나거나 여러 프레임을 포함할 수 있기 때문에, 수신 버퍼가 한 메시지 전체를 축적했는지 판단해야 한다.</li>
+<li>Dispatcher는 <strong>메시지 타입에 따른 콜백 선택</strong>, RpcRouter는 <strong>RPC 메서드 조회·인자 검증·서비스 실행·응답 생성</strong>을 맡는다.</li>
+<li>동시에 두 요청을 보낸 뒤 응답 순서가 바뀌면 잘못된 결과를 다른 호출자에게 전달할 수 있다. ID가 정확한 응답과 호출을 연결한다.</li>
+<li>서비스 콜백 호출 전에 검증해 잘못된 입력이 비즈니스 코드로 유입되지 않도록 한다.</li>
+<li>사용자 코드가 실행되는 동안 전역/내부 락을 점유하지 않아 재진입과 장시간 대기를 줄일 수 있다. 대신 핸들러와 등록 상태가 동시에 변경되는 경우의 수명·복사·잠금 규칙을 분명히 해야 한다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>프레이밍</td>
+<td>바이트 스트림에서 메시지 경계를 표시하고 복원하는 방식</td>
+</tr>
+<tr>
+<td>LV(Length-Value)</td>
+<td>길이 필드 뒤에 가변 길이 값을 두는 형식</td>
+</tr>
+<tr>
+<td>Dispatcher</td>
+<td>메시지 유형에 맞는 콜백을 골라 실행하는 분배기</td>
+</tr>
+<tr>
+<td>Router</td>
+<td>서비스 이름을 서비스 설명·핸들러로 연결하는 라우터</td>
+</tr>
+<tr>
+<td>Requestor</td>
+<td>요청 ID별 대기 상태를 저장하고 응답을 해당 호출에 연결하는 컴포넌트</td>
+</tr>
+<tr>
+<td><code>promise</code> / <code>future</code></td>
+<td>비동기 결과를 생산자와 소비자 사이에서 전달하는 C++ 도구</td>
+</tr>
+<tr>
+<td>서비스 디스커버리</td>
+<td>원하는 서비스를 제공하는 인스턴스 주소를 찾는 과정</td>
+</tr>
+<tr>
+<td>상관관계 ID</td>
+<td>요청과 응답을 짝짓기 위한 고유 식별자</td>
+</tr>
+</tbody></table>
+<h2 id="출처-및-범위">출처 및 범위</h2><ul>
+<li>ID 145249134 — <a href="https://lvynote.blog.csdn.net/article/details/145249134">C++ 간단 로그 매크로</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145850162 — <a href="https://lvynote.blog.csdn.net/article/details/145850162">RPC 기능 통합 테스트·디버깅·<code>bind</code></a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145837534 — <a href="https://lvynote.blog.csdn.net/article/details/145837534">클라이언트 Requestor와 RpcCaller 설계</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145802742 — <a href="https://lvynote.blog.csdn.net/article/details/145802742">서버 RpcRouter와 Builder</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145786287 — <a href="https://lvynote.blog.csdn.net/article/details/145786287">Dispatcher·개방-폐쇄 원칙·테스트·GDB</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145755140 — <a href="https://lvynote.blog.csdn.net/article/details/145755140">Muduo 네트워크 래퍼·프레임·버퍼</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145726101 — <a href="https://lvynote.blog.csdn.net/article/details/145726101">메시지 타입 직렬화 테스트와 GDB</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145712087 — <a href="https://lvynote.blog.csdn.net/article/details/145712087">Json-RPC 메시지 추상화 구현</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145701259 — <a href="https://lvynote.blog.csdn.net/article/details/145701259">통신 추상화 계층 설계</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145670874 — <a href="https://lvynote.blog.csdn.net/article/details/145670874">RPC 클라이언트 모듈과 공통 클래스</a>, 본문 확인. CC BY-SA 4.0.</li>
+<li>ID 145281278 — <a href="https://lvynote.blog.csdn.net/article/details/145281278">Json-RPC 서버 기능 및 모듈 설계</a>, 본문 확인. CC BY-SA 4.0.</li>
+</ul>
+<p>이 교재는 출처를 확인할 수 있도록 원문별 주장을 ID로 표시한다. 코드·JSON·연습 문제는 별도의 합성 학습 예제이며 복사한 원문이 아니다. 설명은 한국어로 다시 구성했으며, 프로젝트 저장소의 전체 구현이나 빌드 성공을 주장하지 않는다. CC BY-SA에 따른 재사용을 위해 출처와 라이선스를 표시하고, 수정·재구성한 학습 자료임을 밝힌다.</p>
+<p>[^145249134]: <a href="https://lvynote.blog.csdn.net/article/details/145249134">원문 145249134</a>
+[^145850162]: <a href="https://lvynote.blog.csdn.net/article/details/145850162">원문 145850162</a>
+[^145837534]: <a href="https://lvynote.blog.csdn.net/article/details/145837534">원문 145837534</a>
+[^145802742]: <a href="https://lvynote.blog.csdn.net/article/details/145802742">원문 145802742</a>
+[^145786287]: <a href="https://lvynote.blog.csdn.net/article/details/145786287">원문 145786287</a>
+[^145755140]: <a href="https://lvynote.blog.csdn.net/article/details/145755140">원문 145755140</a>
+[^145726101]: <a href="https://lvynote.blog.csdn.net/article/details/145726101">원문 145726101</a>
+[^145712087]: <a href="https://lvynote.blog.csdn.net/article/details/145712087">원문 145712087</a>
+[^145701259]: <a href="https://lvynote.blog.csdn.net/article/details/145701259">원문 145701259</a>
+[^145670874]: <a href="https://lvynote.blog.csdn.net/article/details/145670874">원문 145670874</a>
+[^145281278]: <a href="https://lvynote.blog.csdn.net/article/details/145281278">원문 145281278</a></p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../dp-knapsack-sequences-state/">← 이전 글<span>DP 설계 연습: 배낭 경계·경로 복원·상태 기계</span></a><a href="../xianyu-chat-memory-and-transport/">다음 글 →<span>상담 에이전트의 대화 메모리와 통신 계층</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표와-선행-지식">학습 목표와 선행 지식</a><a href="#1-rpc가-해결하는-문제와-서버-기능-경계">1. RPC가 해결하는 문제와 서버 기능 경계</a><a href="#2-tcp-스트림을-메시지-프레임으로-바꾸기">2. TCP 스트림을 메시지 프레임으로 바꾸기</a><a href="#3-메시지-추상화와-팩토리">3. 메시지 추상화와 팩토리</a><a href="#4-dispatcher-메시지-타입과-콜백-연결">4. Dispatcher: 메시지 타입과 콜백 연결</a><a href="#5-서버-라우터와-builder로-서비스-등록">5. 서버 라우터와 Builder로 서비스 등록</a><a href="#6-클라이언트-요청-상관관계와-비동기-결과">6. 클라이언트 요청 상관관계와 비동기 결과</a><a href="#7-통합-테스트와-디버깅-순서">7. 통합 테스트와 디버깅 순서</a><a href="#8-로그-매크로-문제를-재현-가능한-사건으로-남기기">8. 로그 매크로: 문제를 재현 가능한 사건으로 남기기</a><a href="#9-서버-확장-발행-구독과-서비스-발견">9. 서버 확장: 발행·구독과 서비스 발견</a><a href="#연습-문제">연습 문제</a><a href="#해설">해설</a><a href="#용어집">용어집</a><a href="#출처-및-범위">출처 및 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

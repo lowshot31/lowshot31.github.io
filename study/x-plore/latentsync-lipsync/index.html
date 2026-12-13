@@ -1,0 +1,273 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LatentSync 립싱크 파이프라인: Whisper·3D U-Net·SyncNet | X-Plore 학습실</title><meta name="description" content="오디오 특징 추출부터 영상 전처리, 확산 기반 입 모양 생성, 평가와 합성까지 실제 읽은 LatentSync 원문을 학습 흐름으로 재구성한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/latentsync-lipsync/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>LatentSync 립싱크 파이프라인: Whisper·3D U-Net·SyncNet</h1><p>오디오 특징 추출부터 영상 전처리, 확산 기반 입 모양 생성, 평가와 합성까지 실제 읽은 LatentSync 원문을 학습 흐름으로 재구성한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="이-장에서-배울-내용">이 장에서 배울 내용</h2><p>새 음성에 맞춰 기존 인물 영상의 입 모양을 바꾸는 작업은 오디오 인코더 하나를 호출하는 일이 아니다. 입력 영상·음성의 정규화, 얼굴 영역 추출, 시간축 정렬, 잠재 표현 생성, 오디오 조건부 영상 생성, 결과 평가와 원본 픽셀 복원, 오디오·비디오 합성이 차례로 이어진다. 이 장은 실제로 읽은 네 편의 LatentSync 설명문을 중심으로 그 데이터 흐름을 설명한다.</p>
+<h3 id="선행-지식">선행 지식</h3><ul>
+<li>Python 함수와 텐서의 차원·배치 개념</li>
+<li>이미지/영상 프레임과 오디오 샘플레이트·프레임레이트</li>
+<li>신경망의 인코더/디코더와 확산 모델의 기본 개념</li>
+<li>터미널 명령 실행과 파일 경로 다루기</li>
+</ul>
+<p>이 중 일부가 익숙하지 않아도 괜찮다. 장 뒤의 용어집을 먼저 읽고, 코드 예시에서는 차원과 시간축만 따라가 보자.</p>
+<h2 id="1-전체-흐름-각-모듈의-입출력을-연결한다">1. 전체 흐름: 각 모듈의 입출력을 연결한다</h2><p>원문은 <code>LipsyncPipeline</code>이 VAE, Whisper 기반 오디오 인코더, 조건부 UNet, 스케줄러를 조립하고, 특징 추출·반복 생성·디코딩·픽셀 합성·FFmpeg 출력을 조정한다고 설명한다. 입력은 원본 영상과 목표 음성이고, 출력은 입 모양이 목표 음성에 맞춰진 영상이다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a></p>
+<div class="code-block"><div class="code-toolbar"><span>mermaid</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">flowchart</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  V</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">원본 영상</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> P</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">영상 전처리: 프레임</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">얼굴</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">마스크</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  A</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">목표 음성</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> W</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">Whisper 인코더: 음성 임베딩</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  P </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> Z</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">VAE: 잠재 표현</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  W </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> C</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">시간 구간별 음성 조건</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  Z </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> U</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">오디오 조건부 3D U</span><span style="color:#24292E;--shiki-dark:#E1E4E8">-</span><span style="color:#032F62;--shiki-dark:#9ECBFF">Net</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  C </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> U</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  U </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> D</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">확산 스케줄러 반복 갱신</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  D </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> VAE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">VAE 디코딩</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  VAE </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> M</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">얼굴 영역 합성</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">주변 픽셀 복원</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  P </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> M</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  M </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> S</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">프레임</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">오디오 스트림 합성</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  S </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> O</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">결과 영상</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  M </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> E</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">SyncNet 등 동기화 평가</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span></code></pre></div><p>화살표를 볼 때는 각 블록의 입력 해상도와 시간 단위가 무엇인지 질문해야 한다. 프레임 수, 오디오 특징의 시간 해상도, 얼굴 crop 수가 서로 다르면 적절한 정렬/분할 단계가 필요하다. 원문은 전체 구성을 소개하지만, 글에 적힌 축약 코드는 실제 리비전의 완전한 실행 코드가 아니다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a>, <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></p>
+<h2 id="2-음성은-텍스트가-아니라-시간-정보를-가진-특징으로-전달한다">2. 음성은 텍스트가 아니라 시간 정보를 가진 특징으로 전달한다</h2><h3 id="whisper-인코더의-역할">Whisper 인코더의 역할</h3><p>원문 설명에 따르면 LatentSync는 Whisper를 일반적인 음성 인식기처럼 사용해 전사 문장만 넘기는 것이 아니라, 오디오에서 인코더 임베딩을 얻어 생성 모델의 조건으로 사용한다. 같은 문장이라도 발음 길이·속도·억양이 달라질 수 있으므로, 문자만으로 표현한 조건에는 음성의 시간적·음향적 정보가 빠진다. 인코더 임베딩은 이런 음성 단서를 수치 표현으로 전달하는 통로다. <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<p>원문은 <code>audio2feat()</code>로 특징을 얻고 <code>feature2chunks(..., fps=video_fps)</code>로 영상 시간축에 맞는 조각을 만든다고 설명한다. 캐시는 이미 계산한 특징을 재사용하기 위한 최적화다. 캐시를 쓴다면 원본 음성의 식별자뿐 아니라 모델 버전·전처리 파라미터·샘플레이트도 키에 포함해야, 서로 다른 조건에서 만들어진 특징을 잘못 재사용하지 않는다. 마지막 문장은 학습용 운영 권고이며 원문에 직접 제시된 캐시 키 구현 사실은 아니다. <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<h3 id="개념-예시-프레임과-특징-조각의-대응">개념 예시: 프레임과 특징 조각의 대응</h3><p>다음은 시간 정렬을 설명하기 위한 <strong>새로 만든 의사 코드</strong>다. 실제 LatentSync의 정확한 window 길이·stride를 뜻하지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> align_features_to_frames</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(features, frame_count, window_size, stride):</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    """설명용: 각 영상 프레임 주변의 오디오 특징 window를 선택한다."""</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    chunks </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> []</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> frame_index </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> range</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame_count):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        center </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> frame_index </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> stride</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        left </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> max</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, center </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> window_size </span><span style="color:#D73A49;--shiki-dark:#F97583">//</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        right </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> min</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">len</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(features), left </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> window_size)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        chunks.append(features[left:right])</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> chunks</span></span></code></pre></div><p>이 예시에서 <code>frame_index</code>를 오디오 인덱스로 바로 바꾸는 값은 실제 시스템의 시간 단위와 맞아야 한다. 단순히 FPS 숫자를 곱하는 것만으로 정렬이 보장되지 않는다. 오디오 특징의 초당 프레임 수, 영상 FPS, 시작 오프셋, padding 및 경계 처리 기준을 확인해야 한다.</p>
+<h2 id="3-3d-u-net은-잠재-영상과-음성-단서를-함께-처리한다">3. 3D U-Net은 잠재 영상과 음성 단서를 함께 처리한다</h2><h3 id="잠재-공간에서-반복적으로-수정">잠재 공간에서 반복적으로 수정</h3><p>원문은 LatentSync UNet이 잡음이 섞인 잠재 영상 표현과 음성 단서를 입력받고, 3D 합성곱·오디오 교차 어텐션·다운/업샘플링 경로와 스킵 연결로 잠재 표현을 갱신한다고 설명한다. 픽셀 전체를 직접 처리하는 대신 VAE가 압축한 표현에서 반복 작업을 수행하면 계산량을 줄일 수 있다는 것이 잠재 공간 사용의 직관이다. <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<p>확산 단계에서는 현재 시점 <code>t</code>와 모델의 잡음 예측을 스케줄러에 넘겨 다음 잠재 상태를 구한다. 원문은 <code>unet(..., encoder_hidden_states=audio_embeds)</code>와 <code>scheduler.step(...)</code> 형태의 핵심 루프를 보여준다. 조건부 UNet은 음성 정보를 이용해 어떤 방향으로 잡음을 제거할지 추정하고, scheduler가 그 추정을 현재 sample에 적용한다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a>, <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 교육용 의사 코드. 원문 코드 조각의 흐름을 재구성했으며 그대로 실행할 수 없다.</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">latents </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> initial_noisy_latents</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> timestep </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> scheduler.timesteps:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    model_input </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> make_model_input(latents, reference_latents, masks)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    predicted_noise </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> unet(</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        model_input,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        timestep,</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">        encoder_hidden_states</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">audio_chunk,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ).sample</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    latents </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> scheduler.step(predicted_noise, timestep, latents).prev_sample</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">generated_face </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> vae.decode(latents)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">frame </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> composite_face(generated_face, original_frame, face_mask)</span></span></code></pre></div><p>원문 중 UNet 구성 예시는 <code>in_channels=13</code>, 교차 어텐션 차원 384 등 특정 구성값을 예로 든다. 이는 해당 글이 설명하는 설정 사례이지, 모든 LatentSync 체크포인트와 버전의 보편적 규격이라고 단정하면 안 된다. 모델 설정 파일·체크포인트·실행 코드의 조합에서 실제 값을 확인해야 한다. <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<h3 id="교차-어텐션을-이해하는-비유와-실제-연산">교차 어텐션을 이해하는 비유와 실제 연산</h3><p>직관적으로는 영상 특징이 “이 위치의 입 움직임을 만들 때 어떤 음성 구간을 참고해야 하나?”라고 질의하고, 오디오 특징이 키/값으로 사용된다. 어텐션은 모든 오디오 위치를 동일하게 섞는 대신 관련성이 높은 위치에 더 큰 가중치를 줄 수 있다. 다만 “특정 음소와 정확히 대응한다”는 설명은 이해를 위한 비유다. 모델이 그런 대응을 항상 명시적으로 알아낸다고 보장하는 해석으로 받아들이면 안 된다. 원문은 query/key/value 대응의 직관을 제시한다. <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a></p>
+<h2 id="4-데이터-준비는-품질과-정렬의-토대다">4. 데이터 준비는 품질과 정렬의 토대다</h2><p>데이터 준비 원문은 손상/부적합 영상 필터링, 영상 FPS와 오디오 샘플레이트 표준화, 장면 분할, 짧은 구간 분할, 얼굴 정렬 및 크롭, 오디오·비디오 동기화와 품질 검사 흐름을 설명한다. 예시 설정으로 25 FPS 영상, 16 kHz 음성, 약 5초 단위 구간, 256 크기 얼굴 crop 등이 나온다. 이러한 숫자는 글의 파이프라인 사례이며 모든 데이터셋과 학습/추론 환경에 그대로 적용할 값은 아니다. <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></p>
+<p>얼굴 정렬은 여러 프레임의 얼굴 위치/크기/기울기 차이를 줄여 모델 입력을 안정화한다. 마스크는 변경할 얼굴 영역과 원본을 보존할 영역을 나누는 데 활용된다. 결과를 원본 프레임에 다시 합칠 때 가장자리 경계가 부자연스럽지 않은지 확인해야 한다. 원문은 affine 정렬과 마스크/주변 픽셀 복원 흐름을 설명하지만, 특정 구현 세부는 실제 코드에서 검증해야 한다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a>, <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></p>
+<h3 id="전처리-점검표">전처리 점검표</h3><table>
+<thead>
+<tr>
+<th>확인 항목</th>
+<th>실패하면 생길 수 있는 문제</th>
+<th>점검 방법</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FPS와 영상 길이</td>
+<td>프레임-음성 조각의 시간 어긋남</td>
+<td>원본/정규화 후 프레임 수와 duration 비교</td>
+</tr>
+<tr>
+<td>샘플레이트</td>
+<td>오디오 재생 속도·특징 추출 오류</td>
+<td>실제 파일 metadata와 처리 설정 비교</td>
+</tr>
+<tr>
+<td>장면 경계</td>
+<td>서로 다른 얼굴/장면이 한 구간에 섞임</td>
+<td>경계 주변 프레임을 직접 재생해 확인</td>
+</tr>
+<tr>
+<td>얼굴 검출·정렬</td>
+<td>crop 흔들림, 얼굴 일부 잘림</td>
+<td>대표 프레임을 시간순으로 시각 점검</td>
+</tr>
+<tr>
+<td>AV 동기화</td>
+<td>결과가 일관되게 늦거나 빠름</td>
+<td>음성 시작/끝과 입 동작을 샘플 검수</td>
+</tr>
+<tr>
+<td>마스크 합성</td>
+<td>얼굴 경계·피부색이 튐</td>
+<td>원본과 결과를 나란히 비교</td>
+</tr>
+<tr>
+<td>GPU 작업</td>
+<td>예상 밖의 메모리 점유</td>
+<td>작업별 메모리 사용량·종료 동작 확인</td>
+</tr>
+</tbody></table>
+<p>원문에 제시된 분산 처리 의사 코드에는 <code>for gpu_id in num_gpus</code>처럼 정수에 직접 반복하는 표현이 있다. 실행 가능한 Python이라면 보통 <code>range(num_gpus)</code> 또는 GPU 목록을 순회해야 한다. 따라서 해당 snippet은 설계 흐름을 보여주는 예로만 읽고 그대로 복사하지 않는다. <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></p>
+<h2 id="5-syncnet-이미지-처리-출력-합성을-구분한다">5. SyncNet·이미지 처리·출력 합성을 구분한다</h2><p>원문은 SyncNet 평가기를 오디오와 영상의 특징을 각각 임베딩한 뒤 유사도/시간 오프셋 관점에서 동기화 정도를 살피는 모듈로 소개한다. 이는 생성 모델의 출력에 대한 평가 신호이지, 시각적 자연스러움·화자 동일성·내용 정확성까지 한 번에 보장하는 점수는 아니다. <a href="https://lvynote.blog.csdn.net/article/details/150929802">150929802</a></p>
+<p>이미지/비디오 처리 설명에는 얼굴 검출·정렬·crop·마스크 적용 및 복원과 영상 프레임 변환이 포함된다. 생성 프레임을 얼굴 부분에 붙이고 나머지 픽셀을 보존하는 방식은 수정 범위를 제한하는 데 유용하지만, 머리 움직임·조명·가림이 크면 경계가 어색할 수 있어 눈으로 검수해야 한다. <a href="https://lvynote.blog.csdn.net/article/details/150929802">150929802</a>, <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a></p>
+<p>합성 예시에서 원문은 FFmpeg로 영상과 오디오를 결합한다. 원문 snippet은 <code>shell=True</code>에 f-string으로 경로를 끼워 넣는다. 경로에 따옴표나 셸 메타문자가 들어가면 명령이 깨지거나 셸 인젝션 위험이 생길 수 있으므로, 새 코드에서는 명령 문자열을 셸로 해석시키지 않고 인자 배열로 실행하고 반환 코드를 확인한다. 아래는 <strong>안전한 호출 형태의 교육용 예시</strong>다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a></p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 교육용 의사 코드. 실제 실행에는 입력 파일, FFmpeg 설치와 경로 설정이 필요하다.</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> subprocess</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">args </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "ffmpeg"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"-n"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-i"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">str</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(video_path),</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-i"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">str</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(audio_path),</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-map"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"0:v:0"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-map"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"1:a:0"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-c:v"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"libx264"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "-c:a"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"aac"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    str</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(output_path),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">subprocess.run(args, </span><span style="color:#E36209;--shiki-dark:#FFAB70">check</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">shell</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre></div><p><code>-map</code>은 첫 입력의 첫 영상과 두 번째 입력의 첫 음성을 선택한다. <code>-n</code>은 같은 이름의 출력 파일이 있으면 덮어쓰지 않고 중단한다. 이 예시는 MP4 출력을 가정한다. 입력 길이가 다를 때 잘라낼지, 무음으로 채울지, 오차로 처리할지는 작업 목적에 맞춰 정한다. <a href="https://ffmpeg.org/ffmpeg.html#Stream-selection">FFmpeg 공식 문서 · 스트림 선택</a></p>
+<h2 id="6-구성-파일과-재현성">6. 구성 파일과 재현성</h2><p>원문은 YAML/OmegaConf 구성으로 모델·데이터·파이프라인의 동작을 나누고, 단계별 설정과 모델 파라미터를 관리한다고 설명한다. 실험을 재현하려면 “설정 파일 경로”만 저장하기보다 사용한 설정 내용 또는 버전, 코드 커밋, 체크포인트 식별자, 입력 전처리 파라미터와 출력 로그를 함께 기록해야 한다. 원문의 <code>stage1/stage2</code>, GPU 수, 데이터 경로 등은 예시이며 실제 저장소 구성의 최신 상태를 뜻하지 않는다. <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></p>
+<div class="code-block"><div class="code-toolbar"><span>yaml</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 재현 기록용 예시(원문 설정 복사본이 아님)</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">experiment</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  code_revision</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"커밋 해시 기록"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  checkpoint_id</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"체크포인트 식별자 기록"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  input_video_fps</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">25</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  input_audio_sample_rate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">16000</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  face_crop_size</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">256</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  inference_steps</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  notes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"실제 실행 환경에 맞게 기록"</span></span></code></pre></div><h3 id="원문-설명에서-분리해-둘-주의점">원문 설명에서 분리해 둘 주의점</h3><ul>
+<li>원문은 <code>inference_steps</code> 또는 guidance를 높이면 품질/정확도가 좋아진다는 식으로 설명하지만, 일반적으로 단조 향상을 보장하지 않는다. 지연 시간과 품질을 같은 검증셋에서 비교해야 한다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a></li>
+<li>원문에 소개된 Whisper 데이터 규모·지원 언어 수·WER 수치는 오래되었거나 조건이 생략된 소개 문구일 수 있다. 최신 성능의 근거로 사용하지 않는다. 여기서는 정확한 수치를 학습 목표로 삼지 않는다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a></li>
+<li>글 속 클래스/메서드와 설정값은 설명용 축약 예시다. 현재 프로젝트 코드에서 동일한 이름·시그니처·동작이 유지된다고 검증한 것은 아니다. <a href="https://lvynote.blog.csdn.net/article/details/150870809">150870809</a>, <a href="https://lvynote.blog.csdn.net/article/details/150925953">150925953</a>, <a href="https://lvynote.blog.csdn.net/article/details/150931813">150931813</a></li>
+<li>SyncNet 유사도 하나로 결과 품질을 정의하지 않는다. 정렬 지표, 얼굴 시각 품질, 원본 보존, 입력 오디오 품질, 사람 검토를 함께 본다. <a href="https://lvynote.blog.csdn.net/article/details/150929802">150929802</a></li>
+<li>150929802에는 모든 GPU에서 메모리 대부분을 점유하는 반복 점유 스크립트도 실려 있다. 데모나 로컬에서 실행하지 않는다. 용도는 GPU 동시 사용 상태를 모사하는 실험이지만, 공유 장비에서는 다른 작업을 방해하고 OOM을 유발할 수 있다. <a href="https://lvynote.blog.csdn.net/article/details/150929802">150929802</a></li>
+</ul>
+<h2 id="7-실습-작은-검증-계획을-설계한다">7. 실습: 작은 검증 계획을 설계한다</h2><h3 id="실습-목표">실습 목표</h3><p>추론 모델을 실행하지 않아도, 파이프라인이 올바르게 동작하는지 확인할 최소 검증 계획을 만들 수 있다. 다음 표를 실제 데이터로 채운다고 가정한다.</p>
+<table>
+<thead>
+<tr>
+<th>테스트</th>
+<th>입력 조건</th>
+<th>기대하는 점검 결과</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>시간축</td>
+<td>10초 영상, 25 FPS, 10초 음성</td>
+<td>프레임 수와 특징 chunk 수가 설계상 대응하고 길이 차이가 설명 가능함</td>
+</tr>
+<tr>
+<td>장면 경계</td>
+<td>2개 장면이 이어지는 영상</td>
+<td>경계를 넘는 얼굴/오디오 chunk 혼합이 없는지 확인</td>
+</tr>
+<tr>
+<td>얼굴 검출 실패</td>
+<td>얼굴 가림이 있는 일부 구간</td>
+<td>실패 구간을 조용히 정상으로 처리하지 않고 로그/정책에 따라 제외·복구함</td>
+</tr>
+<tr>
+<td>무음 구간</td>
+<td>음성 중간에 무음</td>
+<td>입 모양을 무조건 움직이게 만들지 않는지 검수</td>
+</tr>
+<tr>
+<td>출력 합성</td>
+<td>특수문자 포함 경로</td>
+<td>FFmpeg 호출이 셸 해석 없이 성공하고 반환 코드를 확인함</td>
+</tr>
+<tr>
+<td>음성 교체</td>
+<td>기존 음성이 포함된 영상과 별도의 새 음성 파일</td>
+<td>출력에는 두 번째 파일의 음성만 들어감</td>
+</tr>
+<tr>
+<td>성능</td>
+<td>steps 10과 20</td>
+<td>품질·처리시간·VRAM을 동일 조건으로 기록하고 비교</td>
+</tr>
+</tbody></table>
+<p>위 기대 결과는 학습자가 세울 검증 기준의 예시이며 원문에서 실측한 결과가 아니다.</p>
+<h3 id="확인-문제">확인 문제</h3><ol>
+<li>Whisper 전사 문장만 전달하는 것과 오디오 임베딩을 전달하는 것의 차이를 설명하라.</li>
+<li>3D U-Net에서 오디오 조건과 현재 잠재 영상이 만나는 단계는 어떤 역할을 하는가?</li>
+<li>FPS가 맞지 않으면 어떤 종류의 오류가 생길 수 있는가?</li>
+<li>SyncNet 평가 점수가 높을 때도 사람이 결과 영상을 봐야 하는 이유는 무엇인가?</li>
+<li>원문의 <code>subprocess.run(command, shell=True)</code> 예시를 그대로 쓰면 어떤 위험이 있는가?</li>
+<li>inference steps를 늘릴 때 반드시 확인해야 할 두 가지 측정치를 쓰라.</li>
+</ol>
+<h3 id="답안">답안</h3><ol>
+<li>텍스트는 문장 내용을 표현하지만 실제 파형의 속도·억양·발음 길이 등 음향/시간 단서를 모두 담지 않는다. 임베딩은 모델이 음성에서 추출한 수치 표현을 조건으로 전달한다. [150925953]</li>
+<li>교차 어텐션 등을 통해 영상 특징이 오디오 특징을 조건으로 참고하도록 한다. 이를 통해 반복적인 잡음 제거가 음성에 맞는 잠재 프레임을 향하도록 유도한다. [150925953]</li>
+<li>프레임 인덱스와 음성 특징 구간이 엇갈려 입 동작이 앞서거나 늦을 수 있고, chunk 수나 경계 처리 오류가 발생할 수 있다. [150925953], [150931813]</li>
+<li>해당 평가는 주로 오디오-입 움직임의 정렬 신호에 초점이 있으므로, 얼굴 경계·화질·정체성 보존·자연스러움을 모두 보장하지 않는다. [150929802]</li>
+<li>입력 경로의 따옴표/셸 메타문자로 명령이 잘못 해석되거나 임의 명령 실행의 위험이 생긴다. 인자 배열과 <code>shell=False</code>를 사용하고 실패 코드를 확인한다. [150870809]</li>
+<li>처리시간과 품질(동기화/시각 검수 등)을 비교하고, 메모리 사용량도 함께 기록하면 좋다. 원문 숫자가 보장하는 방향성은 아니므로 측정이 필요하다. [150870809]</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>잠재 표현(latent)</td>
+<td>VAE 등으로 픽셀 공간보다 압축한 영상 표현</td>
+</tr>
+<tr>
+<td>임베딩(embedding)</td>
+<td>입력을 모델 내부에서 다루기 쉬운 수치 벡터/특징으로 바꾼 표현</td>
+</tr>
+<tr>
+<td>3D U-Net</td>
+<td>공간과 시간축을 함께 다루는 인코더-디코더형 생성 네트워크</td>
+</tr>
+<tr>
+<td>교차 어텐션</td>
+<td>한 종류의 특징(예: 영상)이 다른 종류(예: 오디오)를 조건으로 참조하는 연산</td>
+</tr>
+<tr>
+<td>확산 스케줄러</td>
+<td>시간 단계별 잡음 예측을 잠재 상태 갱신에 적용하는 규칙</td>
+</tr>
+<tr>
+<td>얼굴 정렬</td>
+<td>프레임 사이 얼굴 위치·크기·회전을 기준 형태에 맞추는 전처리</td>
+</tr>
+<tr>
+<td>마스크 합성</td>
+<td>수정할 영역과 원본을 보존할 영역을 나눠 결과 프레임을 합치는 것</td>
+</tr>
+<tr>
+<td>FPS</td>
+<td>영상의 초당 프레임 수</td>
+</tr>
+<tr>
+<td>샘플레이트</td>
+<td>오디오의 초당 샘플 수</td>
+</tr>
+<tr>
+<td>SyncNet</td>
+<td>오디오/영상 임베딩 간 정렬 또는 시간 오프셋 신호를 평가하는 네트워크</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-저작권">원문 출처와 저작권</h2><p>이번 장은 아래 CSDN 본문을 Chrome 렌더링 페이지에서 실제로 읽고, 핵심 개념을 한국어로 재구성했다. 예제 코드·점검표·실습은 별도로 합성한 교육용 자료이며 원문 프로젝트의 공식 동작을 보증하지 않는다.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>원문 제목/범위</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>150870809</td>
+<td>립싱크 추론 흐름, Whisper 개요, 생성·합성 단계</td>
+<td><a href="https://lvynote.blog.csdn.net/article/details/150870809">CSDN 원문</a></td>
+</tr>
+<tr>
+<td>150925953</td>
+<td>LatentSync UNet과 Whisper 오디오 특징 추출</td>
+<td><a href="https://lvynote.blog.csdn.net/article/details/150925953">CSDN 원문</a></td>
+</tr>
+<tr>
+<td>150929802</td>
+<td>SyncNet 평가기, 이미지/영상 프로세서, GPU 점유 도구</td>
+<td><a href="https://lvynote.blog.csdn.net/article/details/150929802">CSDN 원문</a></td>
+</tr>
+<tr>
+<td>150931813</td>
+<td>데이터 준비와 구성 관리</td>
+<td><a href="https://lvynote.blog.csdn.net/article/details/150931813">CSDN 원문</a></td>
+</tr>
+</tbody></table>
+<p>원문의 라이선스 표기는 <strong>CC BY-SA</strong>다. 재사용 시 원저자/출처와 라이선스 표시, 변경 사실 표시, 동일조건변경허락 요구사항을 확인해야 한다. 이 노트는 출처를 표시하며 한국어로 요약·비평하고 새로운 예제를 추가했다. 원문 문장을 길게 복제하지 않는다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../rstar-search-tree/">← 이전 글<span>rStar의 해 탐색: 정책 모델부터 MCTS·빔 탐색까지</span></a><a href="../gicp-registration/">다음 글 →<span>점군 정합 실전: 전처리·GICP·결과 진단·Traits</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#이-장에서-배울-내용">이 장에서 배울 내용</a><a href="#1-전체-흐름-각-모듈의-입출력을-연결한다">1. 전체 흐름: 각 모듈의 입출력을 연결한다</a><a href="#2-음성은-텍스트가-아니라-시간-정보를-가진-특징으로-전달한다">2. 음성은 텍스트가 아니라 시간 정보를 가진 특징으로 전달한다</a><a href="#3-3d-u-net은-잠재-영상과-음성-단서를-함께-처리한다">3. 3D U-Net은 잠재 영상과 음성 단서를 함께 처리한다</a><a href="#4-데이터-준비는-품질과-정렬의-토대다">4. 데이터 준비는 품질과 정렬의 토대다</a><a href="#5-syncnet-이미지-처리-출력-합성을-구분한다">5. SyncNet·이미지 처리·출력 합성을 구분한다</a><a href="#6-구성-파일과-재현성">6. 구성 파일과 재현성</a><a href="#7-실습-작은-검증-계획을-설계한다">7. 실습: 작은 검증 계획을 설계한다</a><a href="#용어집">용어집</a><a href="#원문-출처와-저작권">원문 출처와 저작권</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boost 문서 검색기를 HTTP 서비스와 웹 화면에 연결하기 | X-Plore 학습실</title><meta name="description" content="검색 요청부터 역색인 조회, JSON 응답, 브라우저 결과 표시와 구조화 로그·검증까지 프로젝트 흐름을 잇는다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/boost-search-http-and-logging/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Boost 문서 검색기를 HTTP 서비스와 웹 화면에 연결하기</h1><p>검색 요청부터 역색인 조회, JSON 응답, 브라우저 결과 표시와 구조화 로그·검증까지 프로젝트 흐름을 잇는다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>원문은 C++ Boost 문서 검색기 연재의 네 번째 글이다. 앞 단계의 파서와 검색기 모듈을 <code>cpp-httplib</code> 서버에서 호출하고, 브라우저 화면으로 결과를 표현하며, 로그를 추가하는 흐름을 설명한다. 원문은 <code>cpp-httplib</code> v0.7.15 및 구식 jQuery CDN을 예로 들기 때문에 라이브러리 버전과 보안 설정을 그대로 복사해서는 안 된다.</p>
+<h2 id="1-라우트에서-검색기까지">1. 라우트에서 검색기까지</h2><p>서버는 정적 루트 디렉터리에서 검색 페이지를 제공하고, <code>/s</code> GET 요청에서 <code>word</code> 파라미터를 읽어 검색기를 호출한다. 결과를 JSON으로 인코딩해 돌려준다. 쿼리가 없으면 빈 값으로 검색하지 않고 명확한 오류 응답을 준다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>브라우저 검색어 → GET /s?word=... → 파라미터 검증</span></span>
+<span class="line"><span>               → Searcher::Search → JSON 결과</span></span>
+<span class="line"><span>               → DOM 결과 목록 갱신</span></span></code></pre></div><p>입력을 URL 문자열에 직접 붙이면 공백·한글·<code>&amp;</code> 같은 문자가 쿼리를 깨뜨릴 수 있다. 프런트에서는 <code>URLSearchParams</code> 또는 HTTP 클라이언트를 사용하고 서버에서는 길이·인코딩·오류 조건을 검증한다.</p>
+<h2 id="2-결과-ui와-로그의-역할">2. 결과 UI와 로그의 역할</h2><p>브라우저는 결과 배열을 읽어 제목 링크·요약·원본 URL을 만들고 기존 목록을 비운 뒤 새 결과를 붙인다. 원문의 예처럼 문자열로 HTML을 조립하면 검색 결과 안의 악성 HTML이 실행될 수 있다. 텍스트 노드 또는 안전한 템플릿 API로 렌더링하고 URL scheme도 검증한다.</p>
+<p>서버 로그에는 <code>level</code>, 시각, 메시지, 파일·라인 같은 문맥이 유용하다. 원문은 매크로로 파일/라인을 넣는 간단한 방식을 설명하지만, 실무에서는 요청 ID·검색어 길이·응답 코드·경과 시간과 함께 구조화 로그를 고려한다. 비밀번호·토큰·개인 데이터는 기록하지 않는다.</p>
+<h2 id="3-테스트는-조각별로">3. 테스트는 조각별로</h2><ul>
+<li>검색기 단위 테스트: 단어와 예상 문서 ID·순위.</li>
+<li>HTTP 통합 테스트: 정상 query, 누락 파라미터, 한글·특수문자, 잘못된 입력.</li>
+<li>UI 테스트: 0건·여러 건·서버 오류에서 목록과 안내가 정확한지.</li>
+<li>로그 확인: 요청 실패가 어느 계층에서 발생했는지 추적할 request ID.</li>
+</ul>
+<h3 id="연습">연습</h3><p>검색 결과 <code>title</code> 필드가 <code>&lt;img onerror=...&gt;</code> 문자열이라면 화면에 링크로 넣는 과정에서 어떻게 해야 하는가?</p>
+&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>문자열 HTML을 삽입하지 말고 DOM <code>textContent</code>로 제목을 넣는다. URL은 별도 검증하고, 새 창으로 열 경우 <code>rel=&quot;noopener noreferrer&quot;</code> 등도 설정한다. 입력의 위험성을 단순 이스케이프 한 번으로 해결했다고 가정하지 않는다.</p>
+&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<li><strong>정적 파일 루트:</strong> 서버가 파일 경로에서 HTML/CSS/JS를 제공하는 기준 디렉터리.</li>
+<li><strong>역색인:</strong> 단어에서 그 단어가 등장하는 문서 목록으로 빠르게 이동하는 색인.</li>
+<li><strong>구조화 로그:</strong> 필드를 분리해 기계 검색·집계하기 쉬운 로그.</li>
+<li><strong>통합 테스트:</strong> 여러 모듈이 실제 경계를 통해 함께 동작하는지 검사하는 테스트.</li>
+</ul>
+&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143185994">원문 143185994 — Boost 검색 엔진 #4: cpp-httplib·로그·프런트·테스트</a></li>
+</ul>
+&lt;/details&gt;
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../code-review-scope-and-logging/">← 이전 글<span>코드 리뷰 자동화의 관측성과 변경 범위 설계</span></a><a href="../network-layers-address-resolution/">다음 글 →<span>네트워크 계층과 주소 해석: IP에서 MAC까지</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-라우트에서-검색기까지">1. 라우트에서 검색기까지</a><a href="#2-결과-ui와-로그의-역할">2. 결과 UI와 로그의 역할</a><a href="#3-테스트는-조각별로">3. 테스트는 조각별로</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

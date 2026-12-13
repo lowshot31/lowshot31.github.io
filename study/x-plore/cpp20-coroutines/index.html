@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++20 코루틴 구조: promise, awaiter와 스케줄러 경계 | X-Plore 학습실</title><meta name="description" content="co_await·co_yield·co_return과 promise_type·awaiter의 역할을 이해하고 코루틴이 스케줄러 자체는 아님을 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp20-coroutines/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>C++20 코루틴 구조: promise, awaiter와 스케줄러 경계</h1><p>co_await·co_yield·co_return과 promise_type·awaiter의 역할을 이해하고 코루틴이 스케줄러 자체는 아님을 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>C++20 코루틴은 함수 실행을 특정 지점에서 멈췄다가 나중에 다시 이어갈 수 있게 하는 언어 메커니즘이다. 비동기 코드의 흐름을 순차적인 모양으로 표현할 수 있지만, 코루틴 문법만으로 스레드 풀이나 이벤트 루프가 생기지는 않는다. 스케줄링과 I/O 연결은 라이브러리와 런타임이 설계해야 한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li><code>co_await</code>, <code>co_yield</code>, <code>co_return</code>의 개념적 차이를 설명한다.</li>
+<li><code>promise_type</code>이 결과 객체와 수명·예외 정책에 관여함을 안다.</li>
+<li>awaiter의 세 메서드가 맡은 단계를 이해한다.</li>
+<li>코루틴이 제공하는 메커니즘과 실행 스케줄러를 구분한다.</li>
+<li>프레임 할당, 취소와 자원 수명을 설계 항목으로 확인한다.</li>
+</ul>
+<h2 id="1-코루틴-키워드">1. 코루틴 키워드</h2><ul>
+<li><code>co_await expr</code>: awaitable의 준비 상태를 확인하고 필요하면 현재 코루틴을 중단한다. 재개 후 결과를 얻는다.</li>
+<li><code>co_yield value</code>: 값을 내보내며 실행을 중단하는 생성기 스타일 흐름에 사용한다.</li>
+<li><code>co_return value</code>: 코루틴의 최종 결과를 제공하고 실행을 마친다.</li>
+</ul>
+<p>이 키워드가 들어간 함수는 일반 함수가 아니라 코루틴으로 변환된다. 반환 타입은 코루틴의 promise와 프레임을 감싸는 라이브러리 타입이 정한다.</p>
+<h2 id="2-promise-type과-수명">2. promise_type과 수명</h2><p>반환 타입은 <code>promise_type</code>을 통해 코루틴 프레임과 호출자에게 반환할 객체 사이 계약을 제공한다. 구현은 반환 객체 생성, 시작 시점의 중단 여부, 최종 중단, <code>co_return</code> 값 처리, 예외 전달 방식을 정한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> VoidTask</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> promise_type</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        VoidTask</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> get_return_object</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">suspend_never</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> initial_suspend</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">suspend_always</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> final_suspend</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> return_void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> unhandled_exception</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><p><code>VoidTask</code>는 <code>co_return;</code>에 대응하는 인터페이스 개략도다. 뒤의 <code>Task&lt;int&gt;</code>는 <code>return_value(int)</code>로 결과를 저장하는 별도의 반환 타입이다. 실제 구현에서는 최종 중단 정책에 맞게 핸들이 프레임을 누가 언제 파괴할지 정한다.</p>
+<h2 id="3-awaiter와-중단-재개">3. awaiter와 중단/재개</h2><p>awaitable은 awaiter 프로토콜을 제공할 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ReadyValue</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    bool</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> await_ready</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> await_suspend</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">coroutine_handle</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;>) </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> await_resume</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> noexcept</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 42</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><ul>
+<li><code>await_ready</code>: 즉시 끝낼 수 있어 중단이 필요한지 확인한다.</li>
+<li><code>await_suspend</code>: 중단할 때 재개 핸들을 스케줄러나 이벤트 시스템에 등록할 수 있다.</li>
+<li><code>await_resume</code>: 재개 후 값 반환 또는 오류 전달을 수행한다.</li>
+</ul>
+<p>위 예제에서는 <code>await_ready()</code>가 참이므로 중단 없이 바로 <code>await_resume()</code>으로 값 42를 얻는다. 네트워크 I/O를 기다리는 구현의 한 방식은 운영체제 이벤트에 핸들을 연결하고 완료 콜백으로 재개하는 것이다. 다른 구현은 작업 큐나 이미 준비된 결과를 사용할 수 있다.</p>
+<h2 id="4-메커니즘과-정책-구분">4. 메커니즘과 정책 구분</h2><p>C++ 코루틴은 실행을 중단/재개하는 컴파일러 지원을 제공하지만 표준이 기본 스레드 스케줄러를 정해주지는 않는다. 단일 스레드 이벤트 루프, 작업 큐, 스레드 풀 등 정책은 사용하는 라이브러리가 제공한다. 구현에 따라 코루틴 프레임이 동적으로 할당될 수 있으므로 “코루틴은 할당이 없다”거나 “스레드 전환보다 항상 일정 배 빠르다”처럼 일반화할 수 없다. 실제 비용은 구현, 프레임 크기, 스케줄러, 작업 부하를 측정해야 한다.</p>
+<p>파일·소켓 자원을 다루는 코루틴에서는 중단 중에도 참조 대상과 파일 핸들이 살아 있는지 확인한다. 취소, 시간 초과, 예외 전달, 종료 중인 이벤트 루프에서의 재개 정책도 실전 설계에 포함한다.</p>
+<h2 id="실습-awaitable-결과-흐름-설계하기">실습: awaitable 결과 흐름 설계하기</h2><p>원격 설정을 읽은 뒤 값을 변환하는 코루틴 흐름을 생각해 보자.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Task</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> </span><span style="color:#6F42C1;--shiki-dark:#B392F0">load_limit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> text </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> co_await</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> read_config</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"limit"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    co_return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> parse_int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(text);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>이 문법이 실제 동작하려면 <code>read_config</code>의 반환값이 awaitable이어야 하고, <code>Task&lt;int&gt;</code>는 promise에서 정수 결과를 저장해야 한다. 네트워크 작업을 어디서 기다리고 어떤 스레드에서 재개할지는 코루틴 문법 밖의 스케줄러가 정한다.</p>
+<h2 id="확인-문제">확인 문제</h2><ol>
+<li><code>co_await</code>는 자동으로 새 스레드를 시작하는가?</li>
+<li>awaiter에서 <code>await_suspend</code>의 주 용도는 무엇인가?</li>
+<li>코루틴 반환 타입의 <code>promise_type</code>은 무엇을 정하는가?</li>
+<li>C++20 코루틴이 스케줄러를 표준화하는가?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>아니다. 필요하면 실행을 중단하는 문법이며 스케줄러는 별도다.</li>
+<li>현재 코루틴을 중단할 때 재개 핸들을 등록하거나 실행을 연결하는 것이다.</li>
+<li>결과 반환, 시작·종료 중단, 예외 및 프레임 수명 계약을 정한다.</li>
+<li>아니다. 언어 메커니즘을 제공하며 스케줄링 전략은 라이브러리가 제공한다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>코루틴 프레임</strong>: 중단 후 재개에 필요한 실행 상태와 지역 값을 보관하는 저장 공간.</li>
+<li><strong>promise_type</strong>: 코루틴 반환 타입이 결과와 생명주기 정책을 정의하는 중첩 타입.</li>
+<li><strong>awaiter</strong>: await 준비·중단 등록·재개 결과를 제공하는 프로토콜 구현.</li>
+<li><strong>coroutine_handle</strong>: 코루틴 프레임과 실행을 제어하는 핸들.</li>
+<li><strong>스케줄러</strong>: 어떤 중단된 작업을 언제 어디서 재개할지 결정하는 런타임 구성요소.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150022622">C++20 协程：语义、调度与异步</a> — 코루틴 키워드, promise/awaiter와 Reactor 연계를 설명하는 본문을 직접 읽었다.</li>
+<li>성능 수치와 표준 로드맵 주장은 일반 보장으로 취급하지 않고, 안정적인 언어 메커니즘 중심으로 재구성했다.</li>
+<li>예제는 개념 설명용이며 완성 비동기 라이브러리 코드는 아니다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../chat-langchain-ui/">← 이전 글<span>Chat-LangChain UI: 메시지 상태와 이벤트 스트리밍</span></a><a href="../alembic-scene-archive/">다음 글 →<span>Alembic 아카이브의 장면 트리와 객체 데이터</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-코루틴-키워드">1. 코루틴 키워드</a><a href="#2-promise-type과-수명">2. promise_type과 수명</a><a href="#3-awaiter와-중단-재개">3. awaiter와 중단/재개</a><a href="#4-메커니즘과-정책-구분">4. 메커니즘과 정책 구분</a><a href="#실습-awaitable-결과-흐름-설계하기">실습: awaitable 결과 흐름 설계하기</a><a href="#확인-문제">확인 문제</a><a href="#용어-정리">용어 정리</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

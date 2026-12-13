@@ -1,0 +1,109 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backstage 서비스 카탈로그와 플러그인 연결하기 | X-Plore 학습실</title><meta name="description" content="catalog-info.yaml에서 서비스 엔티티를 등록하고, 프런트엔드 페이지·네비게이션과 백엔드 서비스 의존성 주입으로 연결하는 전체 흐름을 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/backstage-catalog-frontend-backend/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Backstage 서비스 카탈로그와 플러그인 연결하기</h1><p>catalog-info.yaml에서 서비스 엔티티를 등록하고, 프런트엔드 페이지·네비게이션과 백엔드 서비스 의존성 주입으로 연결하는 전체 흐름을 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 Backstage 소프트웨어 카탈로그, 프런트엔드 플러그인, 백엔드 서비스 설명을 바탕으로 한 기능이 포털에 들어오는 과정을 이어서 설명한다. 핵심 흐름은 <code>YAML로 서비스 메타데이터 등록 → 카탈로그가 엔티티 처리·검색 → UI 플러그인이 데이터를 보여줌 → 백엔드 서비스가 설정·로그·저장을 지원</code>하는 구조다. 원문 예제는 Backstage API가 바뀔 수 있는 기술 버전의 간단한 예시이므로, 실제 프로젝트에서는 사용 중인 릴리스 문서를 확인해야 한다.</p>
+<h2 id="1-소프트웨어-카탈로그는-서비스의-공용-목록이다">1. 소프트웨어 카탈로그는 서비스의 공용 목록이다</h2><p>서비스가 많아지면 담당 팀, 코드 저장소, 문서, 제공 API, 의존 관계를 사람에게 물어 찾아야 한다. Backstage 카탈로그는 이런 정보를 엔티티(entity)로 등록해 한 곳에서 검색하고 연결하는 소프트웨어 목록이다.</p>
+<p>서비스 저장소에 <code>catalog-info.yaml</code>을 두고 최소한의 식별 정보와 소유 관계를 기술할 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>yaml</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">apiVersion</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">backstage.io/v1alpha1</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">kind</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Component</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">metadata</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">order-processing</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  title</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">주문 처리 서비스</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  description</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">주문 접수와 처리 상태를 관리한다.</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  tags</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">backend</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">commerce</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">spec</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  type</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">service</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  lifecycle</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">production</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  owner</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">group:commerce/payments</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  system</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">commerce-platform</span></span></code></pre></div><p>이 YAML은 단순한 UI 문구가 아니라 엔티티의 선언이다. <code>kind</code>는 엔티티 종류, <code>metadata.name</code>은 식별 이름, <code>owner</code>는 책임 주체, <code>spec</code>은 종류별 상세 스펙을 설명한다. API, Group, User, System도 별도의 엔티티가 될 수 있으며, 서비스가 제공하는 API나 속한 시스템을 관계로 표현할 수 있다. 필드 이름과 참조 문법은 실제 Backstage 버전의 descriptor 규칙을 확인해야 한다.</p>
+<h2 id="2-등록된-yaml은-처리되어-검색-가능한-엔티티가-된다">2. 등록된 YAML은 처리되어 검색 가능한 엔티티가 된다</h2><p>카탈로그는 등록 위치를 읽고 YAML을 파싱·검증한 뒤, 원시 엔티티를 저장하고 프로세서(processor)로 추가 관계와 상태를 계산한다. 예를 들어 <code>owner</code> 참조가 가리키는 Group을 연결하고, 처리 중 오류 상태를 기록할 수 있다. 결과 엔티티가 카탈로그 API와 검색 인덱스에 노출되면 UI에서 이름이나 필터로 찾는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>저장소의 catalog-info.yaml</span></span>
+<span class="line"><span>          ↓ 위치 등록</span></span>
+<span class="line"><span>원격 파일 읽기와 형식 검증</span></span>
+<span class="line"><span>          ↓</span></span>
+<span class="line"><span>원시 엔티티 저장</span></span>
+<span class="line"><span>          ↓ processor가 관계·상태 계산</span></span>
+<span class="line"><span>완성된 엔티티와 검색 인덱스</span></span>
+<span class="line"><span>          ↓</span></span>
+<span class="line"><span>카탈로그 API → Backstage UI</span></span></code></pre></div><p>이 수명주기를 알아두면 “YAML 파일을 커밋했는데 화면에 안 보인다”는 문제를 단계별로 나눌 수 있다. 파일이 등록되었는지, 원격 읽기가 성공하는지, descriptor 검증이 통과하는지, owner 참조가 존재하는지, 최종 엔티티 상태가 정상인지 차례로 점검한다. 카탈로그 API 예시는 원문이 단순화해 소개한 조회 형태이므로, 실제 endpoint와 필터 문법은 배포 버전의 API 문서를 따른다.</p>
+<h2 id="3-프런트엔드-플러그인은-페이지와-이동-경로를-제공한다">3. 프런트엔드 플러그인은 페이지와 이동 경로를 제공한다</h2><p>프런트엔드 플러그인은 React UI를 Backstage 애플리케이션에 추가하는 단위다. 플러그인이 제공하는 확장(extension)은 전체 페이지, 메뉴 항목, 카드 같은 UI 구성 요소가 될 수 있다. 원문은 “클라우드 비용” 페이지 예제로 세 가지 관계를 설명한다.</p>
+<ol>
+<li><code>routeRef</code>는 페이지를 참조하는 안정적인 라우트 식별자다.</li>
+<li><code>PageBlueprint</code>는 해당 라우트에서 렌더링할 페이지를 정의한다.</li>
+<li><code>NavItemBlueprint</code>는 같은 라우트를 여는 내비게이션 항목을 정의한다.</li>
+</ol>
+<div class="code-block"><div class="code-toolbar"><span>tsx</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 학습용 축약 예시: 실제 Blueprint API는 설치한 Backstage 버전에서 확인</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> cloudCostsRoute</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> createRouteRef</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ id: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'cloud-costs'</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> cloudCostsPage</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> PageBlueprint.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">make</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  params: {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    routeRef: cloudCostsRoute,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    path: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/cloud-costs'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    loader</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: () </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#D73A49;--shiki-dark:#F97583"> import</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'./CloudCostsPage'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">).</span><span style="color:#6F42C1;--shiki-dark:#B392F0">then</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">m</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> &#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF">m.default</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> />),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> cloudCostsNav</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> NavItemBlueprint.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">make</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  params: {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    routeRef: cloudCostsRoute,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    title: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'클라우드 비용'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    icon: CloudIcon,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#D73A49;--shiki-dark:#F97583"> const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> cloudCostsPlugin</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> createFrontendPlugin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  pluginId: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'cloud-costs'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  extensions: [cloudCostsPage, cloudCostsNav],</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  routes: { root: cloudCostsRoute },</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span></code></pre></div><p>이 코드는 라우트, 페이지, 메뉴 항목을 한 참조로 묶는 개념을 보여준다. 기능 페이지에서 카탈로그 데이터를 조회하려면 카탈로그 API나 공식 frontend API 패턴을 사용하고, UI에서 임의로 저장소 YAML을 직접 파싱하지 않는다. 확장이 앱 구성에 등록되어야 실제로 표시되며, 원문은 페이지 컴포넌트를 필요할 때 로드하는 흐름도 설명한다.</p>
+<h2 id="4-백엔드-서비스는-플러그인의-공통-의존성을-주입한다">4. 백엔드 서비스는 플러그인의 공통 의존성을 주입한다</h2><p>백엔드 플러그인은 로깅, 설정 읽기, 데이터베이스, HTTP 라우터 등 반복되는 기능을 직접 매번 만들기보다 백엔드 서비스로 요청한다. <code>ServiceRef</code>는 서비스의 기능을 나타내는 계약이고, 서비스 팩토리는 그 계약에 맞는 실제 구현을 만든다. 플러그인은 초기화 의존성 목록을 선언하고, 백엔드 시스템은 초기화 시 준비한 인스턴스를 전달한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>ts</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 구조를 보여주는 의사 코드. 실제 함수와 서비스 이름은 버전 문서 확인</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">registerInit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  deps: {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    logger: coreServices.logger,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    config: coreServices.rootConfig,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    database: coreServices.database,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  async</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> init</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({ </span><span style="color:#E36209;--shiki-dark:#FFAB70">logger</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">config</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">database</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> }) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> greeting</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      config.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getOptionalString</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'cloudCosts.greeting'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">??</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '비용 대시보드 준비 완료'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    logger.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">info</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(greeting);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> client</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> database.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getClient</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    await</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> initializeCostSchema</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(client);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span></code></pre></div><p>플러그인은 서비스를 <em>무엇에</em> 쓸지만 알고, 구체적인 구현과 연결 설정은 서비스 제공자가 맡는다. <code>plugin</code> 범위 서비스는 플러그인마다 별도 인스턴스가 필요할 때, <code>root</code> 범위 서비스는 여러 플러그인이 공유할 전역 기능에 쓰는 식으로 구분할 수 있다. 범위와 실제 초기화 동작은 각 서비스의 계약을 따라야 한다.</p>
+<h2 id="5-한-기능의-종단-간-연결을-그려-보기">5. 한 기능의 종단 간 연결을 그려 보기</h2><p>“서비스별 클라우드 비용 페이지”를 만든다고 하자. 먼저 서비스 팀이 카탈로그 엔티티에 owner와 시스템 정보를 등록한다. 카탈로그가 엔티티를 처리해 API에서 노출한다. UI 플러그인은 메뉴와 페이지를 제공하고, 선택된 엔티티를 기준으로 비용 정보를 표시한다. 비용 데이터를 캐시하거나 저장하는 백엔드 기능은 설정·로그·데이터베이스 서비스에 의존한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>서비스 저장소</span></span>
+<span class="line"><span>  └─ catalog-info.yaml ──→ 카탈로그 엔티티와 관계</span></span>
+<span class="line"><span>                               ↓ 조회 API</span></span>
+<span class="line"><span>클라우드 비용 UI 플러그인 ───→ 페이지/메뉴 확장</span></span>
+<span class="line"><span>                               ↓ HTTP 요청</span></span>
+<span class="line"><span>비용 백엔드 플러그인 ────────→ 설정·로그·DB 서비스 주입</span></span></code></pre></div><p>이 구조의 장점은 각 책임이 나뉘는 점이다. 엔티티는 서비스에 대한 발견 가능한 메타데이터를 제공하고, UI 확장은 사용자가 보는 흐름을 맡으며, 백엔드는 권한·데이터 처리와 영속성을 맡는다. 카탈로그 메타데이터에 비밀 키나 사용자별 민감 데이터를 기록하면 안 된다. 접근 통제와 비밀 값은 적절한 설정·보안 저장 경로에서 처리한다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li><code>catalog-info.yaml</code>을 만들었는데 서비스가 검색되지 않는다. 확인할 단계를 순서대로 세 가지 이상 적어라.</li>
+<li><code>routeRef</code>를 페이지와 내비게이션 항목 양쪽에서 참조하는 이유는 무엇인가?</li>
+<li>백엔드 플러그인이 <code>logger</code> 구현체를 직접 생성하는 대신 서비스를 요청하면 어떤 이점이 있는가?</li>
+<li>서비스 엔티티의 <code>owner</code> 관계와 비용 데이터베이스의 실제 비용 레코드는 같은 종류의 정보인가? 이유를 설명하라.</li>
+</ol>
+<h3 id="정답-및-해설">정답 및 해설</h3><ol>
+<li>카탈로그 위치 등록 → 원격 YAML 읽기 → YAML/descriptor 검증 → owner나 system 참조 확인 → 엔티티 상태와 API 응답 확인 순으로 점검한다.</li>
+<li>페이지와 메뉴가 같은 목적지에 연결되도록 공통 식별자를 사용하고, 라우트의 실제 URL 경로와 연결 관계를 앱이 구성하게 하기 위해서다.</li>
+<li>로깅 구현을 일관되게 제공하고, 테스트·환경별 교체·플러그인별 문맥 추가를 플러그인 코드 변경 없이 할 수 있다.</li>
+<li>아니다. owner는 서비스 엔티티의 책임 관계를 나타내는 카탈로그 메타데이터이고, 비용 레코드는 운영 데이터다. 접근 범위와 보존 정책도 다르게 다뤄야 한다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>소프트웨어 카탈로그</strong>: 조직의 서비스·API·팀 등 소프트웨어 자산을 검색하고 연결하는 목록.</li>
+<li><strong>엔티티(Entity)</strong>: Component, API, Group, System 등 카탈로그가 처리하는 대상.</li>
+<li><strong>Processor</strong>: 원시 엔티티를 검증하고 관계와 상태를 계산하는 처리 구성요소.</li>
+<li><strong>Extension</strong>: 프런트엔드 플러그인이 앱에 제공하는 페이지·메뉴·카드 등의 기능 단위.</li>
+<li><strong>RouteRef</strong>: 페이지 목적지를 식별하는 라우트 참조.</li>
+<li><strong>ServiceRef</strong>: 백엔드 서비스 계약과 의존성을 식별하는 참조.</li>
+<li><strong>ServiceFactory</strong>: ServiceRef에 해당하는 구체 서비스 인스턴스를 만드는 생성자 역할.</li>
+<li><strong>의존성 주입(DI)</strong>: 필요한 구현을 사용하는 쪽이 직접 만들지 않고 외부 구성자가 제공하는 방식.</li>
+<li><strong>플러그인 범위</strong>: 서비스 인스턴스를 요청 플러그인별로 구분하는 범위.</li>
+<li><strong>루트 범위</strong>: 서비스 인스턴스를 백엔드 전체에서 공유하는 범위.</li>
+</ul>
+<h2 id="원문-자료">원문 자료</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153271583">Backstage 소프트웨어 카탈로그와 엔티티 수명주기</a> (ID: <code>153271583</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153271769">Backstage 프런트엔드 플러그인과 수명주기</a> (ID: <code>153271769</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/153271889">Backstage 백엔드 서비스와 의존성 주입</a> (ID: <code>153271889</code>)</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../idl-to-typescript-contract-generation/">← 이전 글<span>IDL에서 TypeScript API 클라이언트 생성하기</span></a><a href="../pyspy-sampling-symbols/">다음 글 →<span>py-spy 성능 프로파일링: 샘플링에서 호출 스택까지</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-소프트웨어-카탈로그는-서비스의-공용-목록이다">1. 소프트웨어 카탈로그는 서비스의 공용 목록이다</a><a href="#2-등록된-yaml은-처리되어-검색-가능한-엔티티가-된다">2. 등록된 YAML은 처리되어 검색 가능한 엔티티가 된다</a><a href="#3-프런트엔드-플러그인은-페이지와-이동-경로를-제공한다">3. 프런트엔드 플러그인은 페이지와 이동 경로를 제공한다</a><a href="#4-백엔드-서비스는-플러그인의-공통-의존성을-주입한다">4. 백엔드 서비스는 플러그인의 공통 의존성을 주입한다</a><a href="#5-한-기능의-종단-간-연결을-그려-보기">5. 한 기능의 종단 간 연결을 그려 보기</a><a href="#연습-문제">연습 문제</a><a href="#용어-정리">용어 정리</a><a href="#원문-자료">원문 자료</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

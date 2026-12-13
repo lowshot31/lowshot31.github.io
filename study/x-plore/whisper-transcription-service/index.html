@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whisper 전사 서버를 서비스로 분리하기 | X-Plore 학습실</title><meta name="description" content="whisper.cpp 모델을 독립 HTTP 서비스로 운용하고 API 경계·모델 선택·운영 상태를 설계한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/whisper-transcription-service/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Whisper 전사 서버를 서비스로 분리하기</h1><p>whisper.cpp 모델을 독립 HTTP 서비스로 운용하고 API 경계·모델 선택·운영 상태를 설계한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>회의 요약 파이프라인에서 원본 음성을 텍스트로 바꾸는 ASR은 별도 계산 작업이다. 원문 Meetily 구성은 whisper.cpp 기반 C++ 서버를 Python API 서버와 분리해 실행한다. Python은 오디오를 <code>/inference</code> multipart 요청으로 보내고, Whisper 서비스는 모델을 사용해 전사 JSON을 돌려준다. 서비스 경계를 나누면 모델 실행 자원과 요약·저장 로직을 독립적으로 운영할 수 있다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>ASR 서버와 애플리케이션 백엔드의 책임을 나눈다.</li>
+<li>모델 크기·속도·정확도의 트레이드오프를 이해한다.</li>
+<li>요청 크기·시간 제한·오류·동시성 제약을 API 계약에 반영한다.</li>
+<li>서비스 시작 순서와 readiness를 설계한다.</li>
+</ul>
+<h2 id="1-전사-서비스-흐름">1. 전사 서비스 흐름</h2><ol>
+<li>서비스는 모델 파일을 읽고 지정 host/port에서 요청을 받는다.</li>
+<li>백엔드는 음성 파일과 언어·응답 형식을 multipart로 전달한다.</li>
+<li>whisper.cpp는 음성을 모델로 처리한다.</li>
+<li>서비스는 텍스트와 선택적 segment·timestamp 정보를 반환한다.</li>
+<li>백엔드는 응답을 검증한 뒤 transcript pipeline에 넘긴다.</li>
+</ol>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> http://127.0.0.1:8178/inference</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  -F</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'file=@sample.wav'</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  -F</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'response_format=json'</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  -F</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'language=ko'</span></span></code></pre></div><p>이 명령은 localhost 예시다. 외부에 서비스 포트를 공개할 때 인증·TLS·요청 크기 상한·접근 제어를 둔다. 전사에는 민감한 음성/개인정보가 포함될 수 있으므로 저장·삭제·외부 모델 전달에 대한 정책을 결정한다.</p>
+<h2 id="2-모델과-프로세스-운영">2. 모델과 프로세스 운영</h2><p>모델 파일은 용량, 메모리 사용, 처리 속도와 인식 품질에 영향을 준다. 대상 하드웨어와 언어, 잡음 환경을 사용해 평가한다. 빌드 스크립트는 소스와 모델을 내려받고 컴파일할 수 있으나, 재현성을 위해 고정 버전/체크섬을 기록하고 기존 빌드 디렉터리를 무조건 삭제하는 동작은 사용자 데이터를 지우지 않는지 확인한다.</p>
+<p>백엔드 시작 스크립트가 whisper 프로세스를 띄운 뒤 곧바로 API 서버를 시작한다고 readiness가 확보되는 것은 아니다. health endpoint 또는 제한된 재시도와 명확한 오류를 사용한다. 프로세스 종료 시 자식 서버를 정리하고, 작업별 timeout과 동시 처리량을 제한한다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>서버 프로세스는 실행 중이지만 큰 모델 로딩이 아직 끝나지 않았다. 백엔드가 곧바로 전사 요청을 보내면 어떤 문제가 생길까?</p>
+<p><strong>답:</strong> 포트가 열려 있어도 모델이 준비되지 않아 5xx나 연결 오류가 날 수 있다. readiness 검사를 통과한 뒤 트래픽을 받도록 하고 제한 재시도·timeout·실패 상태 표시를 둔다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>ASR</strong>: 음성 신호를 인식해 텍스트로 바꾸는 자동 음성 인식.</li>
+<li><strong>whisper.cpp</strong>: Whisper 모델을 C/C++ 환경에서 실행하는 구현.</li>
+<li><strong>multipart</strong>: 파일과 텍스트 필드를 하나의 HTTP 요청으로 보내는 형식.</li>
+<li><strong>readiness</strong>: 서비스가 실제 요청을 처리할 준비가 됐는지 나타내는 상태.</li>
+<li><strong>diarization</strong>: 음성 구간별 발화자를 구분하는 작업.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149281906">Meetily Whisper 전사 서버</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../laravel-breeze-auth-scaffolding/">← 이전 글<span>Laravel Breeze로 인증 흐름과 UI 설치 구조 익히기</span></a><a href="../dp-knapsack-string-state-models/">다음 글 →<span>DP 상태 모델링: 배낭·문자열 매칭·부분수열</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-전사-서비스-흐름">1. 전사 서비스 흐름</a><a href="#2-모델과-프로세스-운영">2. 모델과 프로세스 운영</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

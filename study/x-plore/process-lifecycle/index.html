@@ -1,0 +1,199 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux 프로세스의 생성부터 회수까지 | X-Plore 학습실</title><meta name="description" content="fork, 프로세스 상태, 종료 코드와 waitpid를 원문을 읽고 연결해 실습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/process-lifecycle/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Linux 프로세스의 생성부터 회수까지</h1><p>fork, 프로세스 상태, 종료 코드와 waitpid를 원문을 읽고 연결해 실습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 X-Plore의 Linux 프로세스 기초, 주소 공간, 생성·종료, 대기, 스케줄링과 환경 변수 글 여섯 편을 실제로 열어 읽고 연결한 학습서입니다. 예제는 개념을 확인하기 위해 새로 작성했으며 원문 코드의 전문 번역이 아닙니다. (원문 ID: <code>139922838</code>, <code>139963964</code>, <code>139969942</code>, <code>140062785</code>, <code>140236406</code>, <code>140248453</code>)</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li><code>fork()</code>의 반환값을 이용해 부모와 자식 실행 흐름을 구분한다.</li>
+<li>실행·준비·수면·정지·좀비 상태를 구별한다.</li>
+<li>정상 종료 코드와 시그널 종료를 다른 결과로 해석한다.</li>
+<li>부모가 <code>waitpid()</code>로 자식 종료 정보를 회수하는 이유를 설명한다.</li>
+<li>프로세스별 가상 주소 공간과 쓰기 시 복사의 관계를 설명한다.</li>
+</ul>
+<h2 id="0-프로세스와-커널의-관리-정보">0. 프로세스와 커널의 관리 정보</h2><p>실행 파일이 적재되어 동작하면 프로세스가 됩니다. 커널은 PID, 상태, 실행 문맥, 메모리 정보 등을 <code>task_struct</code> 등의 내부 구조로 관리합니다. 따라서 프로세스는 실행 파일만 뜻하지 않고, 실행 인스턴스와 이를 추적하는 커널 상태를 함께 가리킵니다. 원문은 이를 “실행 프로그램 + 커널 데이터 구조”라는 학습용 식으로 표현합니다. 커널 내부 구조는 버전별로 달라지므로 필드 예시를 고정 ABI로 취급하지 않습니다. (원문 <code>139922838</code>)</p>
+<p><code>getpid()</code>, <code>getppid()</code>, <code>ps</code>, <code>/proc/&lt;PID&gt;</code>로 프로세스와 부모 관계를 관찰할 수 있습니다. <code>/proc</code>은 디스크의 일반 파일 모음이 아니라 커널이 현재 상태를 제공하는 가상 파일 시스템입니다. (원문 <code>139922838</code>)</p>
+<h2 id="1-프로세스-주소-공간과-가상-주소">1. 프로세스 주소 공간과 가상 주소</h2><p>각 프로세스는 코드, 전역 데이터, 힙, 스택 등을 포함하는 자신만의 가상 주소 공간을 봅니다. 포인터가 담는 값은 일반적으로 이 가상 주소이며, 하드웨어의 주소 변환과 페이지 테이블을 거쳐 물리 메모리로 연결됩니다. 이 간접 계층은 프로세스 간 메모리 격리와 필요한 메모리의 지연 적재를 돕습니다. (원문 <code>140062785</code>)</p>
+<p>서로 다른 프로세스에서 전역 변수 포인터 값이 같게 보인다는 사실만으로 물리 메모리도 같다고 결론 내릴 수 없습니다. <code>fork()</code> 전후 부모와 자식이 같은 가상 주소를 출력하면서 한쪽이 값을 바꿔도 다른 쪽은 이전 값을 볼 수 있습니다. 주소 공간은 각 프로세스에 독립적이며 쓰기 시 복사는 수정 시점에 필요한 페이지를 분리합니다. 실제 물리 페이지 복사 여부와 시점은 환경과 최적화에 따라 달라질 수 있습니다. (원문 <code>140062785</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;stdio.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;sys/types.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;sys/wait.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;unistd.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">static</span><span style="color:#D73A49;--shiki-dark:#F97583"> int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> score </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    pid_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> child </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fork</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { </span><span style="color:#6F42C1;--shiki-dark:#B392F0">perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fork"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">); </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        score </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 99</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"child: score=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%d</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> address=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%p\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, score, (</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">score);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    waitpid</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(child, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">NULL</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"parent: score=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%d</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> address=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%p\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, score, (</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">score);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>자식은 <code>score</code>를 99로 바꾸지만 부모는 10을 봅니다. 출력 주소는 ASLR, ABI, 컴파일러와 아키텍처에 따라 달라질 수 있습니다. (원문 <code>140062785</code>)</p>
+<table>
+<thead>
+<tr>
+<th>영역</th>
+<th>대표적인 대상</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>코드</td>
+<td>실행 명령</td>
+</tr>
+<tr>
+<td>초기화된 전역·정적 데이터</td>
+<td>초기값이 지정된 전역 변수와 정적 변수</td>
+</tr>
+<tr>
+<td>초기화되지 않은 전역·정적 데이터</td>
+<td>명시 초기값이 없는 전역·정적 변수</td>
+</tr>
+<tr>
+<td>힙</td>
+<td>동적 할당으로 얻은 메모리</td>
+</tr>
+<tr>
+<td>스택</td>
+<td>함수 호출 프레임과 자동 지역 변수</td>
+</tr>
+</tbody></table>
+<p>지역 <code>static</code> 변수는 함수 안에서 선언되어도 정적 저장 기간을 가집니다. 주소 배치와 성장 방향을 외우기보다는 저장 기간과 메모리 관리 주체를 구분하세요. (원문 <code>140062785</code>)</p>
+<h2 id="2-한-번의-fork-가-두-흐름으로-나뉘는-이유">2. 한 번의 <code>fork()</code>가 두 흐름으로 나뉘는 이유</h2><p><code>fork()</code>는 호출한 프로세스와 같은 지점에서 실행을 이어가는 자식 프로세스를 만든다. 성공하면 부모 쪽에는 새 자식의 PID가, 자식 쪽에는 0이 반환된다. 실패하면 부모 쪽에서 -1을 반환하고 <code>errno</code>가 이유를 나타낸다. 그래서 호출 뒤의 <code>if</code> 문으로 서로 다른 일을 시킬 수 있습니다. (원문 <code>140236406</code>)</p>
+<p>운영체제는 자식의 커널 프로세스 정보를 마련하고 부모의 실행 문맥을 복제합니다. 사용자 메모리를 즉시 전부 복사하는 대신, 많은 Linux 환경은 쓰기 시 복사(Copy-on-Write)를 사용합니다. 처음에는 페이지를 공유하다가 어느 한쪽이 수정하려는 페이지를 분리합니다. 따라서 <code>fork()</code> 직후의 부모·자식 변수는 값이 같아 보여도 이후 변경은 별개입니다. (원문 <code>140236406</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;stdio.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;sys/types.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;unistd.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    pid_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> child </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fork</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fork"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"child pid=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%ld\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, (</span><span style="color:#D73A49;--shiki-dark:#F97583">long</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getpid</span><span style="color:#24292E;--shiki-dark:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"parent pid=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%ld</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> child=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">%ld\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, (</span><span style="color:#D73A49;--shiki-dark:#F97583">long</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getpid</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(), (</span><span style="color:#D73A49;--shiki-dark:#F97583">long</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)child);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>실행 순서는 고정되어 있지 않습니다. 부모 메시지가 먼저 나올 수도, 자식 메시지가 먼저 나올 수도 있습니다. 두 흐름이 같은 CPU에서 동시에 물리적으로 실행된다고 단정하지 말고 “독립적으로 스케줄될 수 있다”고 이해합니다.</p>
+<h3 id="직접-확인하기">직접 확인하기</h3><ol>
+<li><code>fork()</code> 반환값이 부모와 자식에서 각각 무엇인지 적는다.</li>
+<li>부모만 <code>printf</code>하는 분기와 자식만 <code>printf</code>하는 분기를 만든다.</li>
+<li>자식이 <code>fork()</code> 실패 분기에 들어가도록 실행 환경을 꾸며내지 말고, 오류 처리 코드를 읽어 무엇을 기록할지 설명한다.</li>
+</ol>
+<p><strong>답 확인:</strong> 부모는 자식 PID, 자식은 0을 받습니다. 실패는 -1이고, 두 프로세스가 다른 분기로 들어가도록 반환값을 검사해야 합니다.</p>
+<h2 id="3-프로세스-상태는-cpu-사용-여부와-기다리는-조건을-함께-본다">3. 프로세스 상태는 CPU 사용 여부와 기다리는 조건을 함께 본다</h2><p>원문은 준비된 프로세스가 CPU를 기다리는 상태, 실제 CPU에서 실행되는 상태, I/O 같은 조건을 기다리는 블록 상태를 구분합니다. Linux의 <code>ps</code> 출력은 이 개념 상태를 <code>R</code>, <code>S</code>, <code>D</code>, <code>T</code>, <code>Z</code> 등으로 관찰하게 해 줍니다. 상세 상태와 표시 문자는 커널·도구의 기준에 따라 다를 수 있습니다. (원문 <code>139963964</code>)</p>
+<table>
+<thead>
+<tr>
+<th>표시</th>
+<th>학습할 의미</th>
+<th>관찰할 단서</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>R</code></td>
+<td>실행 중이거나 CPU 실행 대기열에 있음</td>
+<td>실행 시간이 계속 증가할 수 있음</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>신호로 깨울 수 있는 사건을 기다리는 수면</td>
+<td><code>sleep()</code> 중 잠깐 볼 수 있음</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>보통 중단하기 어려운 커널 I/O 대기</td>
+<td>특정 장치 I/O가 끝나기를 기다림</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>정지 또는 디버거에 의한 중단</td>
+<td>신호로 재개될 수 있음</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>실행은 끝났고 부모가 종료 상태를 아직 회수하지 않음</td>
+<td>부모의 <code>wait</code> 계열 호출을 기다림</td>
+</tr>
+</tbody></table>
+<p>일반적인 CPU 준비 대기와 장치 I/O 대기는 원인이 다릅니다. 원문은 기다리는 자원에 따라 실행 대기열에서 빠져 장치의 대기열에서 깨어나기를 기다리는 관점을 설명합니다. 상태 글자를 외우는 데 그치지 말고 “무엇을 기다리는가?”를 함께 답하세요. (원문 <code>139963964</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> pid,ppid,stat,etime,cmd</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$PID</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span></span></code></pre></div><p><code>PID</code>와 <code>PPID</code>를 함께 보면 프로세스와 부모의 관계를, <code>STAT</code>으로 상태를, <code>ETIME</code>으로 경과 시간을 살펴볼 수 있습니다. 테스트 중인 본인 프로세스만 지정하고, 다른 프로세스에 신호를 보내지 마세요.</p>
+<h2 id="4-종료했다고-정보가-즉시-사라지지-않는-이유">4. 종료했다고 정보가 즉시 사라지지 않는 이유</h2><p>프로세스는 정상 종료 코드로 끝나거나 시그널에 의해 비정상 종료될 수 있습니다. <code>return</code>은 현재 함수를 반환합니다. <code>main()</code>에서 반환하면 프로세스가 끝나지만 보조 함수의 <code>return</code>은 호출자로 돌아갈 뿐입니다. <code>exit(code)</code>는 프로세스 종료를 요청하고 표준 C 라이브러리의 종료 처리를 수행합니다. 원문은 <code>exit()</code>와 더 직접적인 <code>_exit()</code>의 출력 버퍼 처리 차이도 다룹니다. (원문 <code>140236406</code>)</p>
+<p>자식이 끝나면 커널은 열린 파일 등 실행 자원을 정리하지만 부모가 확인할 수 있는 일부 종료 정보를 보관합니다. 부모가 이를 회수하지 않은 자식이 <code>Z</code>(좀비)로 보일 수 있습니다. 좀비는 CPU에서 계속 실행하는 프로세스가 아닙니다. 오래 쌓이면 PID/커널 프로세스 정보에 부담을 주므로 부모가 회수해야 합니다. 부모보다 자식이 먼저 끝나면 이 짧은 상태를 <code>ps</code>로 관찰할 수 있습니다. (원문 <code>139963964</code>)</p>
+<p>부모가 먼저 끝난 자식은 고아 프로세스가 되어 시스템의 하위 재수거 프로세스에 재부모화됩니다. 고아는 “실행 중인 고아”라는 부모 관계 설명이고, 좀비는 “끝났지만 아직 회수되지 않은 상태”이므로 서로 같은 말이 아닙니다. 시스템의 PID 1이나 하위 재수거 구성은 배포판·컨테이너 환경에 따라 달라질 수 있습니다. (원문 <code>139963964</code>)</p>
+<h2 id="5-waitpid-로-종료-결과를-받기">5. <code>waitpid()</code>로 종료 결과를 받기</h2><p><code>waitpid(pid, &amp;status, options)</code>는 지정한 자식의 상태 변화를 기다릴 수 있습니다. 기본 옵션은 대기하며, 원문은 <code>WNOHANG</code>을 함께 써서 아직 끝나지 않았을 때 즉시 돌아오는 비차단 조회도 설명합니다. 반환값 0은 “아직 조건이 준비되지 않았다”, 양수 PID는 “자식 상태를 회수했다”, -1은 “오류”를 뜻합니다. 반환값과 <code>errno</code>를 확인해야 합니다. (원문 <code>140248453</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;errno.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;stdio.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;sys/types.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;sys/wait.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;unistd.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    pid_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> child </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fork</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { </span><span style="color:#6F42C1;--shiki-dark:#B392F0">perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fork"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">); </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (child </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#6F42C1;--shiki-dark:#B392F0">_exit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> status </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    pid_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> result </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> waitpid</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(child, </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">status, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (result </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { </span><span style="color:#6F42C1;--shiki-dark:#B392F0">perror</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"waitpid"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">); </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">WIFEXITED</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(status)) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"normal exit: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">%d\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">WEXITSTATUS</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(status));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">WIFSIGNALED</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(status)) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        printf</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"signal exit: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">%d\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">WTERMSIG</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(status));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>status</code>는 비트 필드이므로 직접 <code>(status &gt;&gt; 8) &amp; 0xff</code>처럼 해석하지 말고 <code>WIFEXITED</code>, <code>WEXITSTATUS</code>, <code>WIFSIGNALED</code>, <code>WTERMSIG</code> 매크로를 사용합니다. 종료 시그널로 끝났다면 정상 종료 코드가 의미 있는 결과라고 가정하지 않습니다. 원문 예제의 수동 비트 이동은 학습 설명으로 읽고, 새 코드에서는 표준 매크로를 우선하세요. (원문 <code>140248453</code>)</p>
+<p>비차단 방식은 다음처럼 “다른 작업”과 결합할 때 의미가 있습니다. <code>WNOHANG</code> 반환 0을 받았는데 아무 일도 하지 않고 즉시 반복하면 CPU를 낭비하는 바쁜 대기가 됩니다. 이벤트 루프, <code>SIGCHLD</code>, <code>poll</code> 간격 등 실제 스케줄링 방식을 선택해야 합니다. (원문 <code>140248453</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>c</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> status </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">pid_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> result </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> waitpid</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(child, </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70">status</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, WNOHANG);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (result </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    /* 자식은 실행 중. 다른 유용한 일을 한다. */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">} </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (result </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> child) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    /* 자식 종료 상태를 회수했다. */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">} </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    /* 오류; errno를 확인한다. */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><h2 id="6-스케줄러가-cpu-시간을-나누고-환경이-실행-방식을-바꾼다">6. 스케줄러가 CPU 시간을 나누고 환경이 실행 방식을 바꾼다</h2><p>프로세스는 CPU와 메모리 같은 제한된 자원을 두고 경쟁하지만, 각 프로세스의 주소 공간과 실행 상태는 격리됩니다. CPU 하나에서 여러 실행 흐름이 시간에 따라 번갈아 진행되는 것은 동시성이고, 여러 CPU에서 실제로 같은 시각에 실행되는 것은 병렬성입니다. 문맥 전환 때 커널은 실행을 멈춘 흐름의 레지스터 문맥 등을 보존하고, 다시 실행할 흐름의 상태를 복원합니다. (원문 <code>139969942</code>)</p>
+<p><code>nice</code> 값은 CPU 스케줄링에서 일반 작업의 상대적 가중치에 영향을 줍니다. 전통적 도구 표기인 <code>PRI</code>는 숫자가 작을수록 높은 우선순위로 표현될 수 있지만, <code>nice</code>가 낮다고 해서 모든 순간에 그 프로세스가 반드시 선점하는 것은 아닙니다. 실제 실행은 커널 스케줄러 정책, 다른 작업 부하, 권한과 CPU 친화도 등에도 좌우됩니다. 원문은 <code>nice</code> 범위를 -20부터 19까지로 소개하고 <code>ps</code>, <code>top</code>, <code>nice</code>, <code>renice</code>로 관찰·변경하는 방법을 안내합니다. 시스템 프로세스의 값을 무분별하게 바꾸지 말고, 본인 테스트 작업만 살펴보세요. (원문 <code>139969942</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">ps</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -o</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> pid,ppid,pri,ni,stat,comm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$PID</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">nice</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 5</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ./cpu-bound-demo</span></span></code></pre></div><p>환경 변수는 프로세스가 실행될 때 전달되는 문자열 설정입니다. 셸에서 자식 프로세스를 실행하면 export된 값이 자식 환경으로 전달됩니다. <code>PATH</code>는 셸이 명령 이름에 대응하는 실행 파일을 찾는 디렉터리 목록이며, <code>HOME</code>은 사용자 홈 디렉터리, <code>SHELL</code>은 셸 경로 같은 관례적 값을 담습니다. 프로그램은 실행 파일의 상대 경로나 작업 디렉터리와 별개로 환경의 <code>PATH</code>를 통해 검색될 수 있습니다. (원문 <code>139969942</code>)</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> STUDY_MODE</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"process lab"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">printf</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '%s\n'</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$STUDY_MODE</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">unset</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> STUDY_MODE</span></span></code></pre></div><p>경로를 일시적으로 추가할 때는 기존 값을 덮어쓰지 않도록 이어 붙입니다. 셸 설정 파일을 수정하면 이후 세션에도 영향을 주므로 먼저 현재 터미널에서 시험하세요.</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> PATH</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$PATH</span><span style="color:#032F62;--shiki-dark:#9ECBFF">:</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$HOME</span><span style="color:#032F62;--shiki-dark:#9ECBFF">/bin"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">command</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -v</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> my-tool</span></span></code></pre></div><h3 id="확인-문제">확인 문제</h3><ol>
+<li>4개 CPU를 가진 기계에서 한 프로세스씩 각 CPU에서 같은 순간 계산한다면 동시성인가 병렬성인가?</li>
+<li>터미널에서 <code>export STUDY_MODE=lab</code>을 실행하지 않고 <code>STUDY_MODE=lab</code>만 대입했을 때도 하위 프로세스가 늘 변수를 받는가?</li>
+</ol>
+<p><strong>답:</strong> 1) 병렬성이다. 2) 보장되지 않는다. 셸의 일반 변수 대입만으로 자식 환경에 자동 전달되는 것은 아니며, export하거나 명령 실행 앞에 환경을 지정해야 한다.</p>
+<h2 id="7-작은-실습과-정답">7. 작은 실습과 정답</h2><p><strong>문제:</strong> 자식은 2초 뒤 종료 코드 23으로 끝나고, 부모는 종료 결과를 받아 출력한다. 바쁜 대기는 하지 않는다.</p>
+<p><strong>정답의 핵심:</strong> 자식 분기에서 짧은 <code>sleep(2)</code> 후 <code>_exit(23)</code> 또는 <code>exit(23)</code>으로 끝낸다. 부모는 <code>waitpid(child, &amp;status, 0)</code>으로 블록 대기하고, 성공을 확인한 다음 <code>WIFEXITED(status)</code>일 때만 <code>WEXITSTATUS(status)</code>를 출력한다. fork와 wait 실패 경로도 각각 처리한다.</p>
+<p><strong>문제:</strong> 왜 <code>WNOHANG</code> 결과가 0일 때 곧바로 다시 호출하는 무한 루프는 좋지 않은가?</p>
+<p><strong>정답:</strong> 자식이 끝날 때까지 CPU를 반복해서 점유하기 때문이다. 다른 처리를 수행하거나 이벤트 통지·적절한 대기 전략을 함께 써야 한다.</p>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>PID / PPID:</strong> 프로세스 식별자 / 부모 프로세스 식별자.</li>
+<li><strong>Copy-on-Write:</strong> 처음에는 메모리 페이지를 공유하고 쓰기 시 분리하는 방식.</li>
+<li><strong>좀비:</strong> 종료했지만 부모가 종료 상태를 회수하지 않은 자식.</li>
+<li><strong>고아:</strong> 부모가 먼저 종료되어 다른 부모에게 재부모화된 실행 프로세스.</li>
+<li><strong>종료 코드:</strong> 정상 종료 결과를 부모에게 전달하는 정수.</li>
+<li><strong>시그널 종료:</strong> 프로세스가 신호로 끝난 경우. 정상 종료 코드와 따로 판별한다.</li>
+<li><strong>가상 주소 공간:</strong> 프로세스가 사용하는 주소 범위와 변환을 운영체제가 관리하는 추상화.</li>
+<li><strong>페이지 테이블:</strong> 가상 페이지와 물리 페이지의 대응을 관리하는 자료 구조.</li>
+<li><strong>쓰기 시 복사:</strong> 공유 중인 페이지를 수정하는 시점에 필요한 페이지를 분리하는 최적화.</li>
+<li><strong><code>/proc</code>:</strong> 실행 중인 Linux 커널과 프로세스 정보를 읽는 가상 파일 시스템.</li>
+<li><strong>문맥 전환:</strong> CPU가 다른 실행 흐름으로 바뀔 때 기존 실행 상태를 보존하고 다음 상태를 복원하는 과정.</li>
+<li><strong>동시성 / 병렬성:</strong> 시간 분할로 여러 작업이 진행되는 성질 / 여러 CPU에서 실제 동시에 실행되는 성질.</li>
+<li><strong>nice 값:</strong> 일반 스케줄링 작업의 상대적 CPU 가중치에 영향을 주는 사용자 설정.</li>
+<li><strong>환경 변수:</strong> 프로세스 실행 환경에 전달되는 이름-문자열 쌍.</li>
+</ul>
+<h2 id="읽은-원문">읽은 원문</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/140248453">Linux 프로세스 대기와 WNOHANG</a> (<code>140248453</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/140236406">Linux fork와 프로세스 종료</a> (<code>140236406</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/139963964">프로세스 상태, 좀비와 고아</a> (<code>139963964</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/140062785">Linux 프로세스 주소 공간과 쓰기 시 복사</a> (<code>140062785</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/139922838">프로세스, PCB, task_struct와 fork</a> (<code>139922838</code>)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/139969942">Linux 프로세스 우선순위와 환경 변수</a> (<code>139969942</code>)</li>
+</ul>
+<p>원문 코드의 교육용 예제는 개념을 따라가기 위한 것입니다. 실제 프로세스 관리 코드에서는 종료 경로 전체에서 모든 자식을 회수하고, 시그널 처리·오류 재시도·다중 자식을 별도로 설계해야 합니다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../market-qlib/">← 이전 글<span>시장 데이터와 Qlib 연구 흐름</span></a><a href="../manim-rendering/">다음 글 →<span>Manim 장면부터 렌더링까지: Mobject·Animation·Camera·Shader</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#0-프로세스와-커널의-관리-정보">0. 프로세스와 커널의 관리 정보</a><a href="#1-프로세스-주소-공간과-가상-주소">1. 프로세스 주소 공간과 가상 주소</a><a href="#2-한-번의-fork-가-두-흐름으로-나뉘는-이유">2. 한 번의 <code>fork()</code>가 두 흐름으로 나뉘는 이유</a><a href="#3-프로세스-상태는-cpu-사용-여부와-기다리는-조건을-함께-본다">3. 프로세스 상태는 CPU 사용 여부와 기다리는 조건을 함께 본다</a><a href="#4-종료했다고-정보가-즉시-사라지지-않는-이유">4. 종료했다고 정보가 즉시 사라지지 않는 이유</a><a href="#5-waitpid-로-종료-결과를-받기">5. <code>waitpid()</code>로 종료 결과를 받기</a><a href="#6-스케줄러가-cpu-시간을-나누고-환경이-실행-방식을-바꾼다">6. 스케줄러가 CPU 시간을 나누고 환경이 실행 방식을 바꾼다</a><a href="#7-작은-실습과-정답">7. 작은 실습과 정답</a><a href="#용어-정리">용어 정리</a><a href="#읽은-원문">읽은 원문</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

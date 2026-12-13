@@ -1,0 +1,74 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sunnypilot modeld: 카메라 입력에서 주행 예측 메시지까지 | X-Plore 학습실</title><meta name="description" content="modeld 원문을 데이터 흐름 중심으로 정리하고, 학습 예제와 실제 차량 제어·안전 인증을 엄격히 구분한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/sunnypilot-modeld/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">안전 경계 표시 원문 학습서</p><h1>sunnypilot modeld: 카메라 입력에서 주행 예측 메시지까지</h1><p>modeld 원문을 데이터 흐름 중심으로 정리하고, 학습 예제와 실제 차량 제어·안전 인증을 엄격히 구분한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><blockquote>
+<p>이 장은 원문에 나온 소프트웨어 구조를 읽는 자료다. 차량에 탑재하거나 제어 값을 조정하는 방법이 아니며, 도로 테스트·안전 인증을 대신하지 않는다.</p>
+</blockquote>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>원문이 설명하는 modeld 입력, 모델 추론, 파싱, 메시지 발행 흐름을 설명한다.</li>
+<li>모델의 예측 메시지와 실제 차량 actuator 명령을 구분한다.</li>
+<li>지연, 누락 frame, calibration, freshness, safety fallback을 점검 항목으로 만든다.</li>
+</ul>
+<p><strong>선행 지식:</strong> Python, publish/subscribe 메시징, camera frame과 tensor, 차량 계획/제어 개념.</p>
+<h2 id="1-modeld의-데이터-흐름">1. modeld의 데이터 흐름</h2><p>원문은 sunnypilot의 <code>modeld</code>가 카메라 frame 및 차량/운전자/calibration 입력을 받아 vision/policy 계열 모델을 실행하고, 결과를 <code>modelV2</code>, <code>drivingModelData</code>, <code>cameraOdometry</code> 같은 메시지로 발행한다고 설명한다. subscriber인 controls/planner 등은 메시지를 구독해 자신의 계산에 사용한다. [150780458]</p>
+<div class="code-block"><div class="code-toolbar"><span>mermaid</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">flowchart</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  CAM</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">카메라 frame</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> MD</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">modeld 입력 버퍼</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">전처리</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  STATE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">차량 상태</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">calibration</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">운전자 입력</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> MD</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  MD </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> VM</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">vision features</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  VM </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> PM</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">policy / trajectory prediction</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PM </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> PARSE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">raw tensor parsing</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PARSE </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> MSG</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">modelV2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">drivingModelData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">cameraOdometry</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  MSG </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> PLAN</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">downstream planner/control components</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span></code></pre></div><p>그림은 원문 본문을 토대로 한 학습용 구조도다. 실제 모델의 입력/출력 schema와 메시지 필드가 모든 sunnypilot/OpenPilot 리비전에서 같은 것은 아니다. [150780458]</p>
+<h2 id="2-raw-output은-곧바로-제어-값이-아니다">2. Raw output은 곧바로 제어 값이 아니다</h2><p>원문은 모델 output에서 plan trajectory, predicted velocity/acceleration/yaw 등을 읽고 <code>get_action_from_model</code>에서 목표 시각의 desired curvature/acceleration을 추정한 뒤 smoothing하는 코드 조각을 보여 준다. 이어 결과 메시지를 채워 publish한다. [150780458]</p>
+<p>핵심 경계는 “모델 예측”과 “차량이 실제로 수행하는 제어”의 분리다. 이 원문은 예측과 downstream consumer를 소개할 뿐, 해당 출력이 정확하다거나 안전한 차량 동작을 보증하지 않는다. 글의 “10초 경로를 정확히 안다”, “눈과 crystal ball” 같은 비유는 의인화·과장으로 읽고, model output은 불확실성·시간 정렬·센서 오차가 있는 추정치로 취급한다. [150780458]</p>
+<h2 id="3-코드-리뷰에서-확인할-것">3. 코드 리뷰에서 확인할 것</h2><ul>
+<li>frame ID와 sensor timestamp가 입력부터 출력까지 올바르게 전달되는가?</li>
+<li>stale frame, dropped frame, 카메라 지연, calibration 변경을 어떻게 감지하는가?</li>
+<li><code>sm.updated[...]</code>가 false일 때 오래된 상태를 재사용하는 규칙은 무엇인가?</li>
+<li>model inference duration과 deadline miss가 기록되는가?</li>
+<li>output NaN/Inf, 범위 위반, 빈 output에 안전한 fallback이 있는가?</li>
+<li>planner/control 쪽에서 confidence, validity, freshness를 검사하는가?</li>
+<li>모델 및 parser 버전이 메시지 schema와 함께 기록되는가?</li>
+</ul>
+<p>원문은 frame drop ratio, execution time, calibration freshness 같은 필드 일부를 보여 주지만, 전체 fail-safe 절차와 안전 보증 근거는 제공하지 않는다. [150780458]</p>
+<h2 id="4-합성-학습-예제">4. 합성 학습 예제</h2><p>다음은 publish/subscribe 데이터 흐름을 실습하기 위한 <strong>가짜 입력 예시</strong>다. 차량에 명령을 보내지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 학습용 의사 코드: 실제 cereal schema/API가 아니다.</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> message_is_new(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"modelV2"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    prediction </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> read_prediction(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"modelV2"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#D73A49;--shiki-dark:#F97583"> not</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> prediction.valid </span><span style="color:#D73A49;--shiki-dark:#F97583">or</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> is_stale(prediction.timestamp):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        record(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"prediction unavailable"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    else</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        plot(prediction.path, prediction.velocity)</span></span></code></pre></div><p>실습에서는 recorded/offline data를 사용해 timestamp alignment, parser output, invalid-data handling만 검사한다. 차량에 적용하는 실험은 별도의 승인·시험 절차와 안전 엔지니어링이 필요하며 이 노트는 그 지침이 아니다.</p>
+<h2 id="연습-문제와-답">연습 문제와 답</h2><p><strong>Q1. <code>modelV2</code>에 desired curvature 필드가 있으면 steering이 바로 그 값으로 바뀌는가?</strong><br>아니다. 원문은 해당 값을 downstream components가 읽는다고 설명한다. 실제 제어기, 제한, feedback, safety checks와 actuator command까지 추적해야 한다. [150780458]</p>
+<p><strong>Q2. CPU/GPU inference가 빨랐다는 평균만으로 실시간 요구사항을 판단할 수 있는가?</strong><br>아니다. tail latency, deadline misses, thermal throttling, frame drop, system load와 sensor freshness를 함께 평가한다.</p>
+<p><strong>Q3. 원문 예의 <code>sm.update(0)</code>에서 새 메시지가 없으면?</strong><br>새 값으로 해석하지 말고 freshness/updated flag를 확인한다. stale data 재사용 정책은 실제 downstream safety design을 읽어야 한다. [150780458]</p>
+<h2 id="용어-사전">용어 사전</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>modeld</code></td>
+<td>원문에서 카메라/차량 입력을 받아 모델 예측을 publish하는 daemon</td>
+</tr>
+<tr>
+<td><code>SubMaster</code> / <code>PubMaster</code></td>
+<td>원문 예시의 구독·발행 추상화</td>
+</tr>
+<tr>
+<td><code>modelV2</code></td>
+<td>원문이 주요 예측 메시지로 소개하는 schema 이름</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>입력 취득부터 유효 출력까지 걸리는 시간</td>
+</tr>
+<tr>
+<td>Freshness</td>
+<td>값이 지정된 deadline 안의 최신 데이터인지 여부</td>
+</tr>
+</tbody></table>
+<h2 id="출처와-검증-범위">출처와 검증 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150780458">150780458 — sunnypilot model daemon</a>: 카메라·차량 입력, 모델 실행, 메시지 발행, action 추출 예시.</li>
+</ul>
+<p>원문은 코드 일부를 축약하며 safety case, 실제 차량 시험, 최신 schema를 제공하지 않는다. 재현성이나 도로 안전에 대한 근거로 사용할 수 없다. 원문 라이선스를 본문에서 판독하지 못해 코드를 장문 재사용하지 않고 설명만 재구성했다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../python-ml-weather-web/">← 이전 글<span>Python 모델링 도구와 작은 웹 실습</span></a><a href="../cpp-reference-inline-auto/">다음 글 →<span>C++ 참조와 현대 문법 입문: inline, auto, 범위 기반 for</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-modeld의-데이터-흐름">1. modeld의 데이터 흐름</a><a href="#2-raw-output은-곧바로-제어-값이-아니다">2. Raw output은 곧바로 제어 값이 아니다</a><a href="#3-코드-리뷰에서-확인할-것">3. 코드 리뷰에서 확인할 것</a><a href="#4-합성-학습-예제">4. 합성 학습 예제</a><a href="#연습-문제와-답">연습 문제와 답</a><a href="#용어-사전">용어 사전</a><a href="#출처와-검증-범위">출처와 검증 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

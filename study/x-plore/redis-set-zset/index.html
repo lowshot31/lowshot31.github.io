@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis Set과 Sorted Set: 중복 제거에서 실시간 랭킹까지 | X-Plore 학습실</title><meta name="description" content="Redis Set과 Sorted Set: 중복 제거에서 실시간 랭킹까지의 개념과 예제를 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/redis-set-zset/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Redis Set과 Sorted Set: 중복 제거에서 실시간 랭킹까지</h1><p>Redis Set과 Sorted Set: 중복 제거에서 실시간 랭킹까지의 개념과 예제를 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표">학습 목표</h2><p>Set으로 중복 없는 멤버 집합을 저장하고 여러 집합의 교집합·합집합·차집합을 계산한다. Sorted Set에서는 멤버별 점수로 순위를 만들고 점수 범위와 순위를 조회하는 법을 익힌다. 전체 멤버 반환 비용, UV의 메모리 규모, 점수 설계의 함정을 함께 살핀다.</p>
+<h2 id="1-set은-순서-없는-유일-멤버-모음">1. Set은 순서 없는 유일 멤버 모음</h2><p>List는 순서와 중복을 허용하지만 Set은 순서가 없고 같은 멤버를 두 번 담지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SADD user:42:tags backend redis backend</span></span>
+<span class="line"><span>SMEMBERS user:42:tags</span></span>
+<span class="line"><span>SISMEMBER user:42:tags redis</span></span>
+<span class="line"><span>SCARD user:42:tags</span></span></code></pre></div><p>반복 실행해도 <code>backend</code>는 하나만 유지된다. <code>SADD</code>의 반환값은 이번에 새로 추가된 멤버 수다. <code>SMEMBERS</code>는 모든 멤버를 반환하므로 집합이 클 때 큰 응답을 만들 수 있다. 특정 멤버 존재 여부는 <code>SISMEMBER</code>, 크기는 <code>SCARD</code>를 사용한다.</p>
+<h3 id="집합-연산">집합 연산</h3><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SADD course:redis alice bob chris</span></span>
+<span class="line"><span>SADD course:sql bob chris dana</span></span>
+<span class="line"><span>SINTER course:redis course:sql</span></span>
+<span class="line"><span>SUNION course:redis course:sql</span></span>
+<span class="line"><span>SDIFF course:redis course:sql</span></span></code></pre></div><ul>
+<li><code>SINTER</code>: 두 강의를 모두 듣는 사용자.</li>
+<li><code>SUNION</code>: 적어도 한 강의를 듣는 전체 사용자.</li>
+<li><code>SDIFF A B</code>: A에는 있고 B에는 없는 사용자.</li>
+<li>결과를 저장하려면 <code>SINTERSTORE</code>, <code>SUNIONSTORE</code>, <code>SDIFFSTORE</code>를 쓴다.</li>
+</ul>
+<p>차집합은 방향이 있다. <code>SDIFF A B</code>와 <code>SDIFF B A</code>는 다른 결과다. 집합 연산의 계산량은 입력 집합의 크기에 영향을 받으므로 대규모 멤버 집합에 자주 수행한다면 실제 데이터 크기로 부하를 측정한다.</p>
+<p><code>SPOP</code>은 멤버를 집합에서 제거하고 반환하며, 어떤 멤버가 나올지는 정해져 있지 않다. <code>SRANDMEMBER</code>는 무작위 멤버를 조회하지만 제거하지 않는다. 무작위 추출 결과를 제품의 공정성·통계 기준으로 사용할 때는 원하는 분포가 실제로 맞는지 검토해야 한다.</p>
+<h3 id="응용-1-태그와-공통-친구">응용 1: 태그와 공통 친구</h3><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SADD user:42:tags "백엔드" "Redis" "학습중"</span></span>
+<span class="line"><span>SADD user:42:friends user:7 user:18 user:21</span></span>
+<span class="line"><span>SADD user:31:friends user:18 user:21 user:90</span></span>
+<span class="line"><span>SINTER user:42:friends user:31:friends</span></span></code></pre></div><p>Set은 태그 중복 제거와 공통 멤버 계산에 적합하다. 민감한 개인 특성으로 사용자 태그를 만들거나 추천에 쓰는 경우에는 별도 개인정보·편향 정책을 고려해야 한다.</p>
+<h3 id="응용-2-uv-순-방문자">응용 2: UV(순 방문자)</h3><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SADD daily:2026-12-07:uv user-42</span></span>
+<span class="line"><span>SADD daily:2026-12-07:uv user-42</span></span>
+<span class="line"><span>SCARD daily:2026-12-07:uv</span></span></code></pre></div><p>같은 식별자의 반복 방문은 한 번만 센다. 하지만 매일 방문자 원식별자를 전부 보관하면 메모리 비용이 커질 수 있고, 보존 기간·식별자 해시·개인정보 처리·일별 키 만료도 설계해야 한다. 근사치로 충분한 분석인지 판단하여 HyperLogLog 같은 선택지를 비교할 수 있다.</p>
+<h2 id="2-sorted-set은-멤버와-점수를-함께-관리한다">2. Sorted Set은 멤버와 점수를 함께 관리한다</h2><p>Sorted Set(명령에서는 ZSet)은 멤버가 중복되지 않고, 멤버마다 score가 있다. Redis가 score 순서로 정렬하므로 순위·범위 검색에 쓸 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>ZADD game:rank 1200 player:42 980 player:31 1500 player:7</span></span>
+<span class="line"><span>ZREVRANGE game:rank 0 9 WITHSCORES</span></span>
+<span class="line"><span>ZRANK game:rank player:42</span></span>
+<span class="line"><span>ZREVRANK game:rank player:42</span></span>
+<span class="line"><span>ZSCORE game:rank player:42</span></span>
+<span class="line"><span>ZINCRBY game:rank 35 player:42</span></span></code></pre></div><p><code>ZRANGE</code>는 점수 오름차순, <code>ZREVRANGE</code>는 내림차순의 순위 구간을 반환한다. 순위 인덱스는 0부터 시작한다. 동점 멤버는 정방향 조회에서 바이트열의 사전식 순서, 역방향 조회에서 그 반대 순서다. 먼저 도착한 사람이 동점에서 우선이라면 도착 순서를 별도로 기록해야 한다.</p>
+<p><code>ZRANGE key 0 9</code>의 숫자는 점수값이 아니라 순위 인덱스다. 점수 구간을 조회할 때는 <code>ZRANGEBYSCORE key min max</code> 또는 해당 Redis 버전에서 권장되는 <code>ZRANGE</code>의 <code>BYSCORE</code> 옵션을 사용한다. 범위의 경계는 기본적으로 닫힌 구간이며 <code>(10</code>처럼 괄호를 붙여 열린 경계를 표현할 수 있다. 버전별 문법은 배포 환경의 도움말을 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>ZCOUNT game:rank 1000 1400</span></span>
+<span class="line"><span>ZRANGEBYSCORE game:rank 1000 1400 WITHSCORES LIMIT 0 20</span></span>
+<span class="line"><span>ZPOPMIN game:rank</span></span>
+<span class="line"><span>ZPOPMAX game:rank</span></span></code></pre></div><p><code>ZPOPMIN</code>·<code>ZPOPMAX</code>는 가장 낮거나 높은 멤버를 반환하면서 제거한다. <code>BZPOPMIN</code>·<code>BZPOPMAX</code>는 대상 집합이 비어 있으면 대기할 수 있다. <code>ZREM</code>은 명시한 멤버를 삭제하고, <code>ZREMRANGEBYRANK</code>와 <code>ZREMRANGEBYSCORE</code>는 순위·점수 범위를 삭제한다. 운영 데이터에 범위 삭제를 실행할 때는 대상 키와 범위를 먼저 확인한다.</p>
+<h2 id="3-여러-점수-집합의-결합">3. 여러 점수 집합의 결합</h2><p><code>ZUNIONSTORE</code>와 <code>ZINTERSTORE</code>는 여러 집합을 멤버 기준으로 합치고, 가중치와 집계 규칙으로 결과 점수를 계산한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>ZADD metric:likes 10 post:1 4 post:2</span></span>
+<span class="line"><span>ZADD metric:views 100 post:1 40 post:3</span></span>
+<span class="line"><span>ZUNIONSTORE metric:hot 2 metric:likes metric:views WEIGHTS 3 0.2 AGGREGATE SUM</span></span>
+<span class="line"><span>ZREVRANGE metric:hot 0 9 WITHSCORES</span></span></code></pre></div><p>합집합에는 어느 한쪽에만 있는 멤버도 들어오며, 한 멤버가 양쪽에 있으면 <code>AGGREGATE</code>에 따라 점수를 합산·최솟값·최댓값으로 정한다. 교집합은 모든 입력 집합에 존재하는 멤버만 결과에 남는다. <code>numkeys</code>는 뒤에 올 입력 키의 개수이므로 정확히 입력한다. 가중치가 점수에 곱해지는 방식과 score의 단위·정규화 기준을 문서화해야 운영 중 순위 해석이 바뀌지 않는다.</p>
+<p>예: 점수 공식이 <code>좋아요×3 + 조회수×0.2</code>라면 글 A의 좋아요 10, 조회수 100 점수는 50이다. 단, 이 계산은 ZSet에 저장된 값이 그 집계 시점의 스냅샷이다. 원천 지표가 갱신될 때 언제 재계산할지 정해야 한다.</p>
+<h2 id="4-내부-표현은-구현-세부사항">4. 내부 표현은 구현 세부사항</h2><p>작은 집합은 정수 멤버 전용 표현, 작은 ZSet은 압축된 표현을 사용할 수 있고, 크기나 값 조건이 달라지면 해시 테이블·스킵리스트 같은 표현으로 바뀔 수 있다. 내부 표현의 구체적인 임계값은 버전과 설정 영향을 받는다. 외부 명령의 의미와 성능 특성을 우선 이해하고, 메모리 조사에는 <code>OBJECT ENCODING</code>을 관찰용으로만 이용한다.</p>
+<p>정렬 범위가 중요한 ZSet은 평균적으로 빠른 검색을 제공하는 skiplist와 멤버 조회용 구조를 함께 활용한다. 디스크 데이터베이스 인덱스의 B+Tree와 목적이 다르다. 특정 자료 구조를 암기하는 것보다 응용 요구(멤버 유일성, 점수 정렬, 범위 조회)에 맞춰 자료형을 고르는 일이 중요하다.</p>
+<h2 id="실습-게임-순위표">실습: 게임 순위표</h2><div class="code-block"><div class="code-toolbar"><span>redis</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>ZADD lab:rank 1300 sora 920 min 1300 jun</span></span>
+<span class="line"><span>ZREVRANGE lab:rank 0 -1 WITHSCORES</span></span>
+<span class="line"><span>ZREVRANK lab:rank sora</span></span>
+<span class="line"><span>ZINCRBY lab:rank 80 min</span></span>
+<span class="line"><span>ZRANGEBYSCORE lab:rank 1000 1400 WITHSCORES</span></span></code></pre></div><ol>
+<li>점수가 같은 <code>sora</code>, <code>jun</code>의 순서를 관찰한다.</li>
+<li><code>min</code>을 80점 올린 후 순위가 어떻게 바뀌는지 확인한다.</li>
+<li>1000~1400점 구간 조회와 상위 2명 조회가 서로 다른 기준임을 설명한다.</li>
+</ol>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li><code>A={a,b,c}</code>, <code>B={b,c,d}</code>일 때 교집합, 합집합, <code>A-B</code>를 적어라.</li>
+<li>중복 방문을 한 번만 세는 Set 명령 조합을 적어라.</li>
+<li>ZSet에서 <code>ZRANGE rank 0 4</code>의 <code>0</code>, <code>4</code>는 무엇을 뜻하는가?</li>
+<li>같은 score의 순위가 동점 규칙을 따르지 않을 수 있는 이유는?</li>
+<li>좋아요 점수×2와 조회수 점수×0.1을 합산해 합집합을 저장하는 명령을 구성하라.</li>
+</ol>
+<h3 id="답">답</h3><ol>
+<li><code>{b,c}</code>, <code>{a,b,c,d}</code>, <code>{a}</code>.</li>
+<li><code>SADD daily:uv &lt;visitor-id&gt;</code>를 실행하고 <code>SCARD daily:uv</code>로 확인한다.</li>
+<li>오름차순 정렬에서 0부터 시작하는 순위 인덱스 구간이다.</li>
+<li>같은 점수에서는 정방향이면 멤버의 사전식 순서, 역방향이면 반대 순서가 적용된다. 도착 순서 같은 제품 규칙에는 추가 데이터가 필요하다.</li>
+<li><code>ZUNIONSTORE hot 2 likes views WEIGHTS 2 0.1 AGGREGATE SUM</code>.</li>
+</ol>
+<h2 id="용어집">용어집</h2><ul>
+<li><strong>멤버(member)</strong>: Set 또는 ZSet 안의 원소.</li>
+<li><strong>기수(cardinality)</strong>: 집합의 고유 원소 개수.</li>
+<li><strong>UV</strong>: 일정 기간 방문한 고유 방문자 수.</li>
+<li><strong>score</strong>: ZSet 멤버를 정렬하는 수치.</li>
+<li><strong>스킵리스트</strong>: 계층 링크로 정렬된 원소를 빠르게 탐색하는 구조.</li>
+<li><strong>가중 합산</strong>: 입력 점수마다 계수를 곱한 뒤 합치는 집계.</li>
+</ul>
+<h2 id="원문-근거">원문 근거</h2><ul>
+<li>X-Plore 자원 414: <a href="https://lvynote.blog.csdn.net/article/details/144069194">Redis#7 Set 명령, 집합 연산과 활용</a></li>
+<li>X-Plore 자원 413: <a href="https://lvynote.blog.csdn.net/article/details/144114125">Redis#8 ZSet 명령, 순위와 점수 범위</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../web3-and-metaverse/">← 이전 글<span>Web3·메타버스 설계 요소를 구분해서 보기</span></a><a href="../crypto-hash-and-curve-concepts/">다음 글 →<span>비트코인 주소의 해시와 타원곡선: 안전한 개념 학습</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-set은-순서-없는-유일-멤버-모음">1. Set은 순서 없는 유일 멤버 모음</a><a href="#2-sorted-set은-멤버와-점수를-함께-관리한다">2. Sorted Set은 멤버와 점수를 함께 관리한다</a><a href="#3-여러-점수-집합의-결합">3. 여러 점수 집합의 결합</a><a href="#4-내부-표현은-구현-세부사항">4. 내부 표현은 구현 세부사항</a><a href="#실습-게임-순위표">실습: 게임 순위표</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-근거">원문 근거</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

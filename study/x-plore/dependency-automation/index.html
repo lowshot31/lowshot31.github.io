@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Updatecli로 의존성 업데이트를 선언적으로 관리하기 | X-Plore 학습실</title><meta name="description" content="오케스트레이션 목록·값 파일·전략의 역할과 컨테이너 기반 정책 출처를 분리해 이해한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/dependency-automation/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Updatecli로 의존성 업데이트를 선언적으로 관리하기</h1><p>오케스트레이션 목록·값 파일·전략의 역할과 컨테이너 기반 정책 출처를 분리해 이해한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="세-가지-구성요소를-나눈다">세 가지 구성요소를 나눈다</h2><p>Elasticsearch 예제의 Updatecli 파이프라인은 갱신 작업을 한곳에서 실행하되, 작업 목록·프로젝트별 값·재사용 가능한 정책 로직을 분리한다.</p>
+<ol>
+<li><strong>오케스트레이션 파일</strong>: <code>updatecli-compose.yaml</code>에 실행할 policy 항목, 이름, policy 출처, 값 파일을 나열한다.</li>
+<li><strong>값 파일</strong>: 특정 프로젝트의 이미지 이름, 현재 태그, 대상 Dockerfile 경로처럼 전략에 주입할 데이터를 기록한다.</li>
+<li><strong>전략(policy)</strong>: 버전 출처를 조회하고, 현재 상태와 비교하며, 대상 파일에 변경을 제안하는 일반화된 로직이다.</li>
+</ol>
+<div class="code-block"><div class="code-toolbar"><span>yaml</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">policies</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  - </span><span style="color:#22863A;--shiki-dark:#85E89D">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">update-base-image</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    policy</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">ghcr.io/example/policies/container-image:1.2.0@sha256:&#x3C;digest></span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">    values</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">.github/updatecli/values/scm.yml</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">      - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">.github/updatecli/values/base-image.yml</span></span></code></pre></div><p>값 파일에는 프로젝트별 정보가 들어가고 전략에는 조회·비교·수정 절차가 들어간다. 하나의 전략을 서로 다른 값 파일과 조합하면 반복되는 업데이트 작업을 재사용할 수 있다. 원문 예시는 <code>imageName</code>, <code>imageTag</code>, <code>dockerfilePath</code>를 이용해 Dockerfile에서 이미지를 찾고 새로운 버전을 적용하는 흐름을 설명한다.</p>
+<h2 id="source-condition-target">Source → Condition → Target</h2><ul>
+<li><strong>Source</strong>: 최신 버전 정보를 가져오는 곳(예: 컨테이너 registry나 Git tag).</li>
+<li><strong>Condition</strong>은 선택한 이미지 태그가 있는지처럼 변경을 실행하기 전 충족해야 할 조건을 검사한다.</li>
+<li><strong>Target</strong>은 Dockerfile의 이미지 태그처럼 실제 수정할 값과 적용 방식을 정의한다.</li>
+<li><strong>Action</strong>은 설정된 SCM으로 변경을 보내고 PR을 여는 등 변경 제안을 처리한다. <a href="https://www.updatecli.io/docs/core/condition/">Updatecli Condition</a> · <a href="https://www.updatecli.io/docs/core/action/">Updatecli Action</a></li>
+</ul>
+<p>실제 전략 스키마와 필드명은 Updatecli 버전과 저장소의 policy 구현에 따라 달라질 수 있다. 원문 구성과 사용하는 버전의 공식 문서를 대조하고, 실제 실행 전 diff/plan을 검토한다. 자동 업데이트가 코드에 직접 커밋하도록 설정하기보다, 변경 제안과 CI 검토를 거치는 것이 안전하다.</p>
+<h2 id="컨테이너-이미지-주소와-digest의-의미">컨테이너 이미지 주소와 digest의 의미</h2><p>원문은 정책을 GHCR의 OCI 이미지 주소로 참조하고 태그와 SHA-256 digest를 함께 표시한다. digest는 특정 콘텐츠를 가리키는 강한 버전 식별자라 같은 태그가 나중에 바뀌는 문제를 줄인다. 하지만 digest만으로 제작자나 정책의 신뢰성을 증명하지는 않는다. registry/조직 권한, 이미지 서명·출처(attestation), 취약점 검토, 업데이트 절차를 별도로 확인한다.</p>
+<p>“컨테이너 이미지이므로 반드시 전략이 격리 실행된다”거나 “해시가 있으므로 절대 신뢰 가능하다”고 일반화하지 않는다. Updatecli가 policy source를 해석·실행하는 정확한 방식은 사용 버전과 provider 문서에서 확인한다.</p>
+<h2 id="검토-가능한-업데이트-흐름">검토 가능한 업데이트 흐름</h2><ol>
+<li>어떤 파일의 어떤 버전을 추적하는지 값 파일에서 확인한다.</li>
+<li>최신 버전 출처와 대상 파일 패턴을 확인한다.</li>
+<li><code>updatecli compose</code>의 plan/diff를 검토한다.</li>
+<li>잘못된 패턴 매칭, version downgrade, 비호환 변경 여부를 검사한다.</li>
+<li>CI에서 빌드·테스트 후 사람이 승인해 합친다.</li>
+</ol>
+<h2 id="연습과-답">연습과 답</h2><ol>
+<li>이미지 이름이나 Dockerfile 경로를 바꾸려 한다. 정책 템플릿과 값 파일 중 어디가 먼저 바뀌어야 할까?</li>
+<li>OCI digest가 고정되면 악성 policy가 신뢰된 코드가 되는가?</li>
+<li>자동 PR이 만들어졌다면 바로 merge해도 되는가?</li>
+</ol>
+<p><strong>정답:</strong> 1) 프로젝트별 항목이면 값 파일을 수정한다. 공통 조회·수정 로직이 달라질 때만 전략을 수정한다. 2) 아니다. digest는 식별자이지 신뢰 인증은 아니다. 3) 아니다. 변경 파일·버전·CI·공급망 정보를 검토한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>오케스트레이션</strong>: 여러 독립 업데이트 정책을 묶어 실행 순서와 설정을 관리하는 일.</li>
+<li><strong>정책/전략</strong>: 버전 검색·비교·수정의 일반 로직.</li>
+<li><strong>값 파일</strong>: 정책 실행에 주입하는 프로젝트별 매개변수.</li>
+<li><strong>OCI 이미지</strong>: 표준화된 컨테이너 이미지 형식과 배포 체계.</li>
+<li><strong>digest</strong>: 콘텐츠를 해시로 식별하는 불변 참조.</li>
+</ul>
+<h2 id="원문-출처">원문 출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149282267">149282267 — Updatecli 오케스트레이션과 값 파일</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149289540">149289540 — 정책, source/condition/target와 OCI 전략 출처</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../fastapi-backend/">← 이전 글<span>회의 전사 FastAPI 처리 흐름과 API 계약</span></a><a href="../data-engineering/">다음 글 →<span>커피 판매 데이터 파이프라인: MySQL·Spark·Airflow·Kafka</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#세-가지-구성요소를-나눈다">세 가지 구성요소를 나눈다</a><a href="#source-condition-target">Source → Condition → Target</a><a href="#컨테이너-이미지-주소와-digest의-의미">컨테이너 이미지 주소와 digest의 의미</a><a href="#검토-가능한-업데이트-흐름">검토 가능한 업데이트 흐름</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#원문-출처">원문 출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

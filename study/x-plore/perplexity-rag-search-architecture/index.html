@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Perplexity 사례로 배우는 검색형 답변 시스템 | X-Plore 학습실</title><meta name="description" content="질문 이해, 웹 검색, 하이브리드 검색, 근거 선택, 출처가 있는 답변을 하나의 파이프라인으로 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/perplexity-rag-search-architecture/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">한국어 학습 본문</p><h1>Perplexity 사례로 배우는 검색형 답변 시스템</h1><p>질문 이해, 웹 검색, 하이브리드 검색, 근거 선택, 출처가 있는 답변을 하나의 파이프라인으로 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표와-선수-지식">학습 목표와 선수 지식</h2><p>질문을 검색 질의로 바꾸는 일, 문서를 가져오는 검색 계층, 생성 모델, 인용 검증을 분리해서 그릴 수 있다. 임베딩과 검색 증강 생성(RAG)을 들어본 정도면 따라올 수 있다.</p>
+<h2 id="기본-파이프라인">기본 파이프라인</h2><p>원문은 Perplexity형 답변 시스템을 실시간 검색과 생성의 결합으로 설명한다. 검색 후보를 모으고, 문서에서 관련 구간을 추출하고, 모델이 요약 답변을 만들며, 근거 링크를 보여주는 흐름이다. 원문은 검색·오케스트레이션과 모델 제공자를 분리하는 구조, Vespa, 희소 검색과 밀집 벡터 검색의 조합, Sonar 및 ROSE라는 명칭을 다룬다. 제품 내부의 최신 구현이나 성능이라고 일반화하지 않고 해당 글의 기술 설명으로 기록한다. <a href="https://lvynote.blog.csdn.net/article/details/154744302">원문 ID 154744302</a></p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>질문 → 질의 확장/분해 → 웹·인덱스 검색 → 후보 재정렬</span></span>
+<span class="line"><span>     → 근거 구간 추출 → 답변 생성 → 인용·충돌 점검 → 결과 표시</span></span></code></pre></div><p>희소 검색은 단어 일치와 역색인에 강하고, 밀집 검색은 의미적으로 비슷한 표현을 찾는 데 도움을 준다. 하이브리드 검색은 두 신호를 결합할 수 있지만, 점수 스케일 조정과 중복 후보 처리, 시의성 기준을 별도로 정해야 한다. 검색 결과가 있다는 것과 답변 주장을 뒷받침한다는 것은 다르다.</p>
+<h2 id="인용은-장식이-아니라-검증-대상">인용은 장식이 아니라 검증 대상</h2><p>답변의 각 문장을 어느 문서의 어느 구간이 지지하는지 기록한다. 질문에 필요한 정보가 검색 결과에 없다면 추가 검색하거나 모른다고 답할 수 있어야 한다. 페이지 제목만 관련 있고 본문은 주장을 지지하지 않는 경우, 오래된 문서와 최신 문서가 충돌하는 경우도 다뤄야 한다. 원문의 특정 모델명, 사업 규모와 성능 표현은 시점에 따라 변하는 기사 내용이므로 이 교재에서 현행 사실로 고정하지 않는다.</p>
+<h3 id="학습용-출처-점검-표">학습용 출처 점검 표</h3><table>
+<thead>
+<tr>
+<th>주장</th>
+<th>검색 문서</th>
+<th>실제 지지 구간</th>
+<th>게시 시점</th>
+<th>판단</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>서비스의 출시일</td>
+<td>공식 공지</td>
+<td>출시일 문장</td>
+<td>최신 확인</td>
+<td>인용 가능</td>
+</tr>
+<tr>
+<td>기능이 “가장 빠르다”</td>
+<td>홍보 페이지</td>
+<td>비교 기준 불명</td>
+<td>미확인</td>
+<td>단정 보류</td>
+</tr>
+</tbody></table>
+<p>표는 학습용 예시이며 실제 서비스의 내부 로직이 아니다.</p>
+<h2 id="연습">연습</h2><ol>
+<li>벡터 검색 결과의 유사도 점수가 높다는 사실만으로 답변 근거로 채택하면 안 되는 이유를 적어라.<br><strong>답:</strong> 주제는 비슷해도 질문의 사실을 직접 뒷받침하지 않을 수 있고, 문서가 오래되거나 반대 주장을 담을 수 있다.</li>
+<li>두 자료가 서로 다른 수치를 제시하면 답변 생성 전에 어떤 메타데이터를 확인할까?<br><strong>답:</strong> 출처 신뢰도, 게시·갱신 시점, 측정 정의와 단위, 직접 인용인지 재인용인지 확인한다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><ul>
+<li><strong>RAG</strong>: 외부 검색 결과를 모델 입력에 연결해 답을 생성하는 방식.</li>
+<li><strong>희소 검색</strong>: 단어 빈도·역색인 등 명시적 토큰 신호를 사용하는 검색.</li>
+<li><strong>밀집 검색</strong>: 임베딩 벡터 간 거리나 유사도를 이용하는 검색.</li>
+<li><strong>재정렬</strong>: 검색 후보를 질문과의 관련성 기준으로 다시 순위화하는 단계.</li>
+<li><strong>근거성</strong>: 답변 주장이 실제 인용 자료로 뒷받침되는 정도.</li>
+</ul>
+<h2 id="출처-범위">출처·범위</h2><p>렌더링된 원문의 구조 설명을 바탕으로 파이프라인과 연습 예제를 새로 구성했다. 모델명·기술 스택·성능은 원문 서술로만 취급한다. 원문 CC BY-SA 4.0 표시에 따라 출처를 밝혔다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../databricks-client-side-load-balancing/">← 이전 글<span>HTTP/2 장기 연결과 Kubernetes 클라이언트 측 로드 밸런싱</span></a><a href="../karate-ui-performance/">다음 글 →<span>Karate UI 자동화와 Gatling 부하 테스트 연결</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표와-선수-지식">학습 목표와 선수 지식</a><a href="#기본-파이프라인">기본 파이프라인</a><a href="#인용은-장식이-아니라-검증-대상">인용은 장식이 아니라 검증 대상</a><a href="#연습">연습</a><a href="#용어집">용어집</a><a href="#출처-범위">출처·범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

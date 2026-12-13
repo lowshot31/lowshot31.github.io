@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HDiffPatch 구조 읽기: 스트림, 차이 생성과 패치 복원 | X-Plore 학습실</title><meta name="description" content="대용량 파일을 스트리밍으로 읽고, 공통 구간을 차이 데이터로 인코딩한 뒤 새 버전을 복원하는 과정을 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-hdiffpatch-stream-diff-patch/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>HDiffPatch 구조 읽기: 스트림, 차이 생성과 패치 복원</h1><p>대용량 파일을 스트리밍으로 읽고, 공통 구간을 차이 데이터로 인코딩한 뒤 새 버전을 복원하는 과정을 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>바이너리 업데이트에서 새 파일 전체를 매번 전송하지 않고 이전 버전과의 차이만 배포하면 전송량을 줄일 수 있다. HDiffPatch는 이전 데이터와 새 데이터를 비교해 차이 파일을 만들고, 기존 데이터와 차이 파일로 새 데이터를 재구성하는 라이브러리다. 동작을 이해하려면 스트림 데이터 이동, diff 생성, patch 적용의 세 단계를 구분해야 한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>입력·출력 스트림 인터페이스와 파일 스트림 구현의 역할을 구별한다.</li>
+<li>차이 파일의 기존 데이터 복사 구간과 신규/수정 데이터를 설명한다.</li>
+<li>패치 적용 전에 필요한 메타데이터와 출력 크기 정보를 이해한다.</li>
+<li>압축 플러그인과 캐시가 주 알고리즘 주변에서 맡는 일을 설명한다.</li>
+</ul>
+<h2 id="1-스트림-i-o-파일-전체를-메모리에-올리지-않기">1. 스트림 I/O: 파일 전체를 메모리에 올리지 않기</h2><p>대용량 파일을 한꺼번에 메모리에 적재하면 메모리 비용이 파일 크기와 함께 커진다. 스트림 인터페이스는 전체 크기, 임의 위치에서 읽는 콜백, 입력/출력 데이터 경계를 전달해 필요한 구간만 처리하게 해준다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">typedef</span><span style="color:#D73A49;--shiki-dark:#F97583"> struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> hpatch_TStreamInput</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    void*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> streamImport;</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    hpatch_StreamPos_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> streamSize;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    hpatch_BOOL</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (*read)(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> hpatch_TStreamInput</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> stream</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">                        hpatch_StreamPos_t</span><span style="color:#E36209;--shiki-dark:#FFAB70"> readFromPos</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                        unsigned</span><span style="color:#D73A49;--shiki-dark:#F97583"> char*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> outBegin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                        unsigned</span><span style="color:#D73A49;--shiki-dark:#F97583"> char*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> outEnd</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">} </span><span style="color:#6F42C1;--shiki-dark:#B392F0">hpatch_TStreamInput</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre></div><p>파일 구현인 <code>hpatch_TFileStreamInput</code>은 이 기반 인터페이스와 파일 핸들을 묶는다. 호출자는 <code>readFromPos</code>와 출력 버퍼 범위를 전달하고, 구현이 파일 위치 이동·경계 확인·실제 읽기를 맡는다. 출력 스트림도 알고리즘 코드와 파일 저장 방식을 분리한다.</p>
+<p>작은 청크를 반복하면 메모리를 통제할 수 있지만, 임의 접근이 잦으면 seek 비용과 캐시 전략도 고려해야 한다. 청크 크기는 성능 설정이지 모든 환경에 최적인 고정값은 아니다.</p>
+<h2 id="2-차이-생성-hdiff">2. 차이 생성(hdiff)</h2><p>diff 단계는 이전 데이터와 새 데이터를 비교해 두 종류의 정보를 찾는다.</p>
+<ol>
+<li>새 데이터에서 이전 데이터와 같은 구간을 찾는다. 이 구간은 이전 파일에서 복사할 수 있다.</li>
+<li>복사할 수 없는 부분은 새로운 바이트나 작은 변형 정보로 기록한다.</li>
+<li>구간 위치와 길이, 데이터 크기, 버전과 압축 정보를 차이 파일에 직렬화한다.</li>
+</ol>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>이전 파일: [A B C D E F G H]</span></span>
+<span class="line"><span>새 파일:   [A B X D E F Y H]</span></span>
+<span class="line"><span>차이 개념: 이전에서 A/B 복사 + X 추가 + D/E/F 복사 + Y 추가 + H 복사</span></span></code></pre></div><p>실제 diff는 바이트 수준 매칭과 압축을 사용하며, 구간을 어떻게 찾고 분할할지는 설정과 데이터에 따라 달라진다. 이 그림은 개념도이며 실제 diff 형식을 그대로 나타내지 않는다.</p>
+<h2 id="3-패치-적용-hpatch">3. 패치 적용(hpatch)</h2><p>patch 단계는 이전 데이터와 diff를 입력으로 받아 새 데이터 출력 스트림을 만든다. 차이 파일 헤더에서 이전/신규 데이터 크기와 압축 구간 정보를 읽고, 출력 스트림 크기를 준비한 뒤 복사 구간과 신규 데이터를 쓴다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>old file + diff file + decoder/cache</span></span>
+<span class="line"><span>                  ↓</span></span>
+<span class="line"><span>             patch engine</span></span>
+<span class="line"><span>                  ↓</span></span>
+<span class="line"><span>             new file stream</span></span></code></pre></div><p>압축된 diff를 읽을 때는 해당 압축 형식에 맞는 해제 플러그인이 필요하다. 압축되지 않은 구간과 압축된 구간을 각각 읽는 스트림 뷰를 구성할 수 있다. 캐시는 반복 읽기 비용을 낮추는 보조 계층이다.</p>
+<h2 id="4-오류와-자원-관리">4. 오류와 자원 관리</h2><p>실제 적용 시 입력을 연 뒤 모든 오류 경로에서 닫는지, 출력이 불완전할 때 임시 파일을 어떻게 처리할지, 파일 크기·오프셋 타입이 대용량 파일을 지원하는지 확인한다. diff가 기대한 이전 파일과 맞는지 검증하고, 압축 해제 플러그인과 캐시를 올바르게 해제한다. 잘못된 diff나 손상된 파일을 거부하는 동작도 점검한다.</p>
+<p>운영 환경은 신뢰하는 배포 키로 매니페스트의 서명을 검증한 뒤 패치 결과의 크기와 해시를 매니페스트 기준과 대조한다. 임시 파일의 검증이 끝나면 설치 파일을 교체한다. 파일과 출처를 확인하지 않은 해시를 함께 받으면 둘이 일치하더라도 배포자는 확인할 수 없다.</p>
+<h2 id="실습-버전-업데이트-흐름-설계">실습: 버전 업데이트 흐름 설계</h2><p><code>app-v1.bin</code>과 <code>app-v2.bin</code>이 있을 때 diff를 만들고 사용자 장치에서 v2를 재구성한다.</p>
+<h3 id="풀이">풀이</h3><ol>
+<li>개발 환경에서 v1과 v2를 입력 스트림으로 열고 diff 출력 스트림에 차이를 기록한다.</li>
+<li>배포 장치에서 신뢰하는 키로 배포 매니페스트의 서명을 검증하고, v1과 diff를 매니페스트 기준과 대조한 뒤 임시 출력 파일을 준비한다.</li>
+<li>patch기가 이전 데이터·diff·압축 플러그인을 읽어 임시 v2를 만든다.</li>
+<li>임시 v2의 크기와 해시가 검증된 매니페스트의 값과 일치할 때 설치 파일을 교체한다.</li>
+</ol>
+<h2 id="확인-문제">확인 문제</h2><ol>
+<li><code>readFromPos</code>는 어떤 유연성을 제공하는가?</li>
+<li>diff 파일은 새 파일 전체를 반드시 포함하는가?</li>
+<li>출력 파일 준비 전에 읽어야 할 수 있는 diff 메타데이터는 무엇인가?</li>
+<li>운영 환경에서 패치 성공 후 무엇을 확인하는가?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>내부 위치에만 의존하지 않고 요청한 오프셋부터 읽을 수 있다.</li>
+<li>아니다. 재사용 가능한 이전 구간과 신규 데이터 지시를 담는다.</li>
+<li>새 데이터 크기와 형식·압축 정보다.</li>
+<li>결과의 크기와 무결성을 확인한 뒤 원본을 교체한다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>입력 스트림</strong>: 위치와 길이를 받아 데이터를 읽는 추상 인터페이스.</li>
+<li><strong>차이 파일</strong>: 이전 데이터로부터 새 버전을 만들 지시와 신규 데이터를 담은 파일.</li>
+<li><strong>커버 구간</strong>: 새 데이터의 일정 범위를 재구성하는 데 참조하는 이전 데이터 구간. 바이트가 동일한 경우 복사할 수 있고, 차이가 담긴 경우 이전 구간과 차이 정보를 함께 적용한다.</li>
+<li><strong>직렬화</strong>: 알고리즘 결과를 저장·전송 가능한 바이트 형식으로 기록하는 것.</li>
+<li><strong>캐시 클립</strong>: 스트림 일부를 버퍼링하거나 압축 해제와 함께 읽는 보조 구성.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154146296">HDiffPatch: 流式输入输出</a> — 스트림 인터페이스와 파일 단위 분할 읽기를 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154147779">HDiffPatch: 差异算法 hdiff</a> — 구간 매칭, 차이 직렬화와 압축 흐름을 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154148405">HDiffPatch: 补丁算法 hpatch</a> — 헤더, 압축 구간과 patch 복원 절차를 직접 읽었다.</li>
+<li>코드 구조는 설명용이며 실제 API 사용 시 저장소의 해당 버전 문서를 확인한다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../linear-algebra-and-frequency-intuition/">← 이전 글<span>행렬과 주파수 영역: 짧은 선형대수 입문 노트</span></a><a href="../game-modification-history/">다음 글 →<span>게임 실행 전후 데이터 변경 장치의 역사와 구조적 쟁점</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-스트림-i-o-파일-전체를-메모리에-올리지-않기">1. 스트림 I/O: 파일 전체를 메모리에 올리지 않기</a><a href="#2-차이-생성-hdiff">2. 차이 생성(hdiff)</a><a href="#3-패치-적용-hpatch">3. 패치 적용(hpatch)</a><a href="#4-오류와-자원-관리">4. 오류와 자원 관리</a><a href="#실습-버전-업데이트-흐름-설계">실습: 버전 업데이트 흐름 설계</a><a href="#확인-문제">확인 문제</a><a href="#용어-정리">용어 정리</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

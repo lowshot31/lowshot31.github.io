@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bat CLI 렌더링 파이프라인: 입력에서 터미널 출력까지 | X-Plore 학습실</title><meta name="description" content="입력 수집, 설정, 문법 매핑, 줄 범위, 장식 렌더러, 출력 핸들의 역할을 한 흐름으로 본다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/bat-cli-rendering-pipeline/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>bat CLI 렌더링 파이프라인: 입력에서 터미널 출력까지</h1><p>입력 수집, 설정, 문법 매핑, 줄 범위, 장식 렌더러, 출력 핸들의 역할을 한 흐름으로 본다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>bat은 파일을 받아 구문을 식별하고 색·줄 번호·Git 표시를 적용해 터미널이나 pager로 보낸다. 본문에서 확인한 모듈을 파이프라인 관점으로 묶으면 파일 보기 기능도 입력, 정책, 변환, 출력이 분리된 응용 프로그램이라는 점이 드러난다.</p>
+<h2 id="처리-흐름">처리 흐름</h2><ol>
+<li><strong>Controller</strong>가 작업 순서를 조정하고 오류를 정리한다.</li>
+<li><strong>Input</strong>은 파일, 표준 입력, 바이트 문자열 등 내용 출처를 나타낸다.</li>
+<li><strong>Config</strong>는 테마, 줄 번호, pager 등 표시 정책을 담는다.</li>
+<li><strong>SyntaxMapping</strong>은 경로·파일명·확장자·첫 줄 같은 단서로 문법을 선택한다. 프로젝트 규칙과 내장 규칙이 충돌하면 우선순위를 분명히 해야 한다.</li>
+<li><strong>LineRanges</strong>는 출력에서 숨길 행 또는 강조할 행 범위를 계산한다.</li>
+<li><strong>Printer</strong>는 하이라이터, 색, 탭 확장, 비인쇄 문자, 줄 번호, Git 변경 표시를 조합한다.</li>
+<li><strong>OutputType/OutputHandle</strong>은 표준 출력, pager, 메모리 버퍼 중 전달 대상을 관리한다.</li>
+</ol>
+<p>SimplePrinter는 원문 행을 내보내는 단순 경로이고 InteractivePrinter는 장식·하이라이트를 포함한 경로다. 표현 로직과 출력 목적지를 분리하면 화면 출력뿐 아니라 라이브러리의 문자열 캡처도 같은 처리 단계를 재사용할 수 있다.</p>
+<h2 id="worked-example-일부-행을-라이브러리에서-표시하기">worked example: 일부 행을 라이브러리에서 표시하기</h2><div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>use bat::PrettyPrinter;</span></span>
+<span class="line"><span>use std::path::Path;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>fn main() {</span></span>
+<span class="line"><span>    PrettyPrinter::new()</span></span>
+<span class="line"><span>        .input_file(Path::new("src/main.rs"))</span></span>
+<span class="line"><span>        .line_ranges("20:35")</span></span>
+<span class="line"><span>        .print()</span></span>
+<span class="line"><span>        .expect("render failed");</span></span>
+<span class="line"><span>}</span></span></code></pre></div><p>위 API는 실제 crate 버전과 기능에 따라 달라질 수 있으므로, 컴파일 시 사용하는 bat 문서와 맞춘다. 큰 파일에서는 범위 필터링으로 불필요한 화면 출력을 줄일 수 있다. 파일 경로 규칙, 언어 매핑, 색 테마는 렌더러 입력 정책으로 따로 검증한다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>확장자가 없는 Dockerfile에 올바른 구문 색을 주려면 어디를 바꾸는가? 렌더러 색상 자체가 아니라 파일명/경로를 문법으로 연결하는 SyntaxMapping 규칙을 조정한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>Controller</strong>: 입력부터 렌더링과 출력까지 순서를 조정하는 구성요소.</li>
+<li><strong>SyntaxMapping</strong>: 파일 단서와 구문 정의 사이의 매핑 규칙.</li>
+<li><strong>LineRanges</strong>: 화면에 표시하거나 강조할 행 구간의 집합.</li>
+<li><strong>Pager</strong>: 긴 터미널 출력을 검색·스크롤하도록 보여 주는 프로그램.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../distributed-transactions/">← 이전 글<span>서비스 경계를 넘는 트랜잭션 설계</span></a><a href="../sam2-image-encoder/">다음 글 →<span>SAM2 이미지 인코더: Hiera 다중 스케일과 FPN Neck</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#처리-흐름">처리 흐름</a><a href="#worked-example-일부-행을-라이브러리에서-표시하기">worked example: 일부 행을 라이브러리에서 표시하기</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

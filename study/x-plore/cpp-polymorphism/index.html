@@ -1,0 +1,122 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ 런타임 다형성: virtual, override, 추상 클래스 | X-Plore 학습실</title><meta name="description" content="C++ 런타임 다형성: virtual, override, 추상 클래스의 개념과 예제를 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-polymorphism/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>C++ 런타임 다형성: virtual, override, 추상 클래스</h1><p>C++ 런타임 다형성: virtual, override, 추상 클래스의 개념과 예제를 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="학습-목표">학습 목표</h2><p>기반 클래스 인터페이스로 여러 파생 객체를 다루는 런타임 다형성을 구현한다. <code>virtual</code> 재정의의 조건과 <code>override</code>·<code>final</code>의 역할을 구분하고, 오버로딩·재정의·이름 숨김을 비교한다. vtable 설명은 구현 모델로 이해하고, C++ 표준이 보장하지 않는 객체 메모리 구조에 기대지 않는다.</p>
+<h2 id="1-한-인터페이스-서로-다른-동작">1. 한 인터페이스, 서로 다른 동작</h2><p>예를 들어 요금 계산은 사람 종류마다 달라질 수 있다. 호출하는 쪽은 <code>Person</code> 인터페이스만 알고, 실제 객체 타입에 따라 요금 구현을 선택한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;iostream></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Person</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ~Person</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> default</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#D73A49;--shiki-dark:#F97583"> int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ticket_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Student</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> : Person {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ticket_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> override</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 5000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> print_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Person</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> person</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> person.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">ticket_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    Person</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> adult;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    Student</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> student;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    print_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(adult);</span><span style="color:#6A737D;--shiki-dark:#6A737D">   // 10000</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    print_price</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(student);</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // 5000</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>가상 함수를 호출할 때 실제 객체의 타입에 맞는 최종 재정의가 선택된다. 위 예제는 같은 <code>Person&amp;</code> 인터페이스에서 실제 <code>Person</code>과 <code>Student</code>가 서로 다른 구현을 실행하는 모습을 보여준다. 파생 클래스가 따로 재정의하지 않으면 상속한 가상 구현을 쓴다.</p>
+<p>값으로 기반 타입을 받으면 파생 부분이 잘리는 객체 슬라이싱이 생길 수 있다. 다형 객체는 참조·포인터로 전달한다.</p>
+<h2 id="2-재정의와-override-final">2. 재정의와 override/final</h2><p>재정의는 파생 클래스가 기반 클래스의 가상 함수를 같은 함수 시그니처로 다시 구현하는 것이다. 기반 함수에 <code>virtual</code>을 선언하면 파생 클래스 함수는 <code>virtual</code>을 다시 쓰지 않아도 가상 함수지만, 명확성을 위해 <code>override</code>를 쓰는 편이 좋다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Shape</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#D73A49;--shiki-dark:#F97583"> double</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> area</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#D73A49;--shiki-dark:#F97583"> void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> render</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ~Shape</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> default</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Circle</span><span style="color:#D73A49;--shiki-dark:#F97583"> final</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> : Shape {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> radius </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    double</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> area</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> override</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 3.14159</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> radius </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> radius; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> render</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> override</span><span style="color:#D73A49;--shiki-dark:#F97583"> final</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><ul>
+<li><code>override</code>는 기반 클래스의 가상 함수를 실제로 재정의하는지 컴파일러가 검사하게 한다. <code>const</code> 누락이나 매개변수 차이처럼 의도치 않은 시그니처 차이를 발견한다.</li>
+<li><code>final</code>을 가상 함수에 붙이면 더 아래 파생 클래스가 그 함수를 재정의할 수 없다. 클래스에 <code>final</code>을 붙이면 그 클래스를 상속할 수 없다.</li>
+<li>공변 반환은 제한된 예외다. 기반 함수가 기반 클래스 포인터·참조를 반환할 때, 파생 함수는 호환되는 파생 클래스 포인터·참조를 반환할 수 있다.</li>
+</ul>
+<h2 id="3-오버로딩-재정의-이름-숨김">3. 오버로딩·재정의·이름 숨김</h2><table>
+<thead>
+<tr>
+<th>개념</th>
+<th>결정 기준</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>오버로딩(overload)</td>
+<td>같은 이름, 다른 매개변수 목록. 한 스코프의 호출 인자로 선택</td>
+<td><code>draw(int)</code>, <code>draw(double)</code></td>
+</tr>
+<tr>
+<td>재정의(override)</td>
+<td>기반 가상 함수의 인터페이스를 파생 클래스가 다시 구현</td>
+<td><code>Shape::area()</code>와 <code>Circle::area()</code></td>
+</tr>
+<tr>
+<td>이름 숨김(name hiding)</td>
+<td>파생 클래스에 같은 이름이 선언되어 기반 이름 검색을 가림</td>
+<td>기반 <code>f(int)</code>, 파생 <code>f(std::string)</code> 선언 시 기반 <code>f(int)</code> 이름이 가려짐</td>
+</tr>
+</tbody></table>
+<p>이름이 같다고 자동으로 재정의되는 것은 아니다. 재정의가 의도라면 <code>override</code>를 붙여 컴파일러 검사를 받는다. 파생 클래스의 오버로드 집합에서 기반 오버로드까지 함께 노출하려면 <code>using Base::f;</code>를 검토한다.</p>
+<h2 id="4-추상-클래스와-인터페이스">4. 추상 클래스와 인터페이스</h2><p>순수 가상 함수(<code>= 0</code>)가 하나 이상 있는 클래스는 추상 클래스이며 직접 객체를 만들 수 없다. 파생 클래스가 모든 순수 가상 함수를 구현하면 구체 객체를 만들 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Storage</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ~Storage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> default</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#D73A49;--shiki-dark:#F97583"> void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> save</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> key</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> MemoryStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> : Storage {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> save</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">override</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // 메모리 저장 구현</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> persist</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Storage</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> storage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    storage.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">save</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"user:42"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"민지"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>이 구조는 사용 코드와 세부 구현을 분리한다. 파일 저장소·메모리 저장소처럼 구현을 갈아 끼우는 테스트에서도 유용하다. 다만 작은 데이터 변환에 불필요한 상속 계층을 만들 필요는 없다. 상속은 타입 간 “is-a” 관계와 행동 대체 가능성이 있을 때 선택한다.</p>
+<h2 id="5-가상-소멸자">5. 가상 소멸자</h2><p>기반 클래스 포인터로 파생 객체를 삭제할 수 있다면 기반 클래스 소멸자를 가상으로 둔다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Interface</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ~Interface</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> default</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    virtual</span><span style="color:#D73A49;--shiki-dark:#F97583"> void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> run</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><p>일반 <code>delete</code>에서 파생 객체를 가리키는 기반 포인터를 삭제할 때 기반 소멸자가 비가상이면 동작이 정의되지 않는다. 다형적 삭제를 지원하는 인터페이스에는 공개 가상 소멸자를 둔다. 다형적 삭제가 계약에 없다면 보호된 비가상 소멸자로 해당 사용을 막을 수 있다.</p>
+<h2 id="6-vtable은-표준-문법이-아닌-구현-모델">6. vtable은 표준 문법이 아닌 구현 모델</h2><p>컴파일러는 보통 가상 호출을 구현할 때 클래스별 가상 함수 테이블(vtable)과 객체의 가상 테이블 포인터(vptr) 같은 기법을 사용한다. 기반 참조를 통해 호출하면 실제 객체 타입에 맞는 함수를 찾는다는 설명에 유용하다.</p>
+<p>하지만 C++ 표준은 <code>vtable</code>·<code>vptr</code>의 존재, 객체 안에서의 위치, 여러 상속에서의 테이블 수·함수 순서를 규정하지 않는다. 컴파일러·ABI가 달라지면 배치가 바뀔 수 있다. 원문에 나온 정수 포인터 캐스팅으로 메모리를 읽고 함수 포인터를 직접 호출하는 코드는 이식성이 없고 정의되지 않은 동작을 일으킬 수 있어 실제 프로그램에 사용하지 않는다.</p>
+<p>다중 상속에서는 여러 기반 클래스 부분을 갖게 되고 ABI 구현은 이를 반영해 포인터 조정이나 가상 호출 보정 코드를 사용할 수 있다. 이를 “모든 파생 객체는 반드시 가상 테이블을 정확히 N개 가진다”처럼 표준 규칙으로 외우지 않는다. 설계 면에서는 다중 상속이 여러 역할 인터페이스를 결합하는 데 필요한지, 또는 합성·위임으로 단순화할 수 있는지를 판단한다.</p>
+<p>다이아몬드 상속은 같은 기반 클래스를 두 경로로 상속할 때 기반 객체가 중복될 수 있다. 가상 상속은 공유 기반 부분을 하나로 만들 수 있지만 초기화 규칙과 객체 레이아웃이 복잡해진다. 필요성이 분명하지 않으면 상속 구조를 단순하게 유지한다.</p>
+<h2 id="실습-과제">실습 과제</h2><ol>
+<li><code>DiscountPolicy</code> 추상 클래스를 정의하고 <code>RegularPolicy</code>, <code>StudentPolicy</code>를 구현한다.</li>
+<li><code>apply(const DiscountPolicy&amp;)</code> 함수에서 할인 계산을 호출하고, 실제 타입에 따라 결과가 달라지는지 확인한다.</li>
+<li>파생 클래스 재정의 함수에 일부러 <code>const</code>를 빼고 <code>override</code>를 남겨 컴파일러가 오류를 찾는지 확인한다.</li>
+<li>공개 가상 소멸자가 있는 기반 포인터로 파생 객체를 삭제하고 파생 소멸자 다음에 기반 소멸자가 호출되는지 확인한다. 기반 소멸자가 비가상인 경우에는 코드만 읽고 왜 동작을 예측할 수 없는지 설명한다.</li>
+<li>기반의 <code>f(int)</code>와 파생의 <code>f(std::string)</code>이 재정의가 아니라 이름 숨김인 이유를 설명한다.</li>
+</ol>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>위 예제에서 <code>print_price(student)</code>가 5,000을 출력하는 이유는?</li>
+<li><code>override</code>가 코드 리뷰보다 먼저 찾아 주는 오류 유형은?</li>
+<li>기반 가상 함수 <code>A* clone()</code>을 파생 <code>B</code>가 <code>B* clone()</code>으로 바꿀 수 있는 제한된 규칙의 이름은?</li>
+<li>기반 함수가 가상이 아닌데 파생 클래스가 같은 이름 함수를 선언하면 무슨 관계인가?</li>
+<li>왜 vtable의 특정 바이트 위치를 직접 읽는 코드를 제품 로직에 두면 안 되는가?</li>
+</ol>
+<h3 id="답">답</h3><ol>
+<li><code>Person&amp;</code>로 받은 실제 객체가 <code>Student</code>이므로 재정의한 <code>Student::ticket_price()</code>가 호출된다.</li>
+<li>함수 시그니처가 맞지 않아 실제 재정의가 되지 않는 실수를 잡는다.</li>
+<li>공변 반환(covariant return).</li>
+<li>이름 숨김이다. 해당 호출은 기반 포인터/참조의 정적 타입에 따라 기반 함수를 선택할 수 있다.</li>
+<li>vtable 레이아웃은 표준 보장이 아닌 ABI 구현 세부사항이고, 임의 캐스팅·호출은 정의되지 않은 동작을 낼 수 있다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><ul>
+<li><strong>가상 함수</strong>: 기반 인터페이스에서 동적 디스패치를 가능하게 하는 멤버 함수.</li>
+<li><strong>재정의(override)</strong>: 파생 구현으로 기반 가상 함수를 대체.</li>
+<li><strong>동적 바인딩</strong>: 실행 중 실제 객체 타입으로 호출할 함수를 결정.</li>
+<li><strong>추상 클래스</strong>: 순수 가상 함수가 있어 직접 인스턴스화할 수 없는 클래스.</li>
+<li><strong>객체 슬라이싱</strong>: 파생 객체를 기반 객체 값으로 복사할 때 파생 부분이 잘리는 현상.</li>
+<li><strong>ABI</strong>: 컴파일된 객체와 호출 규약이 바이너리 수준에서 호환되기 위한 규칙.</li>
+</ul>
+<h2 id="원문-근거">원문 근거</h2><ul>
+<li>X-Plore 자원 425: <a href="https://lvynote.blog.csdn.net/article/details/141927700">C++#28 다형성, 가상 함수 테이블, 추상 클래스</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../dji-sdk-telemetry-vision/">← 이전 글<span>DJI SDK의 실시간 텔레메트리와 영상 스트림</span></a><a href="../virtual-machines-containers-emulation/">다음 글 →<span>가상 머신·컨테이너·에뮬레이터: 격리와 추상화의 비용</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-한-인터페이스-서로-다른-동작">1. 한 인터페이스, 서로 다른 동작</a><a href="#2-재정의와-override-final">2. 재정의와 override/final</a><a href="#3-오버로딩-재정의-이름-숨김">3. 오버로딩·재정의·이름 숨김</a><a href="#4-추상-클래스와-인터페이스">4. 추상 클래스와 인터페이스</a><a href="#5-가상-소멸자">5. 가상 소멸자</a><a href="#6-vtable은-표준-문법이-아닌-구현-모델">6. vtable은 표준 문법이 아닌 구현 모델</a><a href="#실습-과제">실습 과제</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-근거">원문 근거</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

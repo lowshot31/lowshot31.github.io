@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPC와 Protocol Buffers: 계약·직렬화·비동기 네트워크 | X-Plore 학습실</title><meta name="description" content="원격 호출을 이루는 직렬화·전송·서비스 발견을 구분하고 Protobuf 필드 호환성을 설계한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/rpc-and-protobuf-wire-format/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>RPC와 Protocol Buffers: 계약·직렬화·비동기 네트워크</h1><p>원격 호출을 이루는 직렬화·전송·서비스 발견을 구분하고 Protobuf 필드 호환성을 설계한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>RPC(Remote Procedure Call)는 원격 서비스 기능을 로컬 함수 호출처럼 보이게 하는 추상화다. 실제로는 요청 계약, 직렬화, 네트워크 연결, 서버 실행, 오류/타임아웃 처리, 응답 직렬화가 필요하다. JSON은 사람이 읽기 쉽고 디버깅에 편리하며, Protobuf는 <code>.proto</code> 계약과 생성 코드를 사용해 작고 빠른 이진 메시지를 제공한다.</p>
+<h2 id="proto-계약과-필드-번호"><code>.proto</code> 계약과 필드 번호</h2><div class="code-block"><div class="code-toolbar"><span>proto</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">syntax</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "proto3"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">package</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> contacts</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">message</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Person</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> name </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  int32</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> age </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>protoc</code>는 정의에서 언어별 메시지 코드를 만든다. 필드 이름은 코드 가독성에 쓰이고, 필드 번호는 wire format에서 식별자로 사용된다. 배포 후 이미 사용한 번호의 의미를 바꾸거나 재사용하면 이전/새 클라이언트가 데이터를 잘못 해석한다. 제거한 필드 번호는 <code>reserved</code>로 보존한다. 자주 등장하는 필드에는 1–15번이 적은 tag 바이트로 표현된다.</p>
+<h2 id="varint와-zigzag">Varint와 ZigZag</h2><p>Varint는 7비트씩 데이터를 싣고 최상위 비트로 뒤 바이트 여부를 표시한다. 작은 양수는 적은 바이트를 쓴다. 일반 <code>int32</code>의 음수는 큰 값처럼 인코딩될 수 있어 비음수/음수 폭이 섞이면 <code>sint32</code>의 ZigZag 변환이 효율적이다. <code>fixed32/fixed64</code>는 늘 같은 폭이어서 값 크기와 관계 없이 공간이 필요하지만, 큰 정수에서는 Varint보다 효율적일 수 있다.</p>
+<p>RPC 프로젝트의 다른 기반으로는 이벤트 루프 기반 TCP 라이브러리, 버퍼, 콜백이 있다. 콜백은 네트워크 라이브러리가 연결/메시지 이벤트를 알리고, 애플리케이션은 해당 시점에 업무 처리를 수행하게 해 연결 로직과 비즈니스 로직을 분리한다. 동기/콜백/퓨처 방식의 호출은 실패 전파·수명·타임아웃 계약도 서로 명시해야 한다.</p>
+<p>서비스 발견은 접속할 위치를 얻는 단계다. 예를 들어 클라이언트는 논리적 이름 <code>contacts</code>를 서비스 레지스트리 또는 DNS에서 풀어 접속할 엔드포인트를 얻는다. 그다음 메시지를 직렬화해 선택한 연결로 전송한다.</p>
+<h2 id="실습-바이트와-스키마-맞춰-보기">실습 · 바이트와 스키마 맞춰 보기</h2><p>위에서 정의한 학습용 <code>Person</code>에 이름 <code>Ada</code>와 나이 <code>130</code>을 넣어 보자. 한 가지 가능한 wire 형식은 <code>0A 03 41 64 61 10 82 01</code>이다. 필드의 직렬화 순서는 구현에 따라 달라질 수 있다. <a href="https://protobuf.dev/programming-guides/encoding/">Protobuf 인코딩 문서</a></p>
+<table>
+<thead>
+<tr>
+<th>바이트</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0A</code></td>
+<td>필드 1, 길이 구분형 wire type 2의 태그</td>
+</tr>
+<tr>
+<td><code>03 41 64 61</code></td>
+<td>길이 3과 UTF-8 문자열 <code>Ada</code></td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>필드 2, Varint wire type 0의 태그</td>
+</tr>
+<tr>
+<td><code>82 01</code></td>
+<td>숫자 <code>2 + 128 = 130</code>. <code>82</code>의 최상위 비트가 다음 바이트를 알림</td>
+</tr>
+</tbody></table>
+<h2 id="연습과-답">연습과 답</h2><ol>
+<li><code>Person.age</code>를 제거하고 <code>string nickname</code>을 추가한다면 번호 2를 그대로 쓸 수 있을까?</li>
+<li><code>age</code>가 25인 경우 <code>10</code> 뒤에 어떤 바이트를 기록하는가?</li>
+</ol>
+<p>1번은 <code>reserved 2;</code>로 기존 번호를 예약하고 <code>string nickname = 3;</code>처럼 사용하지 않았던 번호를 준다. 기존 이름도 재사용하지 않으려면 <code>reserved &quot;age&quot;;</code>로 별도 예약한다. 새 코드가 이전 메시지를 읽는 경우와 이전 코드가 새 메시지를 읽는 경우를 각각 시험한다. 2번은 25가 7비트로 표현되므로 16진수 <code>19</code> 한 바이트다. <a href="https://protobuf.dev/programming-guides/proto3/#deleting">Protobuf 필드 삭제 안내</a></p>
+<blockquote>
+<p>설치 경로와 패키지 명령은 원문 작성 당시 버전에 의존한다. 현재 환경에 설치할 때는 공식 Protobuf 배포/빌드 지침과 사용 중인 OS·컴파일러 버전을 확인한다.</p>
+</blockquote>
+<h2 id="원문-출처와-범위">원문 출처와 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/145249496">145249496 — RPC 실습 환경과 네트워크 콜백</a> — 본문 확인. 네트워크 콜백 구조를 참고했다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/146570726">146570726 — Protobuf 이진 인코딩과 JSON 비교</a> — 본문 확인. Varint와 ZigZag 구분을 정리했다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/146535600">146535600 — 메시지 정의와 필드</a> — 본문 확인. 필드 번호와 스키마 설명에 반영했다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/145799287">145799287 — Protobuf 소개와 환경 설치</a> — 본문 확인. 설치 환경은 현재 공식 문서로 확인한다. <code>Person</code> 계약과 16진수 바이트 예제는 이 장에서 새로 구성했다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../muduo-reactor-event-loop/">← 이전 글<span>muduo Reactor 기초: EventLoop, Channel, Poller</span></a><a href="../video-generation-data-model-and-llm-integration/">다음 글 →<span>AI 영상 생성 흐름의 데이터 모델과 LLM 연결</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#proto-계약과-필드-번호"><code>.proto</code> 계약과 필드 번호</a><a href="#varint와-zigzag">Varint와 ZigZag</a><a href="#실습-바이트와-스키마-맞춰-보기">실습 · 바이트와 스키마 맞춰 보기</a><a href="#연습과-답">연습과 답</a><a href="#원문-출처와-범위">원문 출처와 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

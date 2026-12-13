@@ -12,7 +12,18 @@ assert.equal(data.categories.reduce((n,c)=>n+c.count,0),1438);
 assert.ok(data.resources.find(r=>r.id==='149418311').categories.includes('c0'),'Malformed upstream multiline link must retain LLM membership');
 const domIds=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(domIds).size,domIds.length);
 for(const match of html.matchAll(/href="#([^"]+)"/g))assert.ok(domIds.includes(match[1]),'Broken anchor '+match[1]);
-assert.equal([...html.matchAll(/data-resource="/g)].length,929);
+const rows=[...html.matchAll(/<li class="resource" data-resource="(\d+)"[^>]*>([\s\S]*?)<\/li>/g)];
+assert.deepEqual(rows.map(row=>row[1]),data.resources.map(resource=>resource.id),'Resource IDs must match the catalog in order');
+const chapterPaths=new Set();
+for(const [,id,row] of rows){
+ const links=[...row.matchAll(/<a class="resource-chapter" href="\.\/([a-z0-9-]+)\/"/g)];
+ assert.ok(links.length,'No internal chapter for '+id);
+ for(const [,stage] of links)chapterPaths.add(stage);
+}
+await Promise.all([...chapterPaths].map(async stage=>{
+ const article=await readFile(new URL('../study/x-plore/'+stage+'/index.html',import.meta.url),'utf8');
+ assert.ok(article.includes('class="book-prose"'),'Empty or invalid study chapter '+stage);
+}));
 for(const stage of stages){assert.ok(domIds.includes(stage.id));for(const [id]of stage.resources)assert.ok(data.resources.some(r=>r.id===id));}
 if(process.argv[2]){
  const original=(await readFile(process.argv[2],'utf8')).split('# Map')[1];const blocks=original.split(/^### /m).slice(1);
@@ -21,4 +32,4 @@ if(process.argv[2]){
  for(const [i,block]of blocks.entries()){const links=[...block.matchAll(/https:\/\/lvynote\.blog\.csdn\.net\/article\/details\/\d+/g)].map(m=>m[0]);assert.equal(links.length,data.categories[i].count);for(const url of links){urls.add(url);assert.ok(data.resources.find(r=>r.url===url)?.categories.includes('c'+i));}count+=links.length;}
  assert.equal(count,1438);assert.equal(urls.size,929);console.log('Pinned upstream snapshot reconciled, including malformed multiline RAG link.');
 }
-console.log('PASS: 82 categories, 1,438 memberships, 929 unique resources, 8 stages, internal anchors and selected readings.');
+console.log(`PASS: 82 categories, 1,438 memberships, all 929 resources linked to ${chapterPaths.size} internal study chapters, 8 stages and internal anchors.`);

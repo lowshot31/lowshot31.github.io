@@ -1,0 +1,195 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검색 트리와 연관 컨테이너: BST에서 AVL·map·set까지 | X-Plore 학습실</title><meta name="description" content="이진 검색 트리의 삽입·삭제를 익힌 뒤 AVL 회전과 set·map 인터페이스로 연결한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-search-trees-and-associative-containers/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>검색 트리와 연관 컨테이너: BST에서 AVL·map·set까지</h1><p>이진 검색 트리의 삽입·삭제를 익힌 뒤 AVL 회전과 set·map 인터페이스로 연결한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>배열에서 값을 찾으려면 모든 원소를 훑을 수 있지만, 키를 기준으로 탐색 경로를 매번 절반씩 줄이면 비교 횟수를 크게 줄일 수 있습니다. 이 장은 그 출발점인 이진 검색 트리(BST), 삽입 후 높이를 보정하는 AVL 트리, 그리고 실무에서 직접 트리를 구현하지 않고 사용하는 <code>set</code>과 <code>map</code>의 인터페이스를 함께 다룹니다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>BST의 순서 규칙으로 삽입·검색 경로를 결정한다.</li>
+<li>노드 삭제의 세 경우와 중위 후계자 교체를 설명한다.</li>
+<li>입력 순서에 따라 BST가 O(N)으로 퇴화할 수 있음을 이해한다.</li>
+<li>AVL 균형 인자와 LL·RR·LR·RL 회전 방향을 판별한다.</li>
+<li><code>set</code>·<code>multiset</code>, <code>map</code>·<code>multimap</code>의 중복 키 정책을 선택한다.</li>
+<li><code>find</code>, <code>count</code>, <code>lower_bound</code>, <code>upper_bound</code>, <code>equal_range</code>를 사용한다.</li>
+</ul>
+<h2 id="1-이진-검색-트리-비교-결과가-다음-경로를-고른다">1. 이진 검색 트리: 비교 결과가 다음 경로를 고른다</h2><p>BST는 각 노드에서 왼쪽 서브트리의 키가 현재 키보다 작고 오른쪽 서브트리의 키가 더 큰 구조입니다. 같은 키를 거부하는 구현이라면 키는 트리 안에서 유일합니다. 이 규칙 때문에 찾는 키가 현재보다 작으면 왼쪽, 크면 오른쪽만 탐색하면 됩니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>        8</span></span>
+<span class="line"><span>      /   \</span></span>
+<span class="line"><span>     3     10</span></span>
+<span class="line"><span>    / \      \</span></span>
+<span class="line"><span>   1   6      14</span></span>
+<span class="line"><span>      / \    /</span></span>
+<span class="line"><span>     4   7  13</span></span></code></pre></div><p>중위 순회(왼쪽, 노드, 오른쪽)는 키를 오름차순으로 출력합니다. 이 성질은 트리의 정렬 규칙이 제대로 유지되는지 확인하는 간단한 검사 방법입니다.</p>
+<h3 id="검색과-삽입">검색과 삽입</h3><p>검색은 루트에서 시작해 비교에 따라 한쪽 자식으로 이동합니다. 삽입도 같은 경로를 따라가서 빈 자리를 찾고, 마지막으로 방문한 노드(<code>parent</code>)에 새 노드를 연결합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">template</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">class</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">class</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Key</span><span style="color:#24292E;--shiki-dark:#E1E4E8">></span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> find_node</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> root</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Key</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> key</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    Node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cur </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> root;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    while</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (cur </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> nullptr</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (key </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cur->key) cur </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cur->left;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (cur->key </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> key) cur </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cur->right;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        else</span><span style="color:#D73A49;--shiki-dark:#F97583"> return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cur;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> nullptr</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>원문의 기본 구현은 <code>&lt;</code>와 <code>&gt;</code>로 비교합니다. 일반 템플릿 컨테이너 관점에서는 사용자 정의 키에 “작다”의 일관된 규칙을 요구하는 방식이 더 확장하기 쉽습니다. <code>std::map</code>도 비교 함수가 정하는 순서에 따라 키를 정렬합니다.</p>
+<p>시간 비용은 트리 높이 <code>h</code>에 비례합니다. 균형이 잘 잡힌 트리에서는 O(log N)을 기대하지만, <code>1, 2, 3, 4, 5</code>처럼 정렬된 순서로 삽입하면 한쪽으로만 자라 높이가 N에 가까워질 수 있어 검색·삽입·삭제가 O(N)이 됩니다. “트리니까 항상 로그 시간”이라고 생각하면 안 됩니다.</p>
+<h3 id="삭제의-세-가지-경우">삭제의 세 가지 경우</h3><ol>
+<li><strong>자식이 없는 노드:</strong> 부모의 해당 자식 포인터를 <code>nullptr</code>로 바꾸고 노드를 제거합니다. 트리의 유일한 루트라면 루트 포인터를 <code>nullptr</code>로 바꿉니다.</li>
+<li><strong>자식이 하나인 노드:</strong> 부모가 그 자식 노드를 직접 가리키게 연결을 건너뜁니다. 삭제 대상이 루트라면 루트 포인터를 자식으로 바꿉니다.</li>
+<li><strong>자식이 둘인 노드:</strong> 왼쪽 서브트리에서 가장 큰 키(중위 선행자) 또는 오른쪽 서브트리에서 가장 작은 키(중위 후계자)를 찾아 키를 교환한 뒤, 그 대체 노드를 제거합니다. 대체 노드는 최대 한 자식만 갖기 때문에 단순한 경우로 바뀝니다.</li>
+</ol>
+<p>포인터를 다시 연결할 때 부모가 루트인지, 삭제 대상이 부모의 왼쪽과 오른쪽 중 어디에 있었는지를 빠뜨리지 마세요. 직접 구현한 트리는 복사·대입·소멸자의 소유권 처리도 필요합니다. 학습용 코드에서 <code>new</code>를 사용했다면, 실제 코드에서는 표준 컨테이너나 스마트 포인터로 소유권을 관리하는 방법을 우선 검토해야 합니다.</p>
+<h2 id="2-avl-트리-삽입으로-달라진-높이를-위로-반영하기">2. AVL 트리: 삽입으로 달라진 높이를 위로 반영하기</h2><p>AVL 트리는 BST의 순서를 유지하면서 모든 노드에서 왼쪽·오른쪽 서브트리 높이 차이가 1을 넘지 않도록 회전합니다. 원문은 균형 인자를 <code>오른쪽 높이 - 왼쪽 높이</code>로 정의해 각 노드 값이 -1, 0, 1 범위여야 한다고 둡니다. 다른 자료는 부호 정의를 반대로 쓸 수 있으므로, 먼저 정의를 확인한 뒤 공식과 회전 사례를 적용해야 합니다.</p>
+<p>새 노드를 BST 규칙으로 삽입한 뒤, 부모에서 조상 방향으로 균형 인자를 업데이트합니다.</p>
+<ul>
+<li>균형 인자가 0이 되면 양쪽 높이가 같아져 해당 서브트리 높이가 더 변하지 않았으므로 위쪽 갱신을 멈출 수 있습니다.</li>
+<li>균형 인자가 +1 또는 -1이면 한쪽이 한 층 높아졌습니다. 상위 조상에도 변화가 전해질 수 있어 계속 올라갑니다.</li>
+<li>+2 또는 -2가 되면 균형이 깨졌으므로 해당 서브트리에서 회전합니다.</li>
+</ul>
+<h3 id="네-가지-회전-유형">네 가지 회전 유형</h3><table>
+<thead>
+<tr>
+<th>삽입 모양</th>
+<th>과도하게 높아진 경로</th>
+<th>조정</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LL</td>
+<td>불균형 노드의 왼쪽 자식 왼쪽</td>
+<td>오른쪽 단회전</td>
+</tr>
+<tr>
+<td>RR</td>
+<td>불균형 노드의 오른쪽 자식 오른쪽</td>
+<td>왼쪽 단회전</td>
+</tr>
+<tr>
+<td>LR</td>
+<td>왼쪽 자식의 오른쪽</td>
+<td>왼쪽 자식 왼쪽 회전 후 오른쪽 단회전</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>오른쪽 자식의 왼쪽</td>
+<td>오른쪽 자식 오른쪽 회전 후 왼쪽 단회전</td>
+</tr>
+</tbody></table>
+<p>단회전은 부모·자식·중간 서브트리 링크를 재배치해 BST의 중위 순서를 보존합니다. 부모 포인터가 있는 구현은 자식 링크뿐 아니라 모든 <code>_parent</code> 포인터와 루트 포인터도 함께 갱신해야 합니다. 이 포인터 하나를 빼먹으면 순회 결과가 얼핏 맞아도 이후 상향 갱신이나 회전에서 트리 구조가 깨질 수 있습니다.</p>
+<p>이중 회전은 두 단회전을 이어 실행하지만, 회전 전 가운데 노드의 균형 인자에 따라 세 노드의 최종 균형 인자를 달리 계산합니다. 이를 암기식으로 붙이기보다 회전 후 각 노드의 왼쪽·오른쪽 높이를 그려 확인해야 합니다.</p>
+<p>아래는 회전 방향을 가르는 삽입 예입니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>삽입 30, 20, 10  → LL → 30에서 오른쪽 단회전 → 루트 20</span></span>
+<span class="line"><span>삽입 10, 20, 30  → RR → 10에서 왼쪽 단회전 → 루트 20</span></span>
+<span class="line"><span>삽입 30, 10, 20  → LR → 10에서 왼쪽, 30에서 오른쪽 회전 → 루트 20</span></span>
+<span class="line"><span>삽입 10, 30, 20  → RL → 30에서 오른쪽, 10에서 왼쪽 회전 → 루트 20</span></span></code></pre></div><p>원문 구현은 <code>Height</code>와 <code>IsBalance</code>를 재귀로 계산해 삽입 시나리오 후에 균형 인자와 실제 높이 차이가 일치하는지 점검합니다. 이런 검사 함수는 회전 구현의 오류를 찾는 데 유용합니다. 매 노드에서 양쪽 높이를 다시 계산하면 전체 검사 비용은 O(N²)까지 커질 수 있으므로, 성능이 필요한 구현은 한 번의 순회로 높이와 검증 결과를 함께 계산할 수 있습니다.</p>
+<h2 id="3-set과-multiset-정렬된-키의-집합">3. <code>set</code>과 <code>multiset</code>: 정렬된 키의 집합</h2><p><code>std::set</code>은 키 자체를 저장하며 같은 키를 중복 보관하지 않습니다. 삽입 결과는 위치 반복자와 삽입 여부를 나타내는 <code>bool</code>을 제공합니다. 순회는 비교 함수의 정렬 순서를 따릅니다. 흔히 균형 트리로 구현되어 검색·삽입·삭제를 O(log N)으로 수행하지만, C++ 표준은 특정 내부 자료구조를 강제하지 않고 복잡도 요구를 규정합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;set></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> values{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">9</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">5</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">4</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">6</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">5</span><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value : values) </span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ' '</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // 1 2 3 4 5 6 7 9</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [it, inserted] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> values.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">insert</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">it </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ": "</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::boolalpha </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> inserted </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>std::multiset</code>은 같은 키를 여러 번 보관합니다. <code>find(k)</code>는 해당 키 중 하나의 반복자를 돌려주고, <code>equal_range(k)</code>는 같은 키가 모인 구간을 얻는 데 적합합니다. 키 자체는 정렬 키이므로 set의 반복자에서 값을 바꾸면 안 됩니다.</p>
+<h3 id="경계-검색과-구간-삭제">경계 검색과 구간 삭제</h3><ul>
+<li><code>lower_bound(x)</code>: x보다 작지 않은 첫 원소, 즉 <code>&gt;= x</code>의 첫 위치.</li>
+<li><code>upper_bound(x)</code>: x보다 큰 첫 원소, 즉 <code>&gt; x</code>의 첫 위치.</li>
+<li><code>equal_range(x)</code>: 두 경계 반복자 쌍. 반열린 구간 <code>[first, second)</code>에 같은 키가 들어갑니다.</li>
+</ul>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">set</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> values{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">30</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">35</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">40</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">50</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">60</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">70</span><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> first </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> values.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">lower_bound</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">30</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // 첫 >= 30</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> last  </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> values.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">upper_bound</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">60</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // 첫 > 60</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">values.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">erase</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(first, last);</span><span style="color:#6A737D;--shiki-dark:#6A737D">           // 30부터 60까지 포함해 제거</span></span></code></pre></div><p>이 경계 쌍은 <code>[first, last)</code> 규칙과 맞물려 경계값을 포함하는 구간을 안전하게 표현합니다. 표준 알고리즘 <code>std::find</code>는 범위 원소를 차례로 비교하므로 O(N)인 반면, 정렬 연관 컨테이너의 멤버 <code>find</code>는 트리 구조를 활용합니다. 둘은 이름은 같지만 탐색 방식과 복잡도가 다릅니다.</p>
+<h2 id="4-map과-multimap-키에-값을-연결하기">4. <code>map</code>과 <code>multimap</code>: 키에 값을 연결하기</h2><p><code>std::map&lt;Key, Value&gt;</code>는 정렬된 키와 연결 값의 쌍을 저장합니다. 내부 원소는 <code>std::pair&lt;const Key, Value&gt;</code> 형태로 접근하고, 순회는 키 순서입니다. 원문의 기본 인터페이스를 따라 삽입 결과의 <code>second</code>는 새 키가 들어갔는지를 알려 줍니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;map></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;string></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">map</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> counts;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> word : {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"tree"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"map"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"tree"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"set"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        ++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">counts[word];</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#D73A49;--shiki-dark:#F97583"> auto&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [word, count] : counts) {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">        std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> word </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ": "</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> count </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>여기서 <code>operator[]</code>는 조회만 하는 연산자가 아닙니다. 키가 없으면 값 타입을 기본 생성해 새 원소를 삽입하고, 해당 값의 참조를 반환합니다. 따라서 존재하지 않는 키를 읽기만 해도 맵이 바뀝니다. 존재 여부를 확인하려면 <code>find</code> 또는 C++20의 <code>contains</code>를 사용하세요.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [it, inserted] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> counts.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">insert</span><span style="color:#24292E;--shiki-dark:#E1E4E8">({</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"tree"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">});</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">inserted) </span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">it->second;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 단순 카운트에는 ++counts["tree"] 같은 코드가 더 짧습니다.</span></span></code></pre></div><p><code>insert</code>는 이미 존재하는 키의 기존 값을 덮어쓰지 않습니다. 새 값으로 갱신하려면 <code>insert_or_assign</code>(C++17)나 대입을 명시해야 합니다. 원문에 나온 <code>pair&lt;iterator, bool&gt;</code>의 <code>first</code>는 삽입되었거나 기존에 있던 원소의 반복자이고, <code>second</code>는 새로 삽입했는지 여부입니다.</p>
+<p><code>std::multimap</code>은 같은 키의 여러 쌍을 저장합니다. 특정 키의 모든 값은 <code>equal_range</code>로 순회할 수 있습니다. 단일 키에 대한 <code>operator[]</code>는 어느 값을 반환할지 정의할 수 없기 때문에 제공되지 않습니다. 같은 단어에 번역이 여러 개 있거나 한 분류 키 아래 항목 여러 개를 저장할 때 쓸 수 있습니다.</p>
+<h2 id="5-컨테이너-선택-정렬-중복-최악-시간">5. 컨테이너 선택: 정렬·중복·최악 시간</h2><table>
+<thead>
+<tr>
+<th>컨테이너</th>
+<th>값 형태</th>
+<th>중복 키</th>
+<th>순회 순서</th>
+<th>주된 선택 이유</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>set</code></td>
+<td>키</td>
+<td>불가</td>
+<td>키 정렬 순</td>
+<td>유일한 값 집합과 경계 검색</td>
+</tr>
+<tr>
+<td><code>multiset</code></td>
+<td>키</td>
+<td>가능</td>
+<td>키 정렬 순</td>
+<td>정렬된 중복값 모음</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>키-값 쌍</td>
+<td>키 불가</td>
+<td>키 정렬 순</td>
+<td>유일 키의 조회·갱신</td>
+</tr>
+<tr>
+<td><code>multimap</code></td>
+<td>키-값 쌍</td>
+<td>가능</td>
+<td>키 정렬 순</td>
+<td>한 키에 여러 값 연결</td>
+</tr>
+<tr>
+<td><code>unordered_set</code>·<code>unordered_map</code></td>
+<td>키 또는 키-값</td>
+<td>불가</td>
+<td>순서 보장 없음</td>
+<td>평균적으로 빠른 해시 조회</td>
+</tr>
+</tbody></table>
+<p>트리 컨테이너는 정렬된 순회와 경계 질의가 필요할 때 편리합니다. 해시 컨테이너는 평균 O(1) 탐색을 기대할 수 있지만 키 순회 순서는 보장하지 않습니다. 알고리즘이 실제로 필요로 하는 것은 “중복 허용 여부”, “정렬 순회 여부”, “최악 시간에 대한 요구” 중 무엇인지 먼저 구분하세요.</p>
+<h2 id="6-함께-풀어보기">6. 함께 풀어보기</h2><p>초기 빈 <code>set&lt;int&gt;</code>에 <code>30, 10, 20, 20, 40</code>을 순서대로 삽입합니다.</p>
+<ol>
+<li>중위 순회 결과는 무엇인가요?</li>
+<li><code>lower_bound(20)</code>과 <code>upper_bound(20)</code>은 각각 어느 경계를 가리키나요?</li>
+<li>세 키 <code>30, 20, 10</code>이 BST에 들어오면 왜 AVL 회전이 필요한가요?</li>
+<li>학생 이름별 점수를 저장하고 이름 중복은 허용하지 않는 경우 어떤 컨테이너를 선택하나요? 한 학생의 별칭을 모두 저장하려면 무엇을 고르나요?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li><code>10 20 30 40</code>입니다. 중복 키는 한 번만 저장됩니다.</li>
+<li><code>lower_bound(20)</code>은 값 20을 가리키고, <code>upper_bound(20)</code>은 그 다음 큰 값 30을 가리킵니다. <code>[lower, upper)</code> 범위에는 20만 포함됩니다.</li>
+<li>오른쪽으로만 이어지는 것과 같은 불균형이 발생합니다. 루트 30의 왼쪽 자식 20의 왼쪽에 10이 들어온 LL 경우이므로 30을 기준으로 오른쪽 단회전하면 루트가 20이 됩니다.</li>
+<li>이름별 점수는 <code>map&lt;string, int&gt;</code>, 이름 하나에 별칭 여러 개를 연결하려면 <code>multimap&lt;string, string&gt;</code>을 선택할 수 있습니다. 한 학생 이름에 여러 점수가 필요하다면 값 타입을 <code>vector&lt;int&gt;</code>로 설계한 <code>map</code>도 대안입니다.</li>
+</ol>
+<h2 id="용어-사전">용어 사전</h2><ul>
+<li><strong>BST(이진 검색 트리):</strong> 왼쪽 키는 더 작고 오른쪽 키는 더 큰 순서 규칙으로 탐색하는 트리.</li>
+<li><strong>중위 순회:</strong> 왼쪽 서브트리, 노드, 오른쪽 서브트리 순으로 방문하는 순회. BST에서는 정렬된 키 순서가 됩니다.</li>
+<li><strong>중위 후계자:</strong> 해당 노드의 오른쪽 서브트리에서 가장 작은 키. 두 자식이 있는 BST 노드 삭제에 대체 값으로 쓸 수 있습니다.</li>
+<li><strong>AVL 트리:</strong> 모든 노드에서 양쪽 서브트리의 높이 차이가 최대 1인 자체 균형 BST.</li>
+<li><strong>균형 인자(balance factor):</strong> 한 노드의 두 서브트리 높이 차이. 이 장에서는 오른쪽 높이에서 왼쪽 높이를 뺍니다.</li>
+<li><strong>회전(rotation):</strong> 검색 순서를 보존하면서 트리의 부모·자식 연결을 바꿔 높이 불균형을 줄이는 작업.</li>
+<li><strong>연관 컨테이너:</strong> 키를 기준으로 원소를 찾는 <code>set</code>, <code>map</code> 계열 컨테이너.</li>
+<li><strong>반열린 구간 <code>[a,b)</code>:</strong> 시작 위치는 포함하고 끝 위치는 제외하는 범위. C++ 반복자 범위의 기본 표현입니다.</li>
+</ul>
+<h2 id="원문-참고">원문 참고</h2><p>본문을 직접 확인하고 개념 순서를 학습 흐름에 맞춰 다시 작성했습니다. 예제 코드는 독립적으로 구성했고, 원문 구현에서 설명이 단순화된 복잡도·표준 보장 부분은 C++ 표준 라이브러리 사용 관점에서 구분했습니다.</p>
+<ul>
+<li>자료 140550186 — <a href="https://lvynote.blog.csdn.net/article/details/140550186">이진 검색 트리와 K·KV 모델</a></li>
+<li>자료 140619574 — <a href="https://lvynote.blog.csdn.net/article/details/140619574">set·multiset과 경계 검색</a></li>
+<li>자료 140648272 — <a href="https://lvynote.blog.csdn.net/article/details/140648272">map·multimap과 <code>operator[]</code></a></li>
+<li>자료 140664113 — <a href="https://lvynote.blog.csdn.net/article/details/140664113">AVL 트리 삽입·회전·균형 검사</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../openadapt-record-and-replay/">← 이전 글<span>OpenAdapt 자동화 파이프라인: 기록·맥락·정제·비식별화·재생</span></a><a href="../os-security-cia-sidechannels/">다음 글 →<span>운영체제 보안의 기초: CIA·권한·부채널</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-이진-검색-트리-비교-결과가-다음-경로를-고른다">1. 이진 검색 트리: 비교 결과가 다음 경로를 고른다</a><a href="#2-avl-트리-삽입으로-달라진-높이를-위로-반영하기">2. AVL 트리: 삽입으로 달라진 높이를 위로 반영하기</a><a href="#3-set과-multiset-정렬된-키의-집합">3. <code>set</code>과 <code>multiset</code>: 정렬된 키의 집합</a><a href="#4-map과-multimap-키에-값을-연결하기">4. <code>map</code>과 <code>multimap</code>: 키에 값을 연결하기</a><a href="#5-컨테이너-선택-정렬-중복-최악-시간">5. 컨테이너 선택: 정렬·중복·최악 시간</a><a href="#6-함께-풀어보기">6. 함께 풀어보기</a><a href="#용어-사전">용어 사전</a><a href="#원문-참고">원문 참고</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

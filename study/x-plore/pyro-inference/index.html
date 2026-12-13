@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pyro 추론 기초: SVI, ELBO, NUTS와 사후분포 | X-Plore 학습실</title><meta name="description" content="Pyro inference 원문을 읽고 변분추론과 MCMC를 비교하며, 동전 예제의 해석 오류와 수렴 진단 조건을 바로잡는다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/pyro-inference/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 비판적 학습서</p><h1>Pyro 추론 기초: SVI, ELBO, NUTS와 사후분포</h1><p>Pyro inference 원문을 읽고 변분추론과 MCMC를 비교하며, 동전 예제의 해석 오류와 수렴 진단 조건을 바로잡는다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>Pyro probabilistic program은 관측값을 설명하는 generative model과 latent variable을 포함한다. Inference는 데이터가 주어졌을 때 latent/parameter의 posterior를 계산·근사하는 과정이다. 원문은 두 접근인 SVI와 MCMC를 소개하며 Beta–Bernoulli 동전 예제를 보여 준다. [150425702]</p>
+<p><strong>선행 지식:</strong> 확률분포, likelihood/prior/posterior, gradient descent 기초.</p>
+<h2 id="1-bayesian-동전-모델">1. Bayesian 동전 모델</h2><p>동전의 앞면 확률 <code>p</code>에 uniform prior <code>Beta(1,1)</code>를 두고, 10회 관측 중 앞면 8회·뒷면 2회를 기록한다. conjugate Beta–Bernoulli 계산은 다음과 같다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>prior:      p ~ Beta(1, 1)</span></span>
+<span class="line"><span>data:       8 heads, 2 tails</span></span>
+<span class="line"><span>posterior:  p | data ~ Beta(1+8, 1+2) = Beta(9, 3)</span></span>
+<span class="line"><span>posterior mean = 9 / (9+3) = 0.75</span></span></code></pre></div><p>여기서 최대우도 추정량은 8/10 = 0.8이고, posterior mean은 uniform prior를 반영해 0.75다. 이 둘은 다르다. 원문 예제의 “guide alpha/beta가 0.8에 가까워진다”는 기대 설명은 Beta guide parameter와 posterior mean을 혼동할 수 있다. [150425702]</p>
+<h2 id="2-svi-근사-분포의-parameter를-최적화">2. SVI: 근사 분포의 parameter를 최적화</h2><p>Stochastic Variational Inference는 guide <code>q(z)</code>를 선택하고 evidence lower bound(ELBO)를 최적화해 posterior 근사를 맞춘다. Pyro에서 model은 prior/likelihood, guide는 latent sample site와 근사 posterior parameter를 선언하고, <code>SVI(model, guide, optimizer, loss)</code>를 구성한 뒤 <code>step(data)</code>를 반복한다. 원문은 Beta guide parameter <code>guide_alpha</code>, <code>guide_beta</code>, Adam optimizer, <code>Trace_ELBO</code>를 동전 사례에 사용한다. [150425702]</p>
+<p>이 예제처럼 conjugate posterior와 같은 Beta family를 guide로 사용하면 표현 가능한 참 posterior가 Beta(9,3)다. 하지만 1000번 반복은 자동으로 정확 수렴 보증이 아니다. 초기값, learning rate, seed, loss scale, parameter constraint, Pyro version을 기록하고 guide parameter와 loss를 점검해야 한다. ELBO loss는 noisy estimate일 수 있으며, 학습 도중 값이 단조 감소하지 않을 수 있다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 원문 예제를 학습용으로 축약: Pyro API/version에서 실행 검증은 별도 필요</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># model: p ~ Beta(1,1); observations ~ Bernoulli(p)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># guide: p ~ Beta(alpha, beta), alpha,beta > 0</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">svi </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> SVI(model, guide, Adam({</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"lr"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0.01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}), Trace_ELBO())</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> step </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> range</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(steps):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    loss </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> svi.step(observations)</span></span></code></pre></div><h2 id="3-mcmc-nuts-posterior에서-표본을-얻기">3. MCMC/NUTS: posterior에서 표본을 얻기</h2><p>MCMC는 posterior density에서 표본을 생성해 기대값·불확실성 등을 추정한다. NUTS는 Hamiltonian Monte Carlo 계열의 자동 trajectory 길이 선택 sampler다. 원문은 <code>warmup_steps=500</code>, <code>num_samples=1000</code>을 설정하는 예를 든다. [150425702]</p>
+<p>“정확한 posterior를 준다”는 식의 단정은 피한다. 유한한 MCMC 실행은 근사 표본이고, chain mixing 및 convergence가 중요하다. 여러 chain, effective sample size(ESS), R-hat, trace plot, divergent transitions, warmup sensitivity를 확인해야 한다. 500 warmup/1000 samples는 예시이지 수렴 규칙이 아니다.</p>
+<h2 id="4-svi와-mcmc-비교">4. SVI와 MCMC 비교</h2><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>SVI</th>
+<th>MCMC/NUTS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>산출물</td>
+<td>선택한 guide family의 근사 posterior parameter</td>
+<td>finite Markov chain posterior samples</td>
+</tr>
+<tr>
+<td>강점</td>
+<td>큰 data/minibatch 및 gradient model과 결합 용이</td>
+<td>변분 family의 근사 편향을 피할 수 있음</td>
+</tr>
+<tr>
+<td>주요 한계</td>
+<td>guide family/ELBO 최적화에 좌우</td>
+<td>계산량, mixing·convergence 진단 필요</td>
+</tr>
+<tr>
+<td>확인 항목</td>
+<td>loss trend, guide uncertainty, initialization</td>
+<td>chain diagnostics, ESS/R-hat, divergences</td>
+</tr>
+</tbody></table>
+<p>MCMC를 언제나 “정확”, SVI를 언제나 “빠르지만 부정확”으로 구분하기보다 model dimension, posterior geometry, data size, compute budget과 진단 결과로 선택한다. 원문의 SVI/MCMC comparison table은 방향을 소개하지만 보편적인 성능 보장표가 아니다. [150425702]</p>
+<h2 id="5-직접-계산과-코드-출력-맞추기">5. 직접 계산과 코드 출력 맞추기</h2><p>동전 사례의 수학적 posterior <code>Beta(9,3)</code>는 평균 .75, 분산 <code>9*3 / ((12^2)*(13)) ≈ 0.01442</code>, 표준편차 약 .1201이다. SVI의 guide mean <code>alpha/(alpha+beta)</code> 또는 MCMC sample mean이 이 값과 얼마나 가까운지 보고, 차이가 있으면 sample 수와 optimizer·sampler 진단을 확인한다. 0.8은 관측 비율이지 posterior mean이 아니다.</p>
+<h2 id="연습과-답">연습과 답</h2><p><strong>Q1. SVI에 guide가 필요한 이유는?</strong><br>최적화할 근사 posterior family를 정하기 때문이다. model의 posterior를 직접 쓰기 어려울 때 guide가 그 분포를 parameterize한다. [150425702]</p>
+<p><strong>Q2. NUTS에서 warmup이 끝났다는 로그가 나오면 chain 수렴이 보장되는가?</strong><br>아니다. warmup은 adaptation에 쓰이며 별도 convergence diagnostics가 필요하다. [150425702]</p>
+<p><strong>Q3. 8/10과 posterior mean이 다른 이유는?</strong><br>8/10은 likelihood의 empirical proportion이고, Beta(1,1) prior를 반영한 posterior는 Beta(9,3)이며 평균이 0.75다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>Prior:</strong> 관측 전 parameter에 대한 분포.</li>
+<li><strong>Likelihood:</strong> parameter 조건에서 관측 자료가 나올 확률.</li>
+<li><strong>Posterior:</strong> prior와 likelihood를 결합한 자료 후 분포.</li>
+<li><strong>Guide:</strong> SVI에서 posterior를 근사하는 variational distribution.</li>
+<li><strong>ELBO:</strong> log evidence를 아래에서 근사하며 variational objective로 최적화하는 값.</li>
+<li><strong>Warmup:</strong> MCMC sampler의 step size/mass matrix 등의 조정 구간.</li>
+</ul>
+<h2 id="출처-및-범위">출처 및 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150425702">150425702 — Pyro Inference, SVI와 MCMC</a>: <code>SVI</code>, <code>Trace_ELBO</code>, <code>NUTS</code>, 동전 예제 및 비교표.</li>
+</ul>
+<p>원문 코드는 현재 Pyro version에서 실행하지 않았다. 원문의 수렴·정확성 설명 가운데 posterior 평균과 MLE 혼동, “MCMC exact” 단정은 위에서 바로잡았다. 원문 라이선스를 본문에서 판독하지 못해 긴 코드를 복제하지 않고 새 예제 설명을 작성했다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../alembic-scene-archive/">← 이전 글<span>Alembic 아카이브의 장면 트리와 객체 데이터</span></a><a href="../cpp-functional-style/">다음 글 →<span>C++ 함수형 스타일: lambda와 표준 알고리즘 조합</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-bayesian-동전-모델">1. Bayesian 동전 모델</a><a href="#2-svi-근사-분포의-parameter를-최적화">2. SVI: 근사 분포의 parameter를 최적화</a><a href="#3-mcmc-nuts-posterior에서-표본을-얻기">3. MCMC/NUTS: posterior에서 표본을 얻기</a><a href="#4-svi와-mcmc-비교">4. SVI와 MCMC 비교</a><a href="#5-직접-계산과-코드-출력-맞추기">5. 직접 계산과 코드 출력 맞추기</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#출처-및-범위">출처 및 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

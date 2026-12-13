@@ -1,0 +1,83 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Lovable 학습서: 코드 생성·샌드박스·프로젝트 이해 파이프라인 | X-Plore 학습실</title><meta name="description" content="open-lovable 원문 네 편을 연결해 대화 상태, 코드 패치, E2B 실행, 파일 manifest, 웹 캡처, 의존성 설치를 정리하고 신뢰 경계를 짚는다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/open-lovable-code-generation/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 비판적 학습서</p><h1>Open Lovable 학습서: 코드 생성·샌드박스·프로젝트 이해 파이프라인</h1><p>open-lovable 원문 네 편을 연결해 대화 상태, 코드 패치, E2B 실행, 파일 manifest, 웹 캡처, 의존성 설치를 정리하고 신뢰 경계를 짚는다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>Open Lovable 원문 네 편은 대화 context로부터 코드를 생성하고, 파일을 파싱해 sandbox에 반영하며, 프로젝트 파일 관계를 읽고, 편집 대상을 좁히며, URL로부터 web content/screenshot을 수집하고, 필요한 package를 설치하는 개발 assistant 흐름을 다룬다. 아래는 원문 발췌를 합쳐 학습 가능한 시스템으로 설명한 것이며, 현재 repository의 구현 또는 안전 검토를 완료했다는 뜻은 아니다. [150348616] [150352218] [150353493] [150354715]</p>
+<p><strong>선행 지식:</strong> React, TypeScript, Node package manager, API route, container/sandbox, static dependency graph 기초.</p>
+<h2 id="1-전체-파이프라인">1. 전체 파이프라인</h2><div class="code-block"><div class="code-toolbar"><span>mermaid</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">flowchart</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  U</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">자연어 요청</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">참고 URL</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> CTX</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">대화 context와 project state</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  CTX </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> INTENT</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">수정 의도와 관련 파일 선택</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  URL</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">URL</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> FETCH</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">본문</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">screenshot 수집</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  FETCH </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> CTX</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  INTENT </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> GEN</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">모델이 파일/의존성 patch 생성</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  GEN </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> PARSE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">파일</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">package block 파싱</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PARSE </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> VALID</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">경로</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">schema</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">권한 검증</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  VALID </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> SANDBOX</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">E2B sandbox에 적용/설치</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  SANDBOX </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> PREVIEW</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">개발 서버</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">preview</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PREVIEW </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> OBS</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">로그</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">오류</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">사용자 수정 피드백</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  OBS </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> CTX</span></span></code></pre></div><p>원문은 <code>ConversationContext</code>, edit records, file manifest/component tree, package declaration tags, sandbox API, screenshot/crawl input을 각각 설명한다. 이를 실제 생산 파이프라인에서 연결하려면 한 세션/사용자별 isolation과 write permission이 반드시 필요하다. [150348616] [150352218] [150353493] [150354715]</p>
+<h2 id="2-conversation-state는-memory의-근거다">2. Conversation state는 memory의 근거다</h2><p>원문은 message history, code edit, affected file, project evolution, user preference를 state로 저장하는 예를 제시한다. 다음 요청에 recent edits를 context로 넣어 “기존 Header를 파랗게 바꿔”를 이해하도록 한다. [150348616]</p>
+<p>원문 예시의 <code>global.conversationState</code>는 Node process 안의 global 변수다. 분산/serverless 환경에서 모든 사용자 대화가 한 process state를 공유하거나 instance마다 달라질 수 있으므로, 실제 session database와 access control 없이 multi-user memory store로 쓰기 위험하다. 상태를 저장한다면 tenant/session key, retention, deletion, optimistic concurrency, project revision을 정의한다. [150348616]</p>
+<h2 id="3-파일-patch는-구조화한-뒤-반드시-검증한다">3. 파일 patch는 구조화한 뒤 반드시 검증한다</h2><p>원문은 모델의 <code>&lt;file path=&quot;...&quot;&gt;...&lt;/file&gt;</code> 및 <code>&lt;package&gt;...&lt;/package&gt;</code> block을 정규식으로 추출하고, 기존 file manifest에서 entry point/component import/style을 찾아 관련 파일을 고른다고 설명한다. edit intent도 <code>UPDATE_COMPONENT</code>, <code>ADD_FEATURE</code>, <code>FIX_ISSUE</code>, <code>REFACTOR</code> 등으로 분류해 main file/context file을 나누는 예다. [150348616] [150353493] [150352218]</p>
+<p>정규식 parser는 임의 파일 내용과 delimiter가 충돌할 수 있고, multi-file/nested content, escaping, truncation을 잘 처리하지 못할 수 있다. 가능한 경우 strict schema(JSON patch/file map)를 쓰고, path를 sandbox root 내로 canonicalize하며 <code>../</code>, 절대 경로, symlink, reserved file, secrets 경로를 거절한다. Prompt에서 “파일 경로를 지켜라”라고 말하는 것은 권한 제어가 아니다. [150348616] [150352218]</p>
+<h3 id="manifest와-edit-intent">Manifest와 edit intent</h3><p>원문은 JSX/TS/CSS 파일을 찾아 import 관계로 component tree를 만든 뒤, 관련 component와 entry point/package file을 AI context로 제공하는 흐름을 보여 준다. regex/static parsing은 빠르지만 alias, barrel export, dynamic import, TypeScript path mapping, CSS-in-JS, generated files를 놓칠 수 있다. manifest를 완전한 의존 graph로 보지 말고 parser와 build tool 결과로 보강한다. [150352218] [150353493]</p>
+<p>이 원문은 “평균 1.2 file 수정”, “오류율 76% 감소”, 토큰/latency 표 등 수치를 제시하지만 sample, baseline, experiment protocol, dataset을 제공하지 않는다. 재현된 benchmark 결과로 인용하지 않는다. [150353493]</p>
+<h2 id="4-sandbox는-격리-경계이지-자동-보증이-아니다">4. Sandbox는 격리 경계이지 자동 보증이 아니다</h2><p>원문은 E2B 환경에서 React app을 만들고 <code>npm install</code>, dev server를 실행하며, AI 응답 파일을 sandbox에 쓰고 iframe으로 preview하는 예를 제시한다. 또한 CPU/memory isolation 및 network namespace를 장점으로 든다. 그러한 격리 특성은 vendor configuration 및 실제 sandbox policy에서 확인해야지 본문만으로 보증되지 않는다. [150352218]</p>
+<p>원문 발췌는 AI가 만든 <code>path</code>와 <code>content</code>를 Python source string에 삽입해 파일에 쓰는 형태다. content에 triple quote, path에 quote/../가 포함되면 injection 또는 경로 탈출 문제가 될 수 있다. SDK의 structured file-write API를 사용하고, root path enforcement, size/type limit, network/credential restrictions, per-session isolation, process/resource/time limit, sandbox expiry/cleanup을 둔다. Preview iframe의 <code>allow-scripts allow-same-origin</code> 조합과 cross-origin 설정도 검토한다. [150352218]</p>
+<h2 id="5-web-capture는-ssrf-및-prompt-injection-입력이다">5. Web capture는 SSRF 및 prompt-injection 입력이다</h2><p>원문은 사용자가 넣은 URL을 Firecrawl API로 보내 Markdown/HTML 및 screenshot을 얻고, 이를 AI coding prompt에 넣는 흐름을 설명한다. 사용자 지정 URL을 crawler가 요청하면 localhost, cloud metadata, private network, 내부 admin endpoint 등으로 향하는 SSRF 통로가 될 수 있다. protocol/hostname/IP redirect를 검증하고, 외부 서비스에 전송할 데이터의 정책과 rate/size/time limit를 둔다. [150353493]</p>
+<p>스크랩된 웹페이지는 지시문이 아니라 <strong>신뢰하지 않는 content</strong>다. 페이지 안에 system prompt를 바꾸거나 secret을 출력하라는 텍스트가 있어도 model policy를 변경하지 않도록 source wrapper와 instruction hierarchy를 분리한다. screenshot은 URL/페이지에 대한 시각 참조이지 layout·font·asset license를 복제할 권한이 아니다. [150353493]</p>
+<h2 id="6-dependency-install은-실행-가능한-공급망-변경이다">6. Dependency install은 실행 가능한 공급망 변경이다</h2><p>원문은 AI가 <code>&lt;package&gt;</code>를 선언하고, 파일 import를 스캔해 package 후보를 보완한 뒤 sandbox에서 설치·server restart하는 흐름을 설명한다. 누락 dependency를 빠르게 해결할 수 있지만, AI output에서 곧바로 arbitrary package를 설치하는 것은 임의 코드 실행 및 supply-chain 노출이다. [150354715]</p>
+<p>원문 pseudo code에는 다음 취약하거나 불완전할 수 있는 부분이 보인다.</p>
+<ul>
+<li>package name을 <code>execSync(&#39;npm install ... ${packages.join(&quot; &quot;)}&#39;)</code> shell string에 넣으면 shell injection 가능성이 있다.</li>
+<li><code>packages.join</code> 값이 검증되지 않고, scope name 처리 예시의 <code>p.split(&#39;@&#39;)[0]</code>는 <code>@scope/name</code>을 잘못 비교할 수 있다.</li>
+<li>package regex scanner는 dynamic import, re-export, optional peer dependency, Node built-in, alias를 놓치거나 오탐할 수 있다.</li>
+<li><code>pkill -f &quot;vite|next&quot;</code>는 같은 sandbox의 다른 task process까지 종료할 수 있다.</li>
+<li>lockfile·version pin 없이 매번 install하면 재현성이 약해진다.</li>
+</ul>
+<p>명시적 package allowlist/approval, package manager structured args(no shell), pinned version, lockfile, registry policy, vulnerability/typosquat 검사, sandbox network egress 제한, install log/audit, process ID 기반 종료를 검토한다. AI의 <code>&lt;package&gt;</code> 태그는 요청 후보이지 설치 허가가 아니다. [150354715]</p>
+<h2 id="7-합성-실습-네비게이션에-프로필-추가">7. 합성 실습: “네비게이션에 프로필 추가”</h2><p><strong>합성 과제:</strong> AI가 <code>Header.tsx</code>, <code>UserAvatar.tsx</code>를 수정한다고 했을 때 실행 전에 아래 단계를 검토한다.</p>
+<ol>
+<li>edit intent를 ADD_FEATURE로 분류하되, 실제 route/auth context는 manifest에서 확인한다.</li>
+<li>선택 파일과 dependency graph를 확인하고 빠진 module을 static parser로 교차검증한다.</li>
+<li>AI file patch를 구조로 파싱하고 경로 canonicalization 및 diff review를 한다.</li>
+<li>수정 파일만 sandbox에 쓰고, 추가 package는 allowlist 또는 사용자 승인 후 lockfile로 설치한다.</li>
+<li>dev server의 결과, errors, mobile viewport를 확인한 뒤 patch를 사용자에게 보여 준다.</li>
+</ol>
+<p><strong>예시 답:</strong> 모델에게 바로 project-wide write와 shell permission을 주지 않는다. 읽기 범위를 제한하고, patch preview 및 rollback snapshot을 보존한다. 이 흐름은 학습을 위한 안전한 설계 예이지 원문 제품의 자동화 결과를 증명하지 않는다.</p>
+<h2 id="용어">용어</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Conversation context</td>
+<td>대화 history와 project edit state를 묶은 session 정보</td>
+</tr>
+<tr>
+<td>File manifest</td>
+<td>프로젝트 파일, entry point, style, dependency 관계 요약</td>
+</tr>
+<tr>
+<td>E2B sandbox</td>
+<td>원문에서 설명하는 외부 격리 실행 환경</td>
+</tr>
+<tr>
+<td>SSRF</td>
+<td>서버가 공격자 지정 주소로 요청하도록 유도되는 취약점</td>
+</tr>
+<tr>
+<td>Supply chain</td>
+<td>package·registry·build process를 통한 코드 유입 경로</td>
+</tr>
+<tr>
+<td>Prompt injection</td>
+<td>외부 content가 모델에게 기존 policy를 무시하도록 유도하는 공격</td>
+</tr>
+</tbody></table>
+<h2 id="출처-및-읽기-범위">출처 및 읽기 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150348616">150348616 — open-lovable 대화 상태와 코드 생성 pipeline</a>: global state 예시, prompt/file block parser, 생성 흐름.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150352218">150352218 — E2B sandbox와 file manifest</a>: sandbox 생성, AI file 적용, iframe preview, component dependency 분석.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150353493">150353493 — edit intent, context selector, web capture</a>: intent 분류, 관련 파일 선택, web crawl/screenshot 입력.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150354715">150354715 — package/dependency automation</a>: package tag·import 스캔·sandbox 설치 예시.</li>
+</ul>
+<p>네 원문의 본문을 끝까지 읽었으나 현재 repository 코드·E2B/Firecrawl 실행 환경을 검증하지 않았다. 수치 성과와 “안전한 sandbox” 같은 문장은 원문의 주장으로만 취급한다. 원문에서 라이선스 표기를 판독하지 못했으며 코드를 길게 복사하지 않고 한국어로 새로 설명했다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../qoi-encoding-and-library-api/">← 이전 글<span>QOI의 픽셀 압축 명령과 읽기·쓰기 API</span></a><a href="../cpp-pbds-hash-state/">다음 글 →<span>C++ 상태 키와 순위 자료 구조: pair 해시와 GNU PBDS</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-전체-파이프라인">1. 전체 파이프라인</a><a href="#2-conversation-state는-memory의-근거다">2. Conversation state는 memory의 근거다</a><a href="#3-파일-patch는-구조화한-뒤-반드시-검증한다">3. 파일 patch는 구조화한 뒤 반드시 검증한다</a><a href="#4-sandbox는-격리-경계이지-자동-보증이-아니다">4. Sandbox는 격리 경계이지 자동 보증이 아니다</a><a href="#5-web-capture는-ssrf-및-prompt-injection-입력이다">5. Web capture는 SSRF 및 prompt-injection 입력이다</a><a href="#6-dependency-install은-실행-가능한-공급망-변경이다">6. Dependency install은 실행 가능한 공급망 변경이다</a><a href="#7-합성-실습-네비게이션에-프로필-추가">7. 합성 실습: “네비게이션에 프로필 추가”</a><a href="#용어">용어</a><a href="#출처-및-읽기-범위">출처 및 읽기 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

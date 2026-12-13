@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LVGL 음악 앱의 애플리케이션 상태와 이벤트 | X-Plore 학습실</title><meta name="description" content="자원, 재생 컨텍스트, UI, 오디오 동작을 분리해 임베디드 미디어 앱의 상태 흐름을 설계한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/lvgl-audio-app-state/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>LVGL 음악 앱의 애플리케이션 상태와 이벤트</h1><p>자원, 재생 컨텍스트, UI, 오디오 동작을 분리해 임베디드 미디어 앱의 상태 흐름을 설계한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>임베디드 음악 앱은 UI 버튼, 재생 엔진, 파일 자원, 타이머가 서로 일관된 상태를 공유해야 한다. 원문 Vela player 설명은 <code>R</code>에 리소스·위젯 참조를, <code>C</code>에 현재 재생 곡·상태·시간·볼륨을 담고 앱 초기화 때 화면과 음향 상태를 구성한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>UI 자원과 현재 플레이어 상태의 차이를 구분한다.</li>
+<li>재생·일시정지·정지 상태가 UI와 오디오에 반영되는 이벤트 흐름을 이해한다.</li>
+<li>초기화 실패와 종료 시 자원 정리 책임을 정한다.</li>
+<li>전역 상태 의존의 장단점을 설명한다.</li>
+</ul>
+<h2 id="1-resource와-context">1. Resource와 Context</h2><p><code>R</code>은 글꼴, 앨범 목록, 버튼/레이블 객체 같은 재사용 리소스를 참조한다. <code>C</code>는 선택한 곡, play/pause/stop, 현재 시간, 볼륨 등 실행 중 변하는 문맥을 가진다. <code>app_create()</code>는 이를 초기화하고 설정·리소스를 읽고 화면을 만들며 첫 상태를 반영한다. 리소스 누락 시 부분적으로 만든 화면을 그대로 진행하지 말고 오류 화면 또는 종료 경로를 제공한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>사용자 Play 클릭</span></span>
+<span class="line"><span>  → 앱 이벤트 처리기</span></span>
+<span class="line"><span>  → 재생 준비 중 상태를 표시하고 오디오 백엔드에 시작 요청</span></span>
+<span class="line"><span>  → 시작 성공 이벤트를 받으면 PLAY로 변경하고 Pause 아이콘·진행 시간 표시</span></span>
+<span class="line"><span>  → 시작 실패 이벤트를 받으면 오류를 표시하고 재생 시간을 멈춤</span></span></code></pre></div><p>UI 이벤트가 audio driver를 직접 길게 실행하면 반응이 멈출 수 있다. 메시지/콜백 경계를 통해 상태 변경을 통지하고, 앱 상태를 단일 소유자가 수정하도록 한다.</p>
+<h2 id="2-이벤트-기반-ui-갱신">2. 이벤트 기반 UI 갱신</h2><p>상태 변경 시마다 관련 컴포넌트를 갱신하거나 모델 변경을 UI에 알린다. 타이머가 현재 시간을 갱신할 경우 재생 중인지 확인하고 종료·일시 정지 상태에서도 시간을 증가시키지 않는다. <code>R</code>, <code>C</code> 같은 전역 가변 상태는 편리하지만 동시성·테스트 격리·의존 추적이 어려워질 수 있으므로 모듈 경계 안에 캡슐화한다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>Resource의 <code>play_button</code> 참조와 Context의 <code>play_status</code>를 같은 값으로 취급하면 어떤 설계 문제가 생길까?</p>
+<p><strong>답:</strong> 전자는 화면 위젯이고 후자는 도메인 상태다. UI 재생 아이콘 상태를 바꾸었는데 오디오가 실제로 정지됐다고 오인할 수 있다. 상태 변경을 기준으로 UI와 audio backend가 각자 반응하도록 분리한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>resource</strong>: 글꼴·이미지·앨범 목록처럼 재사용하는 데이터/객체.</li>
+<li><strong>context</strong>: 현재 실행 상태를 나타내는 데이터.</li>
+<li><strong>state transition</strong>: 한 플레이어 상태에서 다른 상태로 바뀌는 변화.</li>
+<li><strong>event handler</strong>: 사용자/시스템 이벤트를 받아 동작을 수행하는 함수.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150765435">LVGL 음악 앱 UI·상태 관리</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../x86-assembly-fundamentals/">← 이전 글<span>x86 어셈블리 첫걸음: 레지스터, 주소, 조건 분기</span></a><a href="../tree-level-and-recursive-invariants/">다음 글 →<span>트리 탐색: 레벨 BFS에서 BST 검증까지</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-resource와-context">1. Resource와 Context</a><a href="#2-이벤트-기반-ui-갱신">2. 이벤트 기반 UI 갱신</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

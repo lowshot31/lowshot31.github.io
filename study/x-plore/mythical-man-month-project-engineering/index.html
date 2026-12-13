@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소프트웨어 프로젝트는 왜 늪이 되는가: 『맨먼스 미신』 읽기 | X-Plore 학습실</title><meta name="description" content="팀 규모, 의사소통, 명세, 통합, 문서와 일정의 관계를 실무 사례로 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/mythical-man-month-project-engineering/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>소프트웨어 프로젝트는 왜 늪이 되는가: 『맨먼스 미신』 읽기</h1><p>팀 규모, 의사소통, 명세, 통합, 문서와 일정의 관계를 실무 사례로 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>아래 내용은 『맨먼스 미신』을 읽은 원문 메모 여덟 편의 주장을 학습용으로 다시 구성한 것이다. 책의 사례와 요지는 Brooks의 관점이며, 모든 조직과 현대 개발 환경에 동일하게 적용되는 법칙으로 단정하지 않는다.</p>
+<h2 id="1-맨먼스는-달력-시간을-그대로-환산해-주지-않는다">1. 맨먼스는 달력 시간을 그대로 환산해 주지 않는다</h2><p>일정이 늦은 프로젝트에 사람을 추가하면 남은 작업을 단순히 사람 수로 나눌 수 없다. 새 인원은 맥락을 학습해야 하고, 기존 인원은 설명과 리뷰를 해야 한다. 팀 내 의사소통 관계 수도 인원 증가에 따라 빠르게 늘 수 있다. 그래서 이미 늦은 프로젝트에 사람을 더 넣으면 오히려 더 늦어질 수 있다는 것이 유명한 경고다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>새 인력 투입 효과 = 작업 처리 증가 − 온보딩 − 조정 − 재작업 비용</span></span></code></pre></div><p>이는 사람을 추가하지 말라는 뜻이 아니다. 독립적으로 병렬화 가능한 일인지, 온보딩 비용을 회수할 기간이 남았는지, 인터페이스가 안정됐는지 먼저 묻자는 뜻이다.</p>
+<h2 id="2-구조의-일관성과-두-번째-시스템-효과">2. 구조의 일관성과 두 번째 시스템 효과</h2><p>큰 소프트웨어에는 개별 기능의 우수함 외에도 사용자가 이해할 수 있는 하나의 개념 모델이 필요하다. 설계 원칙과 인터페이스를 합의하지 않으면 각 모듈은 각각 괜찮아 보여도 조합은 복잡해진다.</p>
+<p>두 번째 시스템 효과는 첫 시스템의 제한을 경험한 설계자가 다음 시스템에 모든 아이디어를 한꺼번에 넣어 과도하게 복잡하게 만들 위험을 가리킨다. 이를 줄이려면 요구사항을 필수·후순위로 구분하고, 확장점을 실제 필요가 생긴 뒤 추가한다.</p>
+<h2 id="3-명세와-문서는-제품의-일부다">3. 명세와 문서는 제품의 일부다</h2><p>원문은 프로그램의 이야기를 사용자와 유지보수자에게 전달하는 문서가 필요하다고 강조한다. 실무 문서는 목적, 기능, 지원 환경, 범위, 제약을 기록해야 한다. 코드와 문서가 다르면 어느 쪽이 기준인지 알 수 없으므로 하나의 규범적 출처를 정하고 변경과 함께 갱신한다.</p>
+<p>한 페이지 흐름도는 복잡한 설계를 빠르게 설명할 수 있지만, 세부 계약을 대신하지 못한다. 요약 그림과 정확한 인터페이스 명세는 서로 보완한다.</p>
+<h3 id="간단한-서비스-계약-예">간단한 서비스 계약 예</h3><div class="code-block"><div class="code-toolbar"><span>yaml</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">operation</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">createOrder</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">input</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  customerId</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">string</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">  items</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"비어 있지 않은 배열"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">invariants</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"재고가 충분해야 한다"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  - </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"같은 idempotencyKey는 주문을 중복 생성하지 않는다"</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">failure</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  - </span><span style="color:#22863A;--shiki-dark:#85E89D">code</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">OUT_OF_STOCK</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  - </span><span style="color:#22863A;--shiki-dark:#85E89D">code</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">INVALID_REQUEST</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">owner</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">order-service</span></span></code></pre></div><p>이 계약을 테스트와 API 문서에서 재사용하면 구현 설명이 여러 곳에서 달라질 위험을 줄인다.</p>
+<h2 id="4-통합-테스트-플랫폼과-점진적-변경">4. 통합·테스트 플랫폼과 점진적 변경</h2><p>공유 도구와 공통 테스트 환경은 작은 팀의 독립 작업을 전체 시스템의 동작으로 연결한다. 구성 요소를 한꺼번에 마지막에 합치면 상호 작용 오류가 늦게 드러난다. 자주 통합하고, 자동 테스트 및 재현 가능한 환경으로 변화의 부작용을 조기에 찾는다.</p>
+<p>“계획적으로 버릴 시제품”이라는 원문 주제는 초기 설계의 가정을 학습하기 위한 프로토타입의 가치로 읽을 수 있다. 시제품을 곧바로 운영 코드로 승격하기보다, 무엇을 검증했는지 기록하고 제품 품질 기준에 맞춰 다시 설계할지 결정한다.</p>
+<h2 id="5-은탄환이-없다는-말의-현대적-읽기">5. 은탄환이 없다는 말의 현대적 읽기</h2><p>원문들은 Ada, 객체 지향, AI, 자동화, 시각 프로그래밍 등 여러 후보를 언급하면서도 단 하나의 기술이 소프트웨어의 본질적 복잡성을 전부 없애지는 못한다고 정리한다. 새 도구는 반복 작업이나 우발적 복잡성 일부를 줄일 수 있지만 요구사항의 모호함, 도메인 선택, 통합과 변화 관리까지 자동 해결하지는 않는다.</p>
+<p>따라서 도구를 평가할 때는 “은탄환인가?” 대신 다음을 측정한다.</p>
+<ol>
+<li>어떤 작업 시간을 줄이는가?</li>
+<li>어떤 오류를 줄이거나 새로 만드는가?</li>
+<li>도입·운영·학습 비용은 얼마인가?</li>
+<li>결과를 검증하고 되돌릴 방법이 있는가?</li>
+</ol>
+<h2 id="6-연습과-해설">6. 연습과 해설</h2><p><strong>문제 1.</strong> 출시 2주 전이고 통합 오류가 많다. 인원을 두 배로 투입하는 결정 전에 확인할 세 가지를 써라.</p>
+<p><strong>답.</strong> 남은 일을 독립 병렬화할 수 있는가, 새 인원의 온보딩·리뷰 비용을 회수할 수 있는가, 모듈 인터페이스와 통합 테스트가 준비됐는가를 확인한다.</p>
+<p><strong>문제 2.</strong> API의 오류 응답 설명이 코드 주석·README·웹 문서에서 다르다. 개선 원칙은?</p>
+<p><strong>답.</strong> 하나의 규범적 API 계약을 정해 테스트와 문서가 그 내용을 공유하거나 생성되게 한다. 중복된 수동 명세를 계속 복사하지 않는다.</p>
+<h2 id="핵심-용어">핵심 용어</h2><ul>
+<li><strong>맨먼스</strong>: 작업량을 사람과 시간으로 나타낸 단위. 달력 일정의 선형 변환을 보장하지 않는다.</li>
+<li><strong>두 번째 시스템 효과</strong>: 후속 시스템에 기능을 과도하게 넣어 복잡성을 키우는 위험.</li>
+<li><strong>개념적 일관성</strong>: 시스템이 하나의 이해 가능한 규칙과 사용자 모델을 따르는 성질.</li>
+<li><strong>규범적 문서</strong>: 현재 동작을 판단하는 기준으로 합의된 문서나 계약.</li>
+<li><strong>우발적 복잡성</strong>: 도메인 자체가 아닌 선택된 도구·구현에서 추가되는 복잡성.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148134378">148134378 — 全书总结：软件特性与不存在银弹</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148049023">148049023 — 另外一面与文档</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148007385">148007385 — 贯彻执行与巴比伦塔</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/147989480">147989480 — 外科手术队伍与 Second-System Effect</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148029143">148029143 — 计划、模块与系统设计</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148055190">148055190 — 再论《没有银弹》</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/147983280">147983280 — 焦油坑与项目人月</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148042722">148042722 — 兵器库、整体与增量集成</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../json-data-contracts/">← 이전 글<span>JSON 데이터 계약: 객체·배열·직렬화의 경계</span></a><a href="../code996-results-frontend/">다음 글 →<span>Code996 분석 결과를 웹 화면으로 연결하기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-맨먼스는-달력-시간을-그대로-환산해-주지-않는다">1. 맨먼스는 달력 시간을 그대로 환산해 주지 않는다</a><a href="#2-구조의-일관성과-두-번째-시스템-효과">2. 구조의 일관성과 두 번째 시스템 효과</a><a href="#3-명세와-문서는-제품의-일부다">3. 명세와 문서는 제품의 일부다</a><a href="#4-통합-테스트-플랫폼과-점진적-변경">4. 통합·테스트 플랫폼과 점진적 변경</a><a href="#5-은탄환이-없다는-말의-현대적-읽기">5. 은탄환이 없다는 말의 현대적 읽기</a><a href="#6-연습과-해설">6. 연습과 해설</a><a href="#핵심-용어">핵심 용어</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

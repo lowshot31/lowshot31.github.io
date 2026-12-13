@@ -38,32 +38,42 @@ created: 2026-12-06
 
 ## 실행 흐름을 코드로 관찰하기
 
-아래 예제는 같은 프로세스 안에서 완료된 단계를 건너뛰는 구조입니다. 프로세스 재시작에 견디는 체크포인트가 아니므로 실제 자동화에서는 상태를 데이터베이스에 저장해야 합니다.
+아래 예제는 같은 프로세스 안에서 실행 ID와 단계 ID를 함께 사용합니다. 완료 결과는 같은 실행의 재시도에서만 재사용됩니다. 프로세스가 종료되어도 상태가 필요하면 실행 기록을 영속 저장소에 기록해야 합니다.
 
 ```javascript
-const state = new Map();
+const stepsByRun = new Map();
 const events = [];
 
-async function runStep(id, operation) {
-  if (state.get(id)?.status === 'succeeded') return state.get(id).result;
-  state.set(id, { status: 'running' });
-  events.push({ id, status: 'running' });
+async function runStep(runId, stepId, operation) {
+  if (!stepsByRun.has(runId)) stepsByRun.set(runId, new Map());
+  const steps = stepsByRun.get(runId);
+  const prior = steps.get(stepId);
+  if (prior?.status === 'succeeded') return prior.result;
+  steps.set(stepId, { status: 'running' });
+  events.push({ runId, stepId, status: 'running' });
   try {
     const result = await operation();
-    state.set(id, { status: 'succeeded', result });
-    events.push({ id, status: 'succeeded' });
+    steps.set(stepId, { status: 'succeeded', result });
+    events.push({ runId, stepId, status: 'succeeded' });
     return result;
   } catch (error) {
-    state.set(id, { status: 'failed', reason: error.message });
-    events.push({ id, status: 'failed' });
+    steps.set(stepId, { status: 'failed', reason: error.message });
+    events.push({ runId, stepId, status: 'failed' });
     throw error;
   }
 }
 
 let writes = 0;
-await runStep('save', async () => ++writes);
-await runStep('save', async () => ++writes);
-if (writes !== 1) throw new Error('완료된 저장을 중복 실행했습니다');
+const save = async () => ++writes;
+
+const firstSave = await runStep('run-1', 'save', save);
+const retriedSave = await runStep('run-1', 'save', save);
+if (writes !== 1 || firstSave !== retriedSave) {
+  throw new Error('같은 실행에서 이미 완료된 저장을 다시 수행했습니다');
+}
+
+await runStep('run-2', 'save', save);
+if (writes !== 2) throw new Error('새 실행의 저장을 수행하지 않았습니다');
 console.log(events);
 ```
 

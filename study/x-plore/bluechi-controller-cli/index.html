@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlueChi 컨트롤러와 CLI로 읽는 분산 서비스 제어 | X-Plore 학습실</title><meta name="description" content="제어기·노드 에이전트·systemd의 책임을 분리하고 CLI 요청이 상태 응답으로 돌아오는 경로를 배운다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/bluechi-controller-cli/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>BlueChi 컨트롤러와 CLI로 읽는 분산 서비스 제어</h1><p>제어기·노드 에이전트·systemd의 책임을 분리하고 CLI 요청이 상태 응답으로 돌아오는 경로를 배운다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>원문은 BlueChi를 여러 노드의 systemd 서비스를 중앙에서 제어·관찰하는 구조로 설명한다. 중요한 것은 특정 명령 목록을 외우는 일이 아니라, 명령을 받은 주체와 실제 서비스를 조작하는 주체가 다르다는 점이다.</p>
+<h2 id="1-요청이-오가는-세-단계">1. 요청이 오가는 세 단계</h2><ol>
+<li>운영자가 <code>bluechictl</code>에 상태 조회나 서비스 시작 요청을 입력한다.</li>
+<li>CLI는 컨트롤러에 요청한다. 컨트롤러는 대상 노드와 정책을 확인하고 해당 노드의 에이전트와 통신한다.</li>
+<li>노드 에이전트가 로컬 systemd와 상호작용하고 결과를 컨트롤러를 거쳐 CLI에 돌려준다.</li>
+</ol>
+<p>이 분리는 원격 노드 관리와 로컬 서비스 관리의 경계를 만든다. D-Bus는 구성요소 사이의 메시지 인터페이스로 등장한다. 운영 화면에는 명령 성공 여부뿐 아니라 서비스의 현재 상태와 의존 관계를 함께 보여 주어야 한다.</p>
+<h2 id="2-상태-조회와-변경-명령-구분">2. 상태 조회와 변경 명령 구분</h2><p>원문에서 다루는 CLI 예시는 버전·설치 상태에 따라 다를 수 있으므로 운영 환경에서 <code>--help</code>와 설치된 버전을 먼저 확인한다. 학습용 흐름은 다음과 같다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>bluechictl --version</span></span>
+<span class="line"><span>bluechictl status</span></span>
+<span class="line"><span>bluechictl status node-a</span></span>
+<span class="line"><span>bluechictl list-units node-a</span></span></code></pre></div><p>조회가 성공하면 “컨트롤러가 응답했다”만 알 수 있다. 특정 유닛의 시작을 요청한 뒤에는 대상 노드, 요청 ID, 결과 코드, 최종 유닛 상태를 연결해 기록해야 문제를 추적할 수 있다.</p>
+<h3 id="연습">연습</h3><p>노드 <code>edge-2</code>의 <code>api.service</code>가 inactive일 때, 어디부터 확인할지 3단계로 적어 보자.</p>
+&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>먼저 컨트롤러와 노드가 등록·통신 가능한지 확인한다. 다음으로 조회 명령으로 <code>api.service</code>의 이름과 현재 상태를 확인한다. 시작 명령을 실행했다면 노드 에이전트의 처리 결과와 로컬 systemd 로그를 비교한다. CLI의 “요청 접수”를 서비스의 “정상 동작”과 혼동하지 않는다.</p>
+&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<li><strong>컨트롤러:</strong> 원격 관리 요청을 조정하는 중앙 구성요소.</li>
+<li><strong>에이전트:</strong> 노드에서 컨트롤러 요청을 받아 로컬 작업을 수행하는 프로세스.</li>
+<li><strong>systemd 유닛:</strong> 서비스·소켓 등 systemd가 관리하는 리소스 단위.</li>
+<li><strong>D-Bus:</strong> 프로세스 사이의 메시지 기반 인터페이스.</li>
+</ul>
+&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/149257238">원문 149257238 — BlueChiCtl 명령줄 도구 문서</a></li>
+</ul>
+&lt;/details&gt;
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../tree-level-and-recursive-invariants/">← 이전 글<span>트리 탐색: 레벨 BFS에서 BST 검증까지</span></a><a href="../vroom-routing-problem/">다음 글 →<span>VROOM 차량 경로 문제: 위치·비용행렬·제약과 탐색</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-요청이-오가는-세-단계">1. 요청이 오가는 세 단계</a><a href="#2-상태-조회와-변경-명령-구분">2. 상태 조회와 변경 명령 구분</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

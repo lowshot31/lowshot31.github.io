@@ -1,0 +1,106 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fmt 내부 흐름 읽기: 목적지, 인자, 파서와 formatter | X-Plore 학습실</title><meta name="description" content="fmt의 출력 어댑터부터 인자 타입 지우기·포맷 문자열 파싱·사용자 타입 formatter까지 전체 흐름을 연결한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/cpp-fmt-end-to-end/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>fmt 내부 흐름 읽기: 목적지, 인자, 파서와 formatter</h1><p>fmt의 출력 어댑터부터 인자 타입 지우기·포맷 문자열 파싱·사용자 타입 formatter까지 전체 흐름을 연결한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p><code>fmt</code>를 쓰면 문자열 자리표시자에 값과 포맷 옵션을 넣는다. 그 뒤 라이브러리는 데이터를 인자로 정리하고, 형식 문자열을 파싱하고, 각 값을 formatter로 텍스트화한 뒤 출력 목적지로 보낸다. 이 흐름을 알면 단순한 <code>print</code>부터 동적 인자 목록과 사용자 타입 확장까지 하나로 이해할 수 있다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li><code>fmt::print</code>, <code>format</code>, <code>format_to</code>, <code>output_file</code>을 목적에 맞게 선택한다.</li>
+<li>인자 패키지와 동적 인자 저장소의 복사·참조 수명을 이해한다.</li>
+<li>자동/수동 인덱싱과 이름 인자의 파싱 규칙을 안다.</li>
+<li><code>format_as</code>와 완전한 <code>formatter</code> 특수화를 구분한다.</li>
+<li>라이브러리 내부 구현 설명과 공개 API를 분리한다.</li>
+</ul>
+<h2 id="1-출력-어댑터-포맷-결과를-어디로-보낼까">1. 출력 어댑터: 포맷 결과를 어디로 보낼까</h2><table>
+<thead>
+<tr>
+<th>API</th>
+<th>목적</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fmt::print</code> / <code>fmt::println</code></td>
+<td>콘솔 또는 파일 스트림에 출력</td>
+</tr>
+<tr>
+<td><code>fmt::format</code></td>
+<td>새 <code>std::string</code> 반환</td>
+</tr>
+<tr>
+<td><code>fmt::format_to</code></td>
+<td>지정한 출력 반복자에 작성</td>
+</tr>
+<tr>
+<td><code>fmt::output_file</code></td>
+<td>파일에 포맷 문자열 기록</td>
+</tr>
+</tbody></table>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"user={}, score={}</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Mina"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">97</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#24292E;--shiki-dark:#E1E4E8">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> message </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">format</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"user={}, score={}"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Mina"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">97</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">format_to</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">back_inserter</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(message), </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"; status={}"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"ok"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></code></pre></div><p>고정 크기 배열에 쓸 때는 제한 크기 API의 반환값으로 잘린 길이를 확인한다. 사용자 입력이 포맷 문자열 자체가 되는 경우 포맷 오류를 처리하고, 일반 텍스트 값은 인자로 전달한다.</p>
+<h2 id="2-인자-저장과-type-erasure">2. 인자 저장과 type erasure</h2><p>가변 인자 템플릿 API는 각 값의 타입을 보고 포맷에 필요한 형태로 정리한다. 내부의 <code>basic_format_arg</code>와 <code>basic_format_args</code>는 다양한 타입을 하나의 포맷 실행 인터페이스로 다루는 모델을 설명한다. 내부 저장이 union인지, 어떤 타입 태그를 쓰는지는 버전별 구현 세부사항일 수 있다.</p>
+<p>인자 목록을 실행 중 조립해야 하면 <code>dynamic_format_arg_store</code>와 <code>vformat</code> 계열을 고려할 수 있다. 아래처럼 문자열 값을 복사하면 저장 시점의 문자열을 사용한다. <code>std::cref</code>로 문자열을 참조할 때는 포맷을 끝낼 때까지 객체와 버퍼를 모두 유효하게 유지하고, 등록 후 원본을 변경하지 않는다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;fmt/args.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;fmt/format.h></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;string></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::dynamic_format_arg_store</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::format_context</span><span style="color:#D73A49;--shiki-dark:#F97583">></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> args;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#24292E;--shiki-dark:#E1E4E8">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> user </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Jin"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">args.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push_back</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(user);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#24292E;--shiki-dark:#E1E4E8">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> result </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> fmt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">vformat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Hello, {}"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, args);</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // Hello, Jin</span></span></code></pre></div><p>동적 인자 저장소의 구체 API와 지원 타입은 fmt 버전에 따라 다를 수 있으므로 사용 중인 버전의 문서를 확인한다.</p>
+<h2 id="3-파서와-format-handler의-협력">3. 파서와 format handler의 협력</h2><p>형식 문자열 <code>Hello, {name}! score={:03d}</code>에는 일반 텍스트, 필드, 인자 식별자와 형식 옵션이 있다. 파서는 현재 위치와 자동 인자 번호를 추적하며 필드 구문을 해석한다. format handler는 텍스트를 출력하고, 해당 인자를 찾아 formatter를 호출한다.</p>
+<ul>
+<li><code>{}</code>는 다음 위치 인자를 선택한다.</li>
+<li><code>{0}</code> 같은 번호 필드와 <code>{name}</code> 같은 이름 인자를 사용할 수 있다.</li>
+<li>자동 인덱스와 수동 번호 인덱스를 혼합하면 오류가 될 수 있다.</li>
+<li><code>{:03d}</code>의 <code>03d</code>는 정수 표현의 폭·채움·진법 옵션이다.</li>
+</ul>
+<p>포맷 문자열 리터럴은 컴파일 시점 검증으로 잘못된 형식 지정자를 일찍 찾을 수 있다. 런타임에 읽은 포맷 문자열은 실행 중 오류를 처리해야 한다.</p>
+<h2 id="4-사용자-타입-format-as-또는-formatter">4. 사용자 타입: format_as 또는 formatter</h2><p>사용자 타입을 이미 포맷할 수 있는 단순 타입으로 변환하면 충분한 경우, fmt 버전이 지원한다면 <code>format_as</code>를 사용할 수 있다. 여러 필드를 조합하거나 사용자 정의 포맷 문법을 제공하려면 <code>fmt::formatter&lt;T&gt;</code> 특수화를 구현한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">namespace</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> chess</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">enum</span><span style="color:#D73A49;--shiki-dark:#F97583"> class</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Piece</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="color:#005CC5;--shiki-dark:#79B8FF">pawn</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">knight</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">bishop</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">rook</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">queen</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">king</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">auto</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> format_as</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">Piece</span><span style="color:#E36209;--shiki-dark:#FFAB70"> piece</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;int></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(piece);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>간단한 enum 정수 출력에는 변환 함수가 직관적이다. <code>Point{2,5}</code>를 <code>(2, 5)</code>로 출력하고 정렬 옵션까지 지원하려면 formatter가 적절하다. <code>parse</code>는 타입별 옵션을 읽고, <code>format</code>은 텍스트를 쓴다. 실제 컴파일에 필요한 시그니처는 fmt 릴리스에 맞춘다.</p>
+<h2 id="5-전체-파이프라인">5. 전체 파이프라인</h2><div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>호출 인자 수집</span></span>
+<span class="line"><span>  → argument view 구성</span></span>
+<span class="line"><span>  → 형식 문자열 파싱 및 필드별 인자 선택</span></span>
+<span class="line"><span>  → 해당 타입의 formatter 실행</span></span>
+<span class="line"><span>  → 출력 버퍼에 텍스트 기록</span></span>
+<span class="line"><span>  → print/file/format_to 목적지로 전달</span></span></code></pre></div><p>출력 버퍼의 고정 용량, 재할당 방식과 appender 구조는 최적화 구현이다. 공개 API를 사용하고 실제 처리량을 측정한다.</p>
+<h2 id="실습-이름-인자로-보고서-만들기">실습: 이름 인자로 보고서 만들기</h2><p>이름과 점수를 동적으로 받아 <code>name: 097</code> 형식의 한 줄을 만든다.</p>
+<h3 id="풀이-방향">풀이 방향</h3><ol>
+<li><code>{name}</code>와 <code>{score:03d}</code>에 대응하는 명명 인자를 추가한다.</li>
+<li>점수는 정수 formatter를 사용한다.</li>
+<li>참조 저장을 택했다면 포맷이 끝날 때까지 대상 객체를 유지한다.</li>
+<li>설치된 fmt 버전의 <code>dynamic_format_arg_store</code>, <code>fmt::arg</code>, <code>vformat</code> 문법으로 컴파일해 확인한다.</li>
+</ol>
+<h2 id="확인-문제">확인 문제</h2><ol>
+<li>결과 문자열을 반환하는 API는 무엇인가?</li>
+<li><code>format_to</code>는 결과를 어느 대상으로 쓰는가?</li>
+<li>참조 인자를 동적 저장소에 넣을 때 핵심 위험은 무엇인가?</li>
+<li>단순 enum 변환과 사용자 정의 포맷 규칙은 각각 어떤 확장 방법에 적합한가?</li>
+<li>버퍼의 내부 기본 크기를 공개 계약으로 기대해도 되는가?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li><code>fmt::format</code>이다.</li>
+<li>호출자가 제공한 출력 반복자다.</li>
+<li>포맷 시점까지 대상 객체가 살아 있어야 한다.</li>
+<li>단순 변환은 <code>format_as</code>, 세부 문법은 <code>formatter&lt;T&gt;</code> 특수화가 적합하다.</li>
+<li>아니다. 버전별 구현 세부사항일 수 있다.</li>
+</ol>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>출력 어댑터</strong>: 포맷 텍스트를 콘솔·파일·메모리 등에 보내는 API.</li>
+<li><strong>type erasure</strong>: 다양한 구체 타입을 공통 런타임 인터페이스로 다루는 기법.</li>
+<li><strong>동적 인자 저장소</strong>: 실행 중 수집한 포맷 인자 목록을 저장하는 도구.</li>
+<li><strong>parse context</strong>: 형식 문자열의 파싱 위치와 인덱스 상태.</li>
+<li><strong>format handler</strong>: 파싱 결과를 실제 출력 동작으로 연결하는 역할.</li>
+<li><strong>format_as</strong>: 사용자 타입을 다른 포맷 가능한 타입으로 변환하는 방법.</li>
+</ul>
+<h2 id="출처">출처</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154077517">fmt 전체 개요</a> — 검증, API와 구현 개요를 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154077833">fmt I/O adapters</a> — print, format_to, output_file의 목적지를 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154078235">fmt argument model</a> — 동적 인자, 참조와 명명 인자를 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154078549">fmt parser/handler</a> — 인덱스와 parser·handler 역할을 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154408016">fmt formatter와 format_as</a> — 사용자 타입 특수화와 변환 함수를 직접 읽었다.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/154408546">fmt output buffer/appender</a> — format_to와 버퍼의 목적 및 구현 예시를 직접 읽었다.</li>
+<li>버퍼 수치·내부 구조와 코드 시그니처는 버전 의존 사항으로 표시했다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../reinforcement-learning-introduction/">← 이전 글<span>강화학습 입문: 보상·탐험·환경을 정확히 구분하기</span></a><a href="../heap-and-tree-structures/">다음 글 →<span>트리와 힙: 완전 이진 트리 배열 표현과 우선순위 연산</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-출력-어댑터-포맷-결과를-어디로-보낼까">1. 출력 어댑터: 포맷 결과를 어디로 보낼까</a><a href="#2-인자-저장과-type-erasure">2. 인자 저장과 type erasure</a><a href="#3-파서와-format-handler의-협력">3. 파서와 format handler의 협력</a><a href="#4-사용자-타입-format-as-또는-formatter">4. 사용자 타입: format_as 또는 formatter</a><a href="#5-전체-파이프라인">5. 전체 파이프라인</a><a href="#실습-이름-인자로-보고서-만들기">실습: 이름 인자로 보고서 만들기</a><a href="#확인-문제">확인 문제</a><a href="#용어-정리">용어 정리</a><a href="#출처">출처</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

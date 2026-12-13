@@ -1,25 +1,55 @@
 import {readdir,readFile,writeFile,mkdir} from 'node:fs/promises';
 import {Marked} from 'marked';
-import {createHighlighter} from 'shiki';
+import {bundledLanguages,createHighlighter} from 'shiki';
+import {parse as parseYaml} from 'yaml';
 const root=new URL('../',import.meta.url);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function studyEntries(){
- const dir=new URL('content/study/',root),files=(await readdir(dir)).filter(x=>x.endsWith('.md'));
+ const dir=new URL('content/study/',root),files=[];
+ async function collect(prefix=''){
+  for(const item of await readdir(new URL(prefix,dir),{withFileTypes:true})){
+   const relative=prefix+item.name+(item.isDirectory()?'/':'');
+   if(item.isDirectory())await collect(relative);else if(item.isFile()&&item.name.endsWith('.md'))files.push(relative);
+  }
+ }
+ await collect();
  const entries=[];
- for(const file of files){const raw=await readFile(new URL(file,dir),'utf8');const front=raw.match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/);if(!front)throw Error('Missing frontmatter '+file);const meta=Object.fromEntries(front[1].split(/\r?\n/).map(line=>{const i=line.indexOf(':');return [line.slice(0,i),line.slice(i+1).trim()]}));if(meta.publish!=='true')continue;if(!/^[a-z-]+$/.test(meta.stage))throw Error('Invalid stage '+file);entries.push({...meta,file,raw,body:raw.slice(front[0].length),order:Number(meta.order)});}
- if(new Set(entries.map(e=>e.stage)).size!==entries.length)throw Error('Duplicate published stage');
- return entries.sort((a,b)=>a.order-b.order);
+ for(const file of files){
+  const raw=await readFile(new URL(file,dir),'utf8');
+  const front=raw.match(/^---\r?\n([\s\S]+?)\r?\n---(?:\r?\n|$)/);
+  if(!front)throw Error('Missing frontmatter '+file);
+  let meta;
+  try { meta=parseYaml(front[1],{maxAliasCount:0}); }
+  catch(error) { throw Error(`Invalid YAML in ${file}: ${error.message}`,{cause:error}); }
+  if(meta?.publish!==true)continue;
+  if(typeof meta.stage!=='string'||!/^[a-z0-9-]+$/.test(meta.stage))throw Error('Invalid stage '+file);
+  for(const key of ['title','description']){
+   if(typeof meta[key]!=='string'||!meta[key].trim())throw Error(`Invalid ${key} in ${file}`);
+  }
+  if(!Number.isFinite(Number(meta.order)))throw Error('Invalid order '+file);
+  entries.push({kind:'한국어 학습 본문',...meta,file,raw,body:raw.slice(front[0].length),order:Number(meta.order)});
+ }
+ if(new Set(entries.map(e=>e.stage)).size!==entries.length){const seen=new Set();throw Error('Duplicate published stage: '+entries.filter(e=>seen.has(e.stage)||!seen.add(e.stage)).map(e=>e.stage+' ('+e.file+')').join(', '));}
+ return entries.sort((a,b)=>a.order-b.order||a.file.localeCompare(b.file,'en'));
 }
 export function bookShelf(entries){return `<section class="book-shelf wrap" id="book" aria-labelledby="book-title"><div class="section-top"><div><p class="eyebrow">블로그에서 바로 읽는 학습 본문</p><h2 id="book-title">링크를 넘어,<br>직접 이해하는 공부.</h2><p>저장소 분석과 한국어 해설, 실행 예제까지. 한 글씩 읽고 실습하세요.</p></div><span class="quiet">${entries.length}편의 학습 글</span></div><ol class="book-index">${entries.map((x,i)=>`<li><a href="./${x.stage}/"><span class="book-order">${String(i+1).padStart(2,'0')}</span><div><small>${esc(x.kind)}</small><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></div><span aria-hidden="true">↗</span></a></li>`).join('')}</ol></section>`;}
 export async function buildStudyBook(){
  const entries=await studyEntries();
- const highlighter=await createHighlighter({themes:['github-dark','github-light'],langs:['javascript','python','json','bash','text']});
+ const languageId=lang=>lang?.trim().split(/\s+/,1)[0].toLowerCase()||'text';
+ const languages=new Set();
+ for(const entry of entries){
+  for(const fence of entry.body.matchAll(/^\s{0,3}(?:`{3,}|~{3,})([^\r\n]*)/gm)){
+   const id=languageId(fence[1]);
+   if(Object.hasOwn(bundledLanguages,id))languages.add(id);
+  }
+ }
+ const highlighter=await createHighlighter({themes:['github-dark','github-light'],langs:[...languages]});
  for(const [i,entry]of entries.entries()){
   const headings=[],seen=new Map();
   const parser=new Marked({gfm:true,breaks:false,renderer:{
    html({text}){return esc(text);},
    heading({tokens,depth}){const text=this.parser.parseInline(tokens);if(depth===1)return '';const slug=text.replace(/<[^>]+>/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');const count=seen.get(slug)||0;seen.set(slug,count+1);const id=slug+(count?'-'+count:'');headings.push({depth,id,text});return `<h${depth} id="${id}">${text}</h${depth}>`;},
-   code({text,lang}){const language=['javascript','python','json','bash'].includes(lang)?lang:'text';return `<div class="code-block"><div class="code-toolbar"><span>${language}</span><button class="copy-code" type="button" hidden>코드 복사</button></div>${highlighter.codeToHtml(text,{lang:language,themes:{light:'github-light',dark:'github-dark'}})}</div>`;},
+   code({text,lang}){const language=languageId(lang);return `<div class="code-block"><div class="code-toolbar"><span>${esc(language)}</span><button class="copy-code" type="button" hidden>코드 복사</button></div>${highlighter.codeToHtml(text,{lang:languages.has(language)?language:'text',themes:{light:'github-light',dark:'github-dark'}})}</div>`;},
    link({href,title,tokens}){let safe;try{safe=new URL(href,'https://lowshot31.github.io/');}catch{return this.parser.parseInline(tokens);}if(!['https:','http:'].includes(safe.protocol))return this.parser.parseInline(tokens);return `<a href="${esc(href)}"${title?` title="${esc(title)}"`:''}>${this.parser.parseInline(tokens)}</a>`;}
   }});
   const body=parser.parse(entry.body);const next=entries[i+1];

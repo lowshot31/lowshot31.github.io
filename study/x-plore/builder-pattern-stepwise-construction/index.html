@@ -1,0 +1,124 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Builder 패턴: 복잡한 객체를 단계별로 안전하게 만들기 | X-Plore 학습실</title><meta name="description" content="구축 절차와 결과 표현을 분리하는 Builder, Concrete Builder, Director의 역할과 C++ 소유권 주의를 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/builder-pattern-stepwise-construction/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Builder 패턴: 복잡한 객체를 단계별로 안전하게 만들기</h1><p>구축 절차와 결과 표현을 분리하는 Builder, Concrete Builder, Director의 역할과 C++ 소유권 주의를 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="선행-지식과-학습-목표">선행 지식과 학습 목표</h2><p>클래스·인터페이스·생성자에 익숙하면 된다. 이 장을 마치면 Builder가 생성자 인자 폭증을 어떻게 줄이는지, Builder와 Director가 무엇을 나누는지, 어떤 상황에는 패턴이 과한지 설명할 수 있다.</p>
+<h2 id="생성이-복잡해지는-이유">생성이 복잡해지는 이유</h2><p>객체를 만들 때 선택 가능한 구성 요소와 단계가 늘어나면 생성자에 많은 선택 인자를 넣거나, 구성 조합마다 하위 클래스를 만드는 문제가 생긴다. 원문은 자동차의 좌석·엔진·여행 컴퓨터·GPS와 같은 선택 부품, 서로 다른 구성의 주택 같은 사례를 통해 이 문제를 보여준다.[^145808442]</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 이해를 위한 나쁜 예: 호출부에서 bool의 의미가 불분명하고 선택지가 늘수록 복잡해진다.</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Car</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> car</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"sport"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"hybrid"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, ...);</span></span></code></pre></div><p>문제는 인자 개수만이 아니다. 어떤 조합이 유효한지 생성자에서 검증하기 어렵고, 기본값이 많으면 호출부가 객체 구성을 읽기 힘들다. Builder는 구성 절차를 별도 객체로 옮겨 호출자가 단계별 설정을 명시하게 한다.[^145808442]</p>
+<h2 id="참여자와-역할">참여자와 역할</h2><table>
+<thead>
+<tr>
+<th>참여자</th>
+<th>책임</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Builder 인터페이스</td>
+<td>공통 구성 단계의 계약 정의</td>
+</tr>
+<tr>
+<td>Concrete Builder</td>
+<td>각 제품 표현에 맞게 실제 단계 구현</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>단계가 완성해 반환하는 결과물</td>
+</tr>
+<tr>
+<td>Director(선택)</td>
+<td>유용한 단계 순서를 묶어 재사용 가능한 조립 절차 제공</td>
+</tr>
+<tr>
+<td>Client</td>
+<td>Builder를 선택하고 조립을 시작한 뒤 결과를 받음</td>
+</tr>
+</tbody></table>
+<p>같은 단계 인터페이스를 서로 다르게 구현하면 자동차 본체와 설명서처럼 결과의 표현이 다른 제품도 비슷한 구성 절차로 만들 수 있다. Director는 구성 순서를 보관하지만 항상 필요한 것은 아니다. 호출자가 Builder 단계를 직접 호출할 수 있다.[^145808442]</p>
+<h2 id="단계별-예시">단계별 예시</h2><p>원문 아이디어를 바탕으로 주문 생성기를 새로 구성한 단순 예제다.</p>
+<div class="code-block"><div class="code-toolbar"><span>cpp</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;optional></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;string></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Order</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> customer;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> delivery;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    bool</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> giftWrap </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">class</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> OrderBuilder</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">public:</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    OrderBuilder</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> customer</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        value_.customer </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">move</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(value);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#005CC5;--shiki-dark:#79B8FF">this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    OrderBuilder</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> delivery</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">string</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        value_.delivery </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">move</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(value);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#005CC5;--shiki-dark:#79B8FF">this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    OrderBuilder</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> giftWrap</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        value_.giftWrap </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#005CC5;--shiki-dark:#79B8FF">this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    Order</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> build</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (value_.customer.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">empty</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">||</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value_.delivery.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">empty</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            throw</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::</span><span style="color:#6F42C1;--shiki-dark:#B392F0">invalid_argument</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"customer and delivery are required"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value_;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">private:</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    Order</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value_;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre></div><p>사용하는 쪽은 <code>OrderBuilder().customer(&quot;민지&quot;).delivery(&quot;택배&quot;).giftWrap(true).build()</code>처럼 목적을 드러낼 수 있다. 이 예시는 간결한 fluent builder이며 원문에 포함된 코드가 아니다. 더 엄격한 고전적 Builder는 추상 인터페이스와 여러 Concrete Builder를 두어 같은 단계 호출로 서로 다른 결과 표현을 만들고, 필요하면 Director가 사전 정의된 조립 순서를 제공한다.[^145808442]</p>
+<h2 id="고전적-builder와-재사용-규칙">고전적 Builder와 재사용 규칙</h2><p>원문 자동차 예시는 <code>reset</code>, 좌석 설정, 엔진 설치, 여행 컴퓨터와 GPS 설정 같은 단계를 두고, <code>CarBuilder</code>와 <code>CarManualBuilder</code>가 같은 조립 순서에 서로 다른 결과를 만드는 구조를 설명한다. 구체 Builder는 <code>getProduct()</code>로 자신의 결과를 반환하며 다음 작업을 위해 초기화할 수 있다.[^145808442]</p>
+<p>한 번 만든 제품을 돌려준 직후 자동으로 <code>reset()</code>하는 규칙은 편리하지만, 호출자가 Builder 내부의 결과를 참조하고 있었는지와 제품이 복사·이동되는지를 명확히 해야 한다. Builder를 재사용하지 않을 계획이라면 제품 반환 후 폐기하는 간단한 수명 정책도 가능하다. 원문 C++ 개념 예시는 원시 포인터를 이용하며, 실제 코드에서는 RAII와 <code>std::unique_ptr</code> 등 소유권이 분명한 도구를 고려하라고 주의를 준다.[^145808442]</p>
+<h2 id="언제-적용할까">언제 적용할까</h2><ul>
+<li>필수·선택 매개변수가 많아 생성자 호출을 읽기 어렵다.</li>
+<li>생성 단계가 있고, 일부 단계는 생략 가능하다.</li>
+<li>같은 구성 절차로 서로 다른 표현의 제품을 만들고 싶다.</li>
+<li>제품 생성과 제품의 비즈니스 로직을 분리할 필요가 있다.</li>
+</ul>
+<p>간단한 값 객체에 Builder 클래스를 여러 개 더하면 오히려 코드가 복잡해진다. 원문도 패턴이 여러 클래스를 추가한다는 비용을 지적한다. 필드가 적고 유효한 조합이 단순하다면 명명된 팩토리나 작은 생성자만으로 충분할 수 있다.[^145808442]</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>8개 선택 인자를 받는 생성자와 Builder 호출을 비교해, 호출 의도가 더 잘 드러나는 쪽을 설명하세요.</li>
+<li>Director를 두면 이점이 있는 상황과 불필요한 상황을 하나씩 드세요.</li>
+<li><code>build()</code>가 반환한 객체와 Builder 내부 객체가 같은 포인터를 공유한다면 어떤 수명 문제가 발생할 수 있나요?</li>
+</ol>
+<h2 id="답안">답안</h2><ol>
+<li>Builder는 <code>delivery(&quot;택배&quot;)</code>처럼 인자의 의미를 호출부에 남겨 인자 순서나 <code>bool</code> 값 혼동을 줄인다. 단, 필드가 적다면 단순 초기화가 더 간결하다.</li>
+<li>“표준 주문”처럼 반복되는 조립 순서를 여러 곳에서 재사용하면 Director가 유용하다. 한 번만 만들고 단계가 단순하면 Client가 직접 Builder를 호출해도 된다.</li>
+<li>Builder가 재설정되거나 파괴된 뒤 공유 포인터가 가리키는 객체도 바뀌거나 소멸할 수 있다. 반환 객체를 독립 값으로 복사·이동하거나 소유권을 명시하는 것이 안전하다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Builder</td>
+<td>복잡한 객체의 구성 단계를 캡슐화하는 객체</td>
+</tr>
+<tr>
+<td>Concrete Builder</td>
+<td>Builder 단계를 실제 제품별로 구현한 클래스</td>
+</tr>
+<tr>
+<td>Director</td>
+<td>구성 단계를 특정 순서로 조합해 재사용하는 선택적 클래스</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>Builder가 최종 생성해 반환하는 결과 객체</td>
+</tr>
+<tr>
+<td>fluent interface</td>
+<td>메서드가 자기 자신을 반환해 연속 호출을 지원하는 API 형태</td>
+</tr>
+<tr>
+<td>RAII</td>
+<td>자원 수명을 객체 수명에 묶어 자동 정리하는 C++ 관용구</td>
+</tr>
+</tbody></table>
+<h2 id="출처-및-읽기-범위">출처 및 읽기 범위</h2><ul>
+<li>ID 145808442 — <a href="https://lvynote.blog.csdn.net/article/details/145808442">Builder 생성 패턴</a>, 의도·문제·해결·구조·적용 상황·장단점·C++ 예제를 확인했다. CC BY-SA 4.0 표시를 확인했다.</li>
+</ul>
+<p>이 글은 원문을 바탕으로 한국어 학습 설명을 새로 구성했으며, 위 주문 코드와 연습 문제는 합성 예제다. 원문 C++ 코드의 일부에는 작성자도 오류를 언급한 대목이 있으므로 원문 코드를 그대로 복사하는 것을 권하지 않는다. 원문 재사용은 CC BY-SA 출처 표시와 동일 조건 공유가 필요하다.</p>
+<p>[^145808442]: <a href="https://lvynote.blog.csdn.net/article/details/145808442">원문 145808442</a></p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../bfs-state-search-problems/">← 이전 글<span>BFS 상태 탐색: 열쇠·에너지·방문 집합을 상태로 만들기</span></a><a href="../automated-video-production-services/">다음 글 →<span>자동 영상 제작의 서비스들: 자막·소재·합성</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#선행-지식과-학습-목표">선행 지식과 학습 목표</a><a href="#생성이-복잡해지는-이유">생성이 복잡해지는 이유</a><a href="#참여자와-역할">참여자와 역할</a><a href="#단계별-예시">단계별 예시</a><a href="#고전적-builder와-재사용-규칙">고전적 Builder와 재사용 규칙</a><a href="#언제-적용할까">언제 적용할까</a><a href="#연습-문제">연습 문제</a><a href="#답안">답안</a><a href="#용어집">용어집</a><a href="#출처-및-읽기-범위">출처 및 읽기 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redis 재시작 뒤 데이터를 복구하는 법, RDB와 AOF | X-Plore 학습실</title><meta name="description" content="Redis 재시작 뒤 데이터를 복구하는 법, RDB와 AOF의 개념과 예제를 익힌다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/redis-persistence/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Redis 재시작 뒤 데이터를 복구하는 법, RDB와 AOF</h1><p>Redis 재시작 뒤 데이터를 복구하는 법, RDB와 AOF의 개념과 예제를 익힌다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 X-Plore Redis #14와 #15의 실제 본문을 대조해 작성했습니다. 두 원문은 데이터가 메모리에만 있을 때 프로세스나 서버가 중단되면 잃을 수 있다는 문제에서 시작해 스냅샷(RDB)과 명령 로그(AOF)를 설명합니다. 설정 이름과 기본값은 Redis 버전에 따라 바뀔 수 있으므로 운영 환경에서는 현재 설정과 공식 문서를 확인하세요.</p>
+<h2 id="1-rdb는-특정-시점의-스냅샷">1. RDB는 특정 시점의 스냅샷</h2><p>RDB는 메모리 데이터의 한 시점을 압축된 이진 파일로 저장합니다. <code>BGSAVE</code>는 일반적으로 자식 프로세스가 스냅샷을 기록하는 동안 부모가 클라이언트 요청을 처리합니다. <code>SAVE</code>는 서버 처리를 막을 수 있어 운영 요청 경로에서 신중히 다뤄야 합니다. 자동 저장 조건은 <code>save</code> 설정으로 둘 수 있으며, 조건을 끄면 장애 시 마지막 스냅샷 뒤의 변경은 복구되지 않을 수 있습니다.</p>
+<p>Linux의 fork는 copy-on-write를 사용합니다. 시작할 때 메모리를 전부 복사하는 대신 페이지를 공유하고, 부모나 자식이 페이지를 수정할 때 필요한 복사를 수행합니다. 쓰기가 많은 동안 스냅샷을 만들면 메모리 압력이 커질 수 있으므로 <code>BGSAVE</code>가 비동기라는 사실만으로 비용이 0이라고 보지 않습니다.</p>
+<p>RDB는 백업·전체 복제·빠른 복구에 유리하지만 스냅샷 사이의 데이터는 잃을 수 있습니다. 파일 손상 시 Redis가 시작하지 못할 수 있습니다. 임의로 바이너리를 수정하지 말고 복구 사본에 <code>redis-check-rdb</code>를 사용해 확인합니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>CONFIG GET dir</span></span>
+<span class="line"><span>CONFIG GET dbfilename</span></span>
+<span class="line"><span>BGSAVE</span></span>
+<span class="line"><span>LASTSAVE</span></span></code></pre></div><p><code>BGSAVE</code>가 시작됐다는 응답과 완료된 스냅샷은 다릅니다. 운영 자동화는 작업 상태와 로그, 저장 파일의 시간·크기를 확인해야 합니다.</p>
+<h2 id="2-aof는-변경-명령의-로그">2. AOF는 변경 명령의 로그</h2><p>AOF(Append Only File)는 상태를 바꾸는 명령을 추가 기록해 재시작 때 다시 적용합니다. 일반적으로 RDB보다 최근 변경을 더 촘촘히 보존할 수 있지만, 동기화 정책에 따라 가능한 손실 범위가 달라집니다.</p>
+<p><code>appendfsync</code>는 성능과 내구성의 절충을 정합니다.</p>
+<ul>
+<li><code>always</code>: 명령마다 파일 동기화를 요청해 보존 구간은 줄지만 쓰기 비용이 큽니다.</li>
+<li><code>everysec</code>: 주기적으로 동기화해 보통 성능과 손실 위험을 절충합니다. 갑작스러운 장애에서 마지막 동기화 뒤 변경이 손실될 수 있습니다.</li>
+<li><code>no</code>: 운영체제의 flush 정책에 맡기므로 지연은 줄 수 있지만 손실 범위 통제가 약합니다.</li>
+</ul>
+<p><code>write()</code>가 성공했다는 것과 데이터가 물리 디스크에 안전하게 기록됐다는 것은 같은 뜻이 아닙니다. <code>fsync</code>는 파일 시스템에 동기화를 요청하지만 저장 장치·운영체제 고장 전체에 대한 절대 보증으로 확대해석하지 않습니다.</p>
+<p>AOF는 같은 키를 덮어쓴 명령이 쌓이면 커집니다. <code>BGREWRITEAOF</code>는 현재 상태를 복구하는 데 필요한 기록을 다시 생성합니다. Redis 7 이전의 단일 AOF에서는 재작성 중 발생한 변경을 버퍼에 쌓아 새 파일에 합칩니다. Redis 7부터는 새 기본 파일을 생성하는 동안 부모가 증분 AOF에 변경을 기록하며, 성공하면 새 파일 조합을 가리키는 매니페스트를 반영합니다. <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/">Redis 영속화 문서</a></p>
+<h2 id="3-rdb와-aof를-함께-볼-때">3. RDB와 AOF를 함께 볼 때</h2><p>일부 Redis 버전·설정은 AOF 재작성 파일의 앞부분에 RDB 형식의 초기 상태를 두고 이후 변경 명령을 덧붙이는 혼합 형식을 지원합니다. 이를 통해 시작 시 전체 AOF 명령을 재생하는 비용을 줄일 수 있습니다. 실제 구성에서 활성화 여부와 복구 경로는 <code>INFO persistence</code> 및 설정 파일을 확인합니다.</p>
+<p>“둘 다 켜면 언제나 AOF가 우선” 같은 문장을 모든 Redis 버전과 모든 장애 복구 조건으로 일반화하지 마세요. 어떤 파일을 우선 사용하고, 손상된 로그를 어떻게 다룰지는 버전과 시작 옵션에 따라 달라질 수 있습니다. 백업은 별도 호스트나 저장소에 복사하고 실제 복원 리허설을 해야 합니다. 같은 서버의 RDB와 AOF 파일은 독립된 재해 복구 사본이 아닙니다.</p>
+<h2 id="4-손실-시점을-기준으로-정책-선택">4. 손실 시점을 기준으로 정책 선택</h2><p>서비스 요구를 “데이터를 안전하게 저장하고 싶다”로만 적으면 정책이 정해지지 않습니다. 다음 질문에 답합니다.</p>
+<ol>
+<li>장애 뒤 최대 몇 초의 변경 손실을 감수할 수 있는가?</li>
+<li>재시작에서 허용 가능한 복구 시간(RTO)은 얼마인가?</li>
+<li>스냅샷과 로그의 디스크 공간·쓰기 지연을 어떻게 감시할 것인가?</li>
+<li>백업 파일을 다른 장애 영역으로 복사하는가?</li>
+<li>복원 절차를 실제로 검증했는가?</li>
+</ol>
+<p>Redis는 한 인스턴스의 백그라운드 RDB 저장과 AOF 재작성을 동시에 시작하지 않도록 조정합니다. 작업 하나만 실행 중이어도 쓰기량이 많으면 fork와 copy-on-write가 메모리·지연에 영향을 줍니다. 작업 예약과 함께 메모리·디스크 여유와 작업 로그를 관측합니다.</p>
+<h2 id="5-실습과-답">5. 실습과 답</h2><p>개발용 Redis에서 키 하나를 기록하고 스냅샷·로그 파일을 살펴봅니다. 운영 데이터가 있는 서버에서는 실습하지 않습니다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>SET lab:message hello</span></span>
+<span class="line"><span>BGSAVE</span></span>
+<span class="line"><span>INFO persistence</span></span>
+<span class="line"><span>CONFIG GET appendonly</span></span>
+<span class="line"><span>CONFIG GET appendfsync</span></span></code></pre></div><ol>
+<li>AOF만 사용하도록 설정한 격리 인스턴스에서 <code>lab:message</code> 값을 바꾸고 AOF 재작성 완료를 확인합니다. 다시 시작한 뒤 시작 로그와 조회 값을 함께 기록합니다.</li>
+<li><code>appendfsync</code> 설정과 파일 동기화 시점이 무엇을 결정하는지 설명하고, 전원 장애 시 최근 쓰기가 손실될 가능성을 적습니다.</li>
+<li>별도 격리 인스턴스에서 AOF를 비활성화하고 RDB 사본만 복원합니다. 시작 로그와 스냅샷 시점에 기대한 값을 대조합니다.</li>
+<li><code>redis-check-rdb</code>를 정상 파일 사본에 적용하고 성공 결과를 기록합니다.</li>
+</ol>
+<p>RDB 복구 값은 스냅샷 시점 값이고, AOF 복구는 디스크에 남아 정상적으로 재생할 수 있는 명령에 의존합니다. <code>everysec</code>의 약 1초는 일반적인 동기화 간격입니다. 실제 손실의 엄격한 상한은 디스크 지연과 장애 형태에 따라 설정값으로 단정할 수 없습니다.</p>
+<h2 id="용어-정리">용어 정리</h2><ul>
+<li><strong>RDB</strong>: 시점별 데이터 스냅샷 파일.</li>
+<li><strong>AOF</strong>: 데이터 변경 명령을 기록하는 로그.</li>
+<li><strong>fsync</strong>: 파일 데이터를 저장장치에 동기화하도록 요청하는 시스템 동작.</li>
+<li><strong>AOF 재작성</strong>: 현재 상태를 재생성할 더 짧은 로그로 다시 기록하는 작업.</li>
+<li><strong>Copy-on-Write</strong>: fork된 프로세스 사이 메모리를 공유하다 페이지가 수정될 때 복사하는 방식.</li>
+<li><strong>RPO</strong>: 장애 시 허용할 데이터 손실 시점·범위.</li>
+<li><strong>RTO</strong>: 서비스 복구까지 허용되는 시간.</li>
+</ul>
+<h2 id="실제-읽은-원문">실제 읽은 원문</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144212232">Redis #14: RDB·BGSAVE·파일 검사·복구</a> (144212232)</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/144264234">Redis #15: AOF·재작성·동기화·혼합 영속성</a> (144264234)</li>
+</ul>
+<p>원문에서 다룬 RDB 자식 프로세스·COW·AOF 버퍼/재작성 절차를 읽고 새 설명과 복구 실습을 작성했습니다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../bitcoin-p2p-consensus/">← 이전 글<span>비트코인 백서 읽기: 거래, 작업증명, 확인 수</span></a><a href="../web3-and-metaverse/">다음 글 →<span>Web3·메타버스 설계 요소를 구분해서 보기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-rdb는-특정-시점의-스냅샷">1. RDB는 특정 시점의 스냅샷</a><a href="#2-aof는-변경-명령의-로그">2. AOF는 변경 명령의 로그</a><a href="#3-rdb와-aof를-함께-볼-때">3. RDB와 AOF를 함께 볼 때</a><a href="#4-손실-시점을-기준으로-정책-선택">4. 손실 시점을 기준으로 정책 선택</a><a href="#5-실습과-답">5. 실습과 답</a><a href="#용어-정리">용어 정리</a><a href="#실제-읽은-원문">실제 읽은 원문</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

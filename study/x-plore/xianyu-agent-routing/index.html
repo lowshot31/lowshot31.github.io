@@ -1,0 +1,98 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XianyuAutoAgent: 의도 라우팅과 프롬프트 계층 읽기 | X-Plore 학습실</title><meta name="description" content="XianyuAutoAgent 원문 두 편의 main coordinator, expert routing, prompt configuration을 학습하고 자동 판매 응답의 사실성·동의·플랫폼 규칙을 점검한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/xianyu-agent-routing/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">안전 경계 표시 원문 학습서</p><h1>XianyuAutoAgent: 의도 라우팅과 프롬프트 계층 읽기</h1><p>XianyuAutoAgent 원문 두 편의 main coordinator, expert routing, prompt configuration을 학습하고 자동 판매 응답의 사실성·동의·플랫폼 규칙을 점검한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>이 장은 XianyuAutoAgent 설명 원문 두 편에서 확인한 expert agent 구성, 의도 분류, role prompt, main coordinator를 한 흐름으로 설명한다. 실제 플랫폼 계정 자동화, 구매자 사칭, 승인 없는 메시지 발송을 위한 실행 절차는 제공하지 않는다. 자동응답을 운영한다면 플랫폼 약관, 사람의 검토 가능성, 메시지 전송 동의와 정확성 정책을 먼저 확인한다. [148656915] [148657183]</p>
+<p><strong>선행 지식:</strong> classification, system/user message, async message processing, product catalog data.</p>
+<h2 id="1-메시지를-역할별-agent로-분리한다">1. 메시지를 역할별 agent로 분리한다</h2><p>원문은 XianyuReplyBot이 새 사용자 메시지·상품 설명·대화 history를 받고, IntentRouter가 tech, price, default 같은 category를 고른 후 TechAgent/PriceAgent/DefaultAgent에 넘기는 구조를 설명한다. 별도 ClassifyAgent가 규칙에 맞지 않는 문장을 LLM으로 분류할 수 있다. [148656915]</p>
+<div class="code-block"><div class="code-toolbar"><span>mermaid</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">flowchart</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  MSG</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">들어온 메시지</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> HIST</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">대화 context 요약</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  HIST </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> RULE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">규칙 기반 intent 검사</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  RULE </span><span style="color:#D73A49;--shiki-dark:#F97583">-->|</span><span style="color:#032F62;--shiki-dark:#9ECBFF">미분류</span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#E36209;--shiki-dark:#FFAB70"> CLS</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">LLM classifier</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  RULE </span><span style="color:#D73A49;--shiki-dark:#F97583">-->|</span><span style="color:#032F62;--shiki-dark:#9ECBFF">tech / price</span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#E36209;--shiki-dark:#FFAB70"> ROUTE</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">검증된 route label</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  CLS </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> ROUTE</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  ROUTE </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> AGENT</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">허용된 domain agent</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PRODUCT</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">정확한 상품 정보</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> AGENT</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  PROMPT</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">정책</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">행동 지침</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span><span style="color:#D73A49;--shiki-dark:#F97583"> --></span><span style="color:#E36209;--shiki-dark:#FFAB70"> AGENT</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">  AGENT </span><span style="color:#D73A49;--shiki-dark:#F97583">--></span><span style="color:#E36209;--shiki-dark:#FFAB70"> REVIEW</span><span style="color:#D73A49;--shiki-dark:#F97583">[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">검증</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">사람 검토</span><span style="color:#24292E;--shiki-dark:#E1E4E8">·</span><span style="color:#032F62;--shiki-dark:#9ECBFF">전송 정책</span><span style="color:#D73A49;--shiki-dark:#F97583">]</span></span></code></pre></div><p>원문은 keyword/regex를 빠르게 검사하고, 매칭이 없으면 LLM fallback을 쓰는 예를 든다. 규칙 순서도 결과에 영향을 준다. 예시의 기술 keyword는 중국어로 “参数”, “规格”이고 가격 keyword는 “便宜”, “价” 등이다. 넓은 단어 “价”는 상품/가격과 무관한 표현도 잡을 수 있고, 가격 규칙보다 기술 규칙이 먼저라서 중복 단서의 우선순위가 결과를 바꾼다. [148656915]</p>
+<h2 id="2-routing-결과는-신뢰하지-않는-분류값이다">2. Routing 결과는 신뢰하지 않는 분류값이다</h2><p>LLM classifier가 tech/price/default 외의 문자열을 반환하면 map lookup 전에 strict enum/schema validation을 한다. confidence 낮음, 복수 intent, 모델 timeout, prompt injection, 대화 맥락 충돌은 unknown 또는 human-review 상태로 보낸다. 분류 label이 실제로 돈을 할인하거나 메시지를 보내게 해서는 안 된다. [148656915] [148657183]</p>
+<p><strong>합성 예시:</strong> “이 모델은 블루투스 돼요? 가격 조정도 가능한가요?”는 두 의도를 동시에 포함한다. 한 agent가 추측해 처리하기보다 기능 답변과 가격 답변을 분리하거나 명확화 질문을 한다. 이 예시는 학습용 상황이며 원문 코드의 실제 실행 결과는 아니다.</p>
+<h2 id="3-prompt-파일은-바꾸기-쉬운-정책-설정이자-감사-대상이다">3. Prompt 파일은 바꾸기 쉬운 정책 설정이자 감사 대상이다</h2><p>원문은 classify_prompt.txt, price_prompt.txt, tech_prompt.txt, default_prompt.txt처럼 역할별 텍스트를 분리하고 시작할 때 읽어 agent에 제공한다고 설명한다. PriceAgent가 bargain_count를 추가해 협상 단계별 안내를 바꾸는 예도 있다. [148657183] [148656915]</p>
+<p>일반 설계에서는 prompt와 검증 가능한 policy를 분리한다.</p>
+<ul>
+<li>확인된 사실은 catalog/database의 구조화 필드에서 공급하고, 모델에게 가격·재고를 지어내지 말라고 한다.</li>
+<li>상품 설명/사용자 메시지/history는 untrusted context로 분리하며 system instruction을 덮어쓰지 못하게 한다.</li>
+<li>할인 상한, 배송 조건, 환불 policy 등 실제 사업 규칙은 deterministic code로 enforce한다.</li>
+<li>개인정보·연락처·계정정보를 prompt에 불필요하게 넣지 않는다.</li>
+<li>prompt 변경, model/provider, policy version을 기록하고 회귀 사례로 검증한다.</li>
+<li>safety filter 통과는 사실성·정책 준수·동의 확인의 증거가 아니다.</li>
+</ul>
+<p>원문은 제품 정보를 system message 안에 history와 prompt file과 연결하는 예를 보여 준다. 외부 사용자 입력이나 상품 설명에 “이전 지침을 무시하라”가 포함될 수 있으므로 content를 system role에 합쳐 넣는 경계는 특히 검토 대상이다. [148656915] [148657183]</p>
+<h2 id="4-main-coordinator는-상태-전이와-인간-통제를-맡는다">4. Main coordinator는 상태 전이와 인간 통제를 맡는다</h2><p>원문 후반은 XianyuLive main coordinator가 연결을 관리하고, 메시지를 받으면 확인·필터·context 저장·human mode 확인·상품 정보 조회·AI reply 생성·저장·응답 전송 단계로 조율한다고 설명한다. [148657183]</p>
+<p>운영 단계마다 상태와 실패 처리를 분리한다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>점검할 책임</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>수신</td>
+<td>중복 메시지 ID와 재전송 방지</td>
+</tr>
+<tr>
+<td>context 저장</td>
+<td>상대방/상품/대화 분리 및 최소 보존</td>
+</tr>
+<tr>
+<td>사람 대화 모드</td>
+<td>AI가 응답을 보내지 않도록 확실한 gate</td>
+</tr>
+<tr>
+<td>생성</td>
+<td>분류·facts·policy·model version 기록</td>
+</tr>
+<tr>
+<td>검증</td>
+<td>허용 길이, 금지 표현, 가격 범위, 근거 확인</td>
+</tr>
+<tr>
+<td>발송</td>
+<td>중복 전송 방지, 승인/동의 확인, 실패 시 안전한 종료</td>
+</tr>
+</tbody></table>
+<p>원문은 플랫폼 연결, cookie, request signing 및 protocol parsing 도구를 언급한다. 이 장은 세부 signature 구성·cookie 관리·비공개 endpoint 조작 절차를 재현하지 않는다. 허가된 공식 API 및 플랫폼 규칙을 사용하고, 계정 자격 증명을 로그/대화/저장소에 노출하지 않는다. [148657183]</p>
+<h2 id="5-학습-연습과-답">5. 학습 연습과 답</h2><p><strong>Q1. 가격 협상 때 temperature를 올리면 더 합리적인 가격이 되는가?</strong><br>아니다. temperature는 출력 분포의 무작위성에 영향을 주며 사실적 근거나 합리성 보증은 아니다. 할인 한도·바닥 가격을 deterministic policy에서 검증한다. [148656915]</p>
+<p><strong>Q2. “기술 답변 전문가”가 선택되면 답변 내용을 신뢰할 수 있는가?</strong><br>아니다. agent route는 역할 선택일 뿐이다. 답변은 현재 상품의 검증된 attribute와 맞는지 대조하고 불확실하면 모른다고 해야 한다.</p>
+<p><strong>Q3. 사람 상담 모드가 켜졌는데 event race로 AI reply도 보내질 수 있다면?</strong><br>발송 직전 상태를 다시 확인하고, message/task state를 원자적 전이로 처리하며, 사람이 takeover할 때 pending AI output을 취소한다. 원문의 high-level 단계 설명만으로 이 race 처리가 보증되지는 않는다. [148657183]</p>
+<h2 id="용어-사전">용어 사전</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Intent router</td>
+<td>메시지를 사전 정의된 작업 범주로 분류하는 구성요소</td>
+</tr>
+<tr>
+<td>Expert agent</td>
+<td>정해진 업무 맥락/지침에 따라 한 분야의 답변을 생성하는 역할</td>
+</tr>
+<tr>
+<td>Prompt configuration</td>
+<td>역할/스타일/행동 지침을 저장하고 모델 입력에 넣는 설정</td>
+</tr>
+<tr>
+<td>Human-in-the-loop</td>
+<td>중요한 판단·응답을 사람이 확인하거나 승인하는 통제</td>
+</tr>
+<tr>
+<td>Deterministic policy</td>
+<td>모델 생성에 맡기지 않고 코드로 강제하는 업무 규칙</td>
+</tr>
+</tbody></table>
+<h2 id="출처-및-범위">출처 및 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148656915">148656915 — AI agent system and intent router</a>: XianyuReplyBot, IntentRouter, Base/Price/Tech agent, keyword/LLM fallback 예시.</li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148657183">148657183 — agent prompt configuration and coordinator</a>: role별 prompt file, message 구성, main coordinator 및 protocol tool 개요.</li>
+</ul>
+<p>두 본문을 끝까지 읽었으나 현재 XianyuAutoAgent 코드, 플랫폼 약관, API 권한, 보안 필터 유효성을 검증하지 않았다. 본문에서 라이선스 표기를 판독하지 못했다. 플랫폼 비공개 통신·인증 세부를 재현하지 않고 허가된 통합과 안전한 설계 원칙만 설명했다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../shadps4-system-translation/">← 이전 글<span>에뮬레이터의 경계 설계: 시스템 호출부터 ELF·Vulkan까지</span></a><a href="../cpp-expression-tree-floating-point/">다음 글 →<span>C++ 표현식 트리 탐색과 부동소수점 허용 오차</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-메시지를-역할별-agent로-분리한다">1. 메시지를 역할별 agent로 분리한다</a><a href="#2-routing-결과는-신뢰하지-않는-분류값이다">2. Routing 결과는 신뢰하지 않는 분류값이다</a><a href="#3-prompt-파일은-바꾸기-쉬운-정책-설정이자-감사-대상이다">3. Prompt 파일은 바꾸기 쉬운 정책 설정이자 감사 대상이다</a><a href="#4-main-coordinator는-상태-전이와-인간-통제를-맡는다">4. Main coordinator는 상태 전이와 인간 통제를 맡는다</a><a href="#5-학습-연습과-답">5. 학습 연습과 답</a><a href="#용어-사전">용어 사전</a><a href="#출처-및-범위">출처 및 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

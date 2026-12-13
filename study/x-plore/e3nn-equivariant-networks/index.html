@@ -1,0 +1,132 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D 등변 신경망 기초: e3nn의 Irreps, 텐서곱, 배포 | X-Plore 학습실</title><meta name="description" content="회전·반사 대칭을 보존하는 표현과 계층을 이해하고 학습·배포에서 확인할 점을 정리한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/e3nn-equivariant-networks/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>3D 등변 신경망 기초: e3nn의 Irreps, 텐서곱, 배포</h1><p>회전·반사 대칭을 보존하는 표현과 계층을 이해하고 학습·배포에서 확인할 점을 정리한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><h2 id="읽은-원문과-학습-목표">읽은 원문과 학습 목표</h2><p>아래 다섯 CSDN 원문 본문을 Chrome에서 확인했다. e3nn을 사용해 회전·반사 대칭성을 구조에 넣는 설명을 연결했다. 본문에는 현재 저장소에서 검증하지 않은 코드와 일부 수식/숫자 오류가 있다. 오류는 아래에서 바로잡고, API는 e3nn 버전과 대조한다.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>실제 확인한 본문</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>150617935</td>
+<td><code>Irrep</code>/<code>Irreps</code>, 차원과 parity, e3nn quick start</td>
+</tr>
+<tr>
+<td>150641776</td>
+<td>구면 조화 함수와 벡터, <code>FullTensorProduct</code>와 Clebsch–Gordan 규칙</td>
+</tr>
+<tr>
+<td>150701587</td>
+<td>등변 <code>o3.Linear</code>와 <code>e3nn.nn.Gate</code></td>
+</tr>
+<tr>
+<td>150649810</td>
+<td><code>BatchNorm</code>의 component/norm 정규화와 <code>normalize2mom</code></td>
+</tr>
+<tr>
+<td>150650502</td>
+<td>e3nn JIT wrapper, script/trace/compile mode와 사용자 입력 예</td>
+</tr>
+</tbody></table>
+<p>선수 지식은 벡터·행렬, Python/PyTorch 텐서, 회전 좌표계의 기초다. 이 장을 마치면 어떤 특징이 회전 불변인지 회전 등변인지 설명하고, Irreps 조합의 차원을 계산하며, 레이어 선택과 모델 배포 전에 검토할 수 있다.</p>
+<h2 id="1-등변성-좌표를-바꾸면-출력도-정해진-방식으로-바뀌기">1. 등변성: 좌표를 바꾸면 출력도 정해진 방식으로 바뀌기</h2><p>회전 불변(invariant)은 입력을 회전해도 출력이 그대로인 성질이다. 등변(equivariant)은 입력을 회전하면 출력도 그 물리량에 맞는 표현 규칙으로 회전하는 성질이다. 점의 온도는 스칼라 불변값으로 다루기 쉽고, 속도 벡터는 좌표계를 회전하면 성분도 함께 바뀌어야 한다. e3nn은 데이터 유형과 대칭을 명시해 이 관계를 네트워크 구성에 반영한다. (원문 150617935)</p>
+<h2 id="2-irrep-표기로-특징의-변환-규칙을-선언하기">2. Irrep 표기로 특징의 변환 규칙을 선언하기</h2><p>3차원 직교군 O(3)는 회전과 반사를 포함한다. 차수 <code>l</code>은 회전 성분의 변환 규칙을 정하고 차원은 <code>2l+1</code>이다. parity <code>e/o</code>는 공간 반전 <code>x → −x</code>에서 각각 양과 음의 부호를 뜻한다. 한 평면에 대한 반사는 공간 반전과 회전의 합성이므로 일반 벡터의 모든 성분에 같은 부호를 곱하면 그 반사가 되지는 않는다. 원문은 <code>0e</code>를 스칼라, <code>1o</code>를 극성 벡터로 소개한다. <code>2e</code>는 다섯 차원의 2차 무흔적 대칭 텐서 성분과 연결된다. <a href="https://docs.e3nn.org/en/stable/api/o3/o3_irreps.html">e3nn 공식 Irreps 문서</a></p>
+<p>여러 타입을 묶은 <code>Irreps</code>는 직합 표기다. 예를 들어 <code>2x0e + 1x1o + 1x2e</code>는 스칼라 2개, 벡터 1개, 2e 성분 하나를 포함한다. 차원은 각 multiplicity와 <code>(2l+1)</code>의 곱을 더한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> irreps_dimension</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(terms):</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # terms: [(multiplicity, l), ...]</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> sum</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(multiplicity </span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> l </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> multiplicity, l </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> terms)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">assert</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> irreps_dimension([(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), (</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), (</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)]) </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10</span></span></code></pre></div><p><strong>원문 수치 오류 교정:</strong> 150617935 본문은 같은 구성의 차원을 한 곳에서 9라고 출력한 뒤 2+3+5=10이라고 계산한다. 합산값 10이 맞다. 입력·출력 feature의 텐서 마지막 차원을 정할 때 이처럼 예제 숫자를 다시 계산한다.</p>
+<h2 id="3-구면-조화-함수로-방향을-표현하기">3. 구면 조화 함수로 방향을 표현하기</h2><p>구면 조화 함수는 구 표면의 방향 신호를 각 차수 <code>l</code>의 기저 성분으로 분해한다. 한 차수에 <code>2l+1</code>개 성분이 있고, 원문은 각 차수의 parity가 <code>(-1)^l</code>인 구면 조화의 예를 든다. <code>l=0</code>은 상수 성분(<code>0e</code>), <code>l=1</code>은 벡터형(<code>1o</code>), <code>l=2</code>는 <code>2e</code>와 짝을 이룬다. 이는 좌표에서 얻은 방향 정보를 대칭 규칙에 맞는 Irreps로 구성하는 방법이다. (원문 150641776)</p>
+<p><code>o3.spherical_harmonics</code>에 방향을 주면 선택한 차수의 기저함수를 그 방향에서 평가한다. 한 방향에서 나온 값과 구면 전체에 정의된 신호를 기저로 전개한 계수는 서로 다른 양이다. 입력 정규화와 기저 정규화 옵션에 따라 평가값의 크기는 달라질 수 있다. <a href="https://docs.e3nn.org/en/stable/api/o3/o3_sh.html">e3nn 공식 구면 조화 함수 문서</a></p>
+<h2 id="4-텐서곱으로-대칭-유형을-지키며-특징-결합하기">4. 텐서곱으로 대칭 유형을 지키며 특징 결합하기</h2><p>두 Irrep을 결합할 때 허용되는 출력 각운동량은 <code>|l1-l2|</code>부터 <code>l1+l2</code>까지 정수 단계다. parity는 <code>p_out = p1 * p2</code>다. 이 규칙을 Clebsch–Gordan decomposition이라 부른다. (원문 150641776)</p>
+<table>
+<thead>
+<tr>
+<th>입력 조합</th>
+<th>가능한 출력</th>
+<th>직관적 예</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0e × 1o</code></td>
+<td><code>1o</code></td>
+<td>스칼라 크기로 벡터를 조절</td>
+</tr>
+<tr>
+<td><code>1o × 1o</code></td>
+<td><code>0e + 1e + 2e</code></td>
+<td>내적 스칼라, 외적형 pseudovector, 무흔적 2차 텐서</td>
+</tr>
+</tbody></table>
+<p><code>o3.FullTensorProduct</code>는 이런 경로를 계산한다. 학습 가능한 가중치 없이 정해진 대칭 결합을 수행하는 예를 원문이 보인다. (원문 150641776)</p>
+<h2 id="5-등변-선형층과-비선형-gate">5. 등변 선형층과 비선형 Gate</h2><p><code>o3.Linear</code>는 입력/출력 Irreps를 지정하고, 같은 <code>l</code>과 parity를 가진 성분 사이의 multiplicity를 학습 가중치로 섞는다. 서로 다른 유형을 단순 선형층으로 바꾸지 않는 제약이 equivariance를 보존한다. (원문 150701587)</p>
+<p>일반 ReLU를 벡터 성분 각각에 직접 적용하면 회전과 활성화 연산 순서가 서로 교환되지 않아 등변성을 깨뜨릴 수 있다. 원문은 <code>e3nn.nn.Gate</code>에서 스칼라 활성화를 만든 뒤 그 스칼라로 벡터/고차 Irrep을 곱해 크기를 조절하는 구조를 소개한다. 방향 자체를 성분별 비선형으로 찌그러뜨리지 않는 것이 핵심이다. (원문 150701587)</p>
+<h2 id="6-정규화는-irreps의-형태를-고려해야-한다">6. 정규화는 Irreps의 형태를 고려해야 한다</h2><p>원문은 e3nn BatchNorm이 스칼라와 비스칼라 Irrep의 통계 차이를 반영한다고 설명한다. 짝수 스칼라 <code>0e</code>의 평균은 중심 이동에 쓸 수 있다. 회전하는 벡터를 좌표별로 다른 비율로 정규화하면 회전 등변성이 깨질 수 있다. <code>component</code>는 하나의 Irrep 안에서 차원 수로 나눈 제곱 노름을 쓰고, <code>norm</code>은 제곱 노름 전체를 쓴다. 두 방식 모두 한 벡터에 스케일 하나를 공유한다. <a href="https://docs.e3nn.org/en/stable/api/nn/nn_bn.html">e3nn 공식 BatchNorm 문서</a></p>
+<div class="code-block"><div class="code-toolbar"><span>python</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> torch</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">x </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> torch.randn(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">4096</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)  </span><span style="color:#6A737D;--shiki-dark:#6A737D"># 회전 성분을 가진 vector batch라는 가정</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">component_mean_square </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> x.square().mean()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">norm_square </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> x.square().sum(</span><span style="color:#E36209;--shiki-dark:#FFAB70">dim</span><span style="color:#D73A49;--shiki-dark:#F97583">=-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">).mean()</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(component_mean_square, norm_square)</span></span></code></pre></div><p>이 코드는 두 통계량의 차이를 보이는 수학 예다. 실제 e3nn BatchNorm은 Irreps grouping, batch dimensions, training/eval 상태와 running statistics를 관리하므로 이 코드를 직접 BatchNorm 대체 구현으로 사용하지 않는다.</p>
+<h2 id="7-torchscript-컴파일과-배포-검증">7. TorchScript 컴파일과 배포 검증</h2><p>JIT 원문은 정적 계산 그래프에 맞는 tracing과 입력값에 따라 실행 경로가 달라지는 scripting을 구분하고, e3nn <code>util.jit</code> 도구가 <code>compile_mode</code>를 참고해 자식 모듈을 재귀적으로 처리하는 개요를 설명한다. 실제 배포에서는 컴파일 전후 출력을 검증하고, trace로 기록한 예시와 다른 입력 모양·분기를 포함해 평가한다. (원문 150650502)</p>
+<p>원문은 컴파일 전후 값이 일치하는지 assert하는 예도 든다. 현재 PyTorch/e3nn 버전의 API·성능은 별도로 검증해야 하며, 이 설명만으로 TorchScript가 최신 권장 배포 선택지라고 주장하지 않는다. (원문 150650502)</p>
+<p><strong>원문 범위 주의:</strong> 배포 글 중간의 generic <code>@compile_mode</code>/Cython 설명은 e3nn JIT 사용법과 다른 예시가 섞여 있다. Cython <code>@cython.compile</code> 예제와 “10–100배” 성능 주장은 이 교재의 e3nn 배포 가이드로 채택하지 않는다. e3nn에서 직접 확인한 중심 내용은 <code>e3nn.util.jit</code>의 compile modes와 예제 흐름이다. (원문 150650502)</p>
+<h2 id="실습과-답안">실습과 답안</h2><ol>
+<li><code>3x0e + 2x1o + 1x2e</code>의 feature dimension을 계산하라.</li>
+<li>두 <code>1o</code> 벡터를 곱했을 때 허용되는 <code>l</code>과 parity를 구하라.</li>
+<li>벡터에 ReLU를 각 좌표별로 바로 적용하는 것이 위험한 이유는?</li>
+</ol>
+<p><strong>답안:</strong> 1) <code>3×1 + 2×3 + 1×5 = 14</code>다. 2) <code>l=0,1,2</code>, parity <code>(-1)×(-1)=+1</code>이므로 <code>0e + 1e + 2e</code>다. 3) 좌표축에 따라 다른 비선형 결과를 만들어, 회전 후 활성화한 값과 활성화 후 회전한 값이 달라질 수 있다.</p>
+<h2 id="용어">용어</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>invariant</td>
+<td>대칭 변환 뒤에도 값이 유지되는 성질</td>
+</tr>
+<tr>
+<td>equivariant</td>
+<td>입력 변환에 따라 출력도 정해진 표현 규칙으로 변환되는 성질</td>
+</tr>
+<tr>
+<td>irreducible representation</td>
+<td>대칭 변환 법칙의 기본 블록을 설명하는 표현</td>
+</tr>
+<tr>
+<td>multiplicity</td>
+<td>같은 Irrep 유형을 몇 개 포함하는지</td>
+</tr>
+<tr>
+<td>parity</td>
+<td>공간 반전에서 같은 부호를 유지하는지 뒤집는지를 나타내는 짝/홀 표시</td>
+</tr>
+<tr>
+<td>spherical harmonics</td>
+<td>방향 함수의 기저로 쓰이는 구면 함수</td>
+</tr>
+<tr>
+<td>Clebsch–Gordan</td>
+<td>두 Irrep을 결합할 때 허용되는 출력 표현의 분해 규칙</td>
+</tr>
+<tr>
+<td>trace</td>
+<td>예시 입력에서 실행된 연산을 기록해 그래프로 만드는 컴파일 방식</td>
+</tr>
+<tr>
+<td>script</td>
+<td>지원하는 Python 제어 흐름을 분석해 TorchScript로 변환하는 방식</td>
+</tr>
+</tbody></table>
+<h2 id="출처와-라이선스">출처와 라이선스</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150617935">150617935: e3nn 개요와 Irreps</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150641776">150641776: 구면 조화 함수와 텐서곱</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150701587">150701587: 등변 선형층과 Gate</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150649810">150649810: e3nn 정규화</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150650502">150650502: TorchScript JIT와 e3nn</a></li>
+</ul>
+<p>원문 저작자는 CSDN 블로그 lvy-이며, 확인한 페이지의 저작권 표시는 CC BY-SA 4.0과 원문 출처 표시를 요구한다. 이 해설은 원문 출처 URL·저작자 표시를 보존하고 동일조건변경허락을 유지한다. 코드와 최신 API·속도는 해당 페이지/라이브러리 버전에서 따로 검증해야 한다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../llm-evaluation-practice/">← 이전 글<span>LLM 앱 평가 실습: 테스트셋부터 개선 루프까지</span></a><a href="../rstar-search-tree/">다음 글 →<span>rStar의 해 탐색: 정책 모델부터 MCTS·빔 탐색까지</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#읽은-원문과-학습-목표">읽은 원문과 학습 목표</a><a href="#1-등변성-좌표를-바꾸면-출력도-정해진-방식으로-바뀌기">1. 등변성: 좌표를 바꾸면 출력도 정해진 방식으로 바뀌기</a><a href="#2-irrep-표기로-특징의-변환-규칙을-선언하기">2. Irrep 표기로 특징의 변환 규칙을 선언하기</a><a href="#3-구면-조화-함수로-방향을-표현하기">3. 구면 조화 함수로 방향을 표현하기</a><a href="#4-텐서곱으로-대칭-유형을-지키며-특징-결합하기">4. 텐서곱으로 대칭 유형을 지키며 특징 결합하기</a><a href="#5-등변-선형층과-비선형-gate">5. 등변 선형층과 비선형 Gate</a><a href="#6-정규화는-irreps의-형태를-고려해야-한다">6. 정규화는 Irreps의 형태를 고려해야 한다</a><a href="#7-torchscript-컴파일과-배포-검증">7. TorchScript 컴파일과 배포 검증</a><a href="#실습과-답안">실습과 답안</a><a href="#용어">용어</a><a href="#출처와-라이선스">출처와 라이선스</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

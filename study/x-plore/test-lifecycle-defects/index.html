@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>요구에서 배포까지: 테스트 수명주기와 결함 관리 | X-Plore 학습실</title><meta name="description" content="요구 분석부터 운영 확인까지 테스트를 연결하고, 재현 가능한 버그 보고와 우선순위 결정을 연습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/test-lifecycle-defects/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>요구에서 배포까지: 테스트 수명주기와 결함 관리</h1><p>요구 분석부터 운영 확인까지 테스트를 연결하고, 재현 가능한 버그 보고와 우선순위 결정을 연습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>테스트의 목표는 버그 개수를 늘리는 일이 아니라 제품이 요구된 사용 목적을 충족하는지 증거를 모으는 것이다. 요구 분석은 테스트 범위의 출발점이고, 테스트 실행 뒤에도 출시 단계와 운영을 확인한다. 발견한 문제는 다른 사람이 최소한의 추측으로 재현할 수 있게 보고하고, 수정 여부는 심각도뿐 아니라 일정과 회귀 위험도 함께 판단한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>사용자 요구를 소프트웨어 요구와 검증 가능한 테스트 요구로 분해한다.</li>
+<li>테스트 수명주기의 주요 활동과 산출물을 구분한다.</li>
+<li>좋은 버그 보고서의 필수 필드를 작성한다.</li>
+<li>결함 심각도, 수정 우선순위, 상태 전이를 구분한다.</li>
+</ul>
+<h2 id="1-요구사항에서-테스트-범위까지">1. 요구사항에서 테스트 범위까지</h2><p>요구를 사용자 목표 → 상세 기능 요구 → 테스트 요구 지점 → 테스트 케이스로 쪼갠다. 요구사항이 모호하거나 빠져 있으면 잘못된 기대값을 만들기 전에 제품 담당자와 명확히 한다. 기능 요구 외에도 성능·보안·호환성·가용성처럼 시스템 품질 요구를 별도로 찾는다.</p>
+<p>테스트 수명주기는 요구 분석, 테스트 계획, 설계·개발, 실행, 평가/보고, 배포 확인, 운영 피드백으로 이어진다. 각 단계에는 계획서, 케이스·자동화, 실행 결과·결함, 테스트 보고 같은 산출물이 있다. 테스트 종료는 “모든 결함을 찾았다”가 아니라 사전에 합의한 위험·범위·출시 기준에 근거해야 한다.</p>
+<h2 id="2-테스트-종류는-서로-다른-질문에-답한다">2. 테스트 종류는 서로 다른 질문에 답한다</h2><p>원문은 UI·기능·신뢰성·오류 허용성·문서·호환성·사용성·설치/제거·보안·성능·메모리 누수 테스트를 목표별로 나눈다. 정적 테스트는 프로그램 실행 없이 코드/문서/설계를 분석하고, 동적 테스트는 실행 입력과 실제 출력을 확인한다. 블랙박스는 외부 관찰 가능한 계약을, 화이트박스는 내부 제어 흐름·조건을 활용한다. 그레이박스는 내부 정보 일부를 테스트 설계에 사용한다.</p>
+<p>모든 테스트를 모든 제품에 똑같이 적용하지 않는다. 예를 들어 모바일 앱은 화면 크기·OS·네트워크 조건, 결제 시스템은 금액 경계·중복 제출·보안·감사 로그, 문서 편집기는 파일 호환성과 저장 복구의 위험이 다르다.</p>
+<h2 id="3-재현-가능한-버그를-쓴다">3. 재현 가능한 버그를 쓴다</h2><p>좋은 보고서에는 제품 버전, 환경, 최소 재현 단계, 기대 결과, 실제 결과가 들어간다. 관련 로그·화면은 개인정보를 가리고 첨부한다. 여러 원인일 수 있는 문제를 한 티켓에 묶지 않는다. 심각도는 사용자 영향과 기능 손상 정도를 설명하고, 우선순위는 출시 일정과 수정 비용·회귀 위험을 포함해 결정한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>제목: [Chrome 128 / Windows] 결제 완료 후 주문 목록이 갱신되지 않음</span></span>
+<span class="line"><span>버전/환경: build 1.8.2, Windows 11, Chrome 128, staging</span></span>
+<span class="line"><span>전제: 테스트 계정으로 로그인, 결제 테스트 데이터 사용</span></span>
+<span class="line"><span>단계: 1) 상품 추가 2) 결제 완료 3) 주문 목록 열기</span></span>
+<span class="line"><span>기대: 새 주문이 목록 상단에 표시됨</span></span>
+<span class="line"><span>실제: 목록에 보이지 않으며 새로고침 후에도 동일</span></span>
+<span class="line"><span>첨부: 민감정보를 제거한 화면·요청 ID</span></span></code></pre></div><p>정보를 과도하게 단정하지 말고 재현 빈도, 영향 사용자, 우회 방법도 기록한다. “500 오류가 가끔 난다”보다 시간·request ID·관련 로그와 최소 재현을 함께 제시하면 원인 분석이 빠르다.</p>
+<h2 id="4-결함-수명주기는-팀-규칙으로-운영한다">4. 결함 수명주기는 팀 규칙으로 운영한다</h2><p>일반 흐름은 New → 확인·할당 → Fixed → 수정 확인 → 필요한 회귀 테스트 → Closed다. 수정 확인은 원래 보고한 증상이 사라졌는지 검증하고, 회귀 테스트는 관련 기존 동작을 확인한다. 보고가 명세상 기대 동작이거나 증거가 부족하면 근거를 남겨 Rejected 또는 추가 조사 상태로 분류할 수 있다. 수정이 보류되면 Deferred, 검증 후 문제가 남으면 Reopened가 될 수 있다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>개발자가 “사용 빈도가 낮으니 고치지 않겠다”고 답했다. 보고자와 개발자, 제품 담당자가 어떤 자료를 가지고 결정해야 하는가?</p>
+<p><strong>답:</strong> 재현성, 영향 사용자/데이터, 발생 빈도, 대체 경로, 심각도, 수정 범위와 회귀 위험, 출시 일정, 고객 약속을 함께 검토한다. 결정을 기록하고 반복 장애면 원인과 재발 방지 조치를 별도로 논의한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>요구 추적성</strong>: 요구 항목과 테스트·결과를 연결해 누락을 찾는 성질.</li>
+<li><strong>심각도</strong>: 결함이 사용자·시스템에 미치는 영향 크기.</li>
+<li><strong>우선순위</strong>: 언제 수정할지 정하는 상대적 순서.</li>
+<li><strong>회귀 테스트</strong>: 수정이 다른 기능을 깨뜨리지 않았는지 확인하는 검사.</li>
+<li><strong>출시 기준</strong>: 배포를 허용할 품질·위험 조건의 합의.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148219986">테스트 대상·실행 방식·검증 방법의 분류</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148190375">테스트 케이스와 개발자와의 결함 협의</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148124577">테스트 수명주기와 결함 상태</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148117839">요구 분석에서 테스트 케이스까지</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148090221">소프트웨어 테스트 기초</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../gicp-point-cloud-registration/">← 이전 글<span>점군 데이터와 GICP 정합: KD-tree로 대응점을 찾는 과정</span></a><a href="../dp-knapsack-sequences-state/">다음 글 →<span>DP 설계 연습: 배낭 경계·경로 복원·상태 기계</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-요구사항에서-테스트-범위까지">1. 요구사항에서 테스트 범위까지</a><a href="#2-테스트-종류는-서로-다른-질문에-답한다">2. 테스트 종류는 서로 다른 질문에 답한다</a><a href="#3-재현-가능한-버그를-쓴다">3. 재현 가능한 버그를 쓴다</a><a href="#4-결함-수명주기는-팀-규칙으로-운영한다">4. 결함 수명주기는 팀 규칙으로 운영한다</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

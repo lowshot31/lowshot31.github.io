@@ -23,10 +23,11 @@ function publicationMetadata(raw){
   const m=line.match(/^(stage|publish):[ \t]*(.*)$/);if(!m)continue;
   if(Object.hasOwn(result,m[1]))throw Error('Duplicate publication metadata: '+m[1]);result[m[1]]=m[2].trim();
  }
- if(result.publish!=='true'||!result.stage||!/^[a-z-]+$/.test(result.stage))throw Error('Invalid publication metadata');
+ if(result.publish!=='true'||!result.stage||!/^[a-z0-9-]+$/.test(result.stage))throw Error('Invalid publication metadata');
  return result;
 }
 const [mode,...args]=process.argv.slice(2),value=args.find(x=>x.startsWith('--vault='))?.slice(8);
+const studyOnly=args.includes('--study-only');
 if(!value||!['sync-in','sync-out'].includes(mode))throw Error('Use sync-in|sync-out --vault=<existing Obsidian vault>');
 const vault=realpathSync(value);if(!existsSync(resolve(vault,'.obsidian')))throw Error('Destination is not an Obsidian vault');
 const cache=safe(root,'.pipeline');mkdirSync(cache,{recursive:true});
@@ -44,11 +45,16 @@ function stageOut(entry){
 const entries=await studyEntries();
 const map=entries.map(e=>({kind:'study',source:'content/study/'+e.file,target:'01. Projects/X-Plore/'+e.file,body:e.raw}));
 if(mode==='sync-out'){
- const exportRoot=safe(cache,'obsidian');if(!existsSync(exportRoot))throw Error('Run web-pipeline.mjs export first');
- const manifestPath=safe(exportRoot,'manifest.json');if(!existsSync(manifestPath))throw Error('Run web-pipeline.mjs export first');
- const archive=JSON.parse(readFileSync(manifestPath,'utf8'));
- for(const p of [...archive.projects,{path:archive.hubPath}])map.push({kind:'snapshot',source:'.pipeline/obsidian/'+p.path,target:p.path,body:readFileSync(safe(exportRoot,p.path),'utf8')});
- map.push({kind:'guide',source:'docs/web-pipeline.md',target:'Wiki/웹 제작 파이프라인.md',body:readFileSync(safe(root,'docs/web-pipeline.md'),'utf8')});
+ let archive;
+ if(!studyOnly){
+  const exportRoot=safe(cache,'obsidian');
+  if(!existsSync(exportRoot))throw Error('Run web-pipeline.mjs export first');
+  const manifestPath=safe(exportRoot,'manifest.json');
+  if(!existsSync(manifestPath))throw Error('Run web-pipeline.mjs export first');
+  archive=JSON.parse(readFileSync(manifestPath,'utf8'));
+  for(const p of [...archive.projects,{path:archive.hubPath}])map.push({kind:'snapshot',source:'.pipeline/obsidian/'+p.path,target:p.path,body:readFileSync(safe(exportRoot,p.path),'utf8')});
+  map.push({kind:'guide',source:'docs/web-pipeline.md',target:'Wiki/웹 제작 파이프라인.md',body:readFileSync(safe(root,'docs/web-pipeline.md'),'utf8')});
+ }
  const links=entries.map(e=>`- [[01. Projects/X-Plore/${e.file.replace(/\.md$/,'')}|${e.title}]]`).join('\n');
  const route=entries.filter(e=>Number(e.order)>0&&Number(e.order)<9);
  const roadmap='```mermaid\nflowchart TD\n'+route.map((e,i)=>'  s'+i+'["'+e.title.replaceAll('"','&quot;')+'"]').join('\n')+'\n'+route.slice(1).map((_,i)=>'  s'+i+' --> s'+(i+1)).join('\n')+'\n```\n\n';
@@ -56,10 +62,12 @@ if(mode==='sync-out'){
  map.push({kind:'generated',source:'generated:xplore-hub',target:'01. Projects/X-Plore/X-Plore MOC.md',body:hub});
  for(const entry of map)stageOut(entry);
  // Append only concise links to existing MOCs; preserve all existing content.
- for(const p of archive.projects.filter(x=>x.moc)){const path=safe(vault,p.moc),current=get(path);if(current===null)continue;const link='[['+p.path.replace(/\.md$/,'')+'|블로그 프로젝트 정리]]';if(!current.includes(link))queue(path,current.trimEnd()+'\n\n## 블로그 정리\n\n- '+link+'\n');}
- const wiki=safe(vault,'Wiki/Wiki MOC.md'),oldWiki=get(wiki);if(oldWiki!==null&&!oldWiki.includes('[[Wiki/웹 제작 파이프라인'))queue(wiki,oldWiki.trimEnd()+'\n\n## 웹 제작\n\n- [[Wiki/웹 제작 파이프라인|웹 디자인·스킬 실행·Obsidian 게시 파이프라인]]\n');
- const css=readFileSync(safe(root,'docs/obsidian-blog-reader.css'),'utf8');stageOut({kind:'style',source:'docs/obsidian-blog-reader.css',target:'.obsidian/snippets/lowshot-blog-reader.css',body:css});
- const ap=safe(vault,'.obsidian/appearance.json'),appearance=get(ap),a=appearance?JSON.parse(appearance):{};const enabled=new Set(Array.isArray(a.enabledCssSnippets)?a.enabledCssSnippets:[]);enabled.add('lowshot-blog-reader');a.enabledCssSnippets=[...enabled];queue(ap,JSON.stringify(a,null,2)+'\n');
+ if(archive){
+  for(const p of archive.projects.filter(x=>x.moc)){const path=safe(vault,p.moc),current=get(path);if(current===null)continue;const link='[['+p.path.replace(/\.md$/,'')+'|블로그 프로젝트 정리]]';if(!current.includes(link))queue(path,current.trimEnd()+'\n\n## 블로그 정리\n\n- '+link+'\n');}
+  const wiki=safe(vault,'Wiki/Wiki MOC.md'),oldWiki=get(wiki);if(oldWiki!==null&&!oldWiki.includes('[[Wiki/웹 제작 파이프라인'))queue(wiki,oldWiki.trimEnd()+'\n\n## 웹 제작\n\n- [[Wiki/웹 제작 파이프라인|웹 디자인·스킬 실행·Obsidian 게시 파이프라인]]\n');
+  const css=readFileSync(safe(root,'docs/obsidian-blog-reader.css'),'utf8');stageOut({kind:'style',source:'docs/obsidian-blog-reader.css',target:'.obsidian/snippets/lowshot-blog-reader.css',body:css});
+  const ap=safe(vault,'.obsidian/appearance.json'),appearance=get(ap),a=appearance?JSON.parse(appearance):{};const enabled=new Set(Array.isArray(a.enabledCssSnippets)?a.enabledCssSnippets:[]);enabled.add('lowshot-blog-reader');a.enabledCssSnippets=[...enabled];queue(ap,JSON.stringify(a,null,2)+'\n');
+ }
 }else{
  for(const entry of map){const old=state.entries[entry.target];if(!old)throw Error('No sync baseline for '+entry.target);const path=safe(vault,entry.target),current=get(path);if(current===null)throw Error('Missing vault note '+entry.target);if(hash(current)===old.vaultHash)continue;if(hash(entry.body)!==old.workspaceHash)throw Error('Both sides changed; preserved: '+entry.target);let before,after;try{before=publicationMetadata(entry.body);after=publicationMetadata(current);}catch{throw Error('Publication metadata changed; review manually: '+entry.target);}if(after.stage!==before.stage)throw Error('Publication metadata changed; review manually: '+entry.target);queue(safe(root,entry.source),current);state.entries[entry.target]={...old,workspaceHash:hash(current),vaultHash:hash(current)};}
 }

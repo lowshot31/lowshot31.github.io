@@ -85,7 +85,21 @@ node tools/web-pipeline.mjs translate --batch=120 --all
 
 원문 제목의 SHA-256과 ID를 캐시한다. 바뀌지 않은 제목은 재번역하지 않는다. 번역 결과의 누락·중복 ID·중국어 잔존을 검사하며, 실패한 배치를 통과로 저장하지 않는다. 제품 이름과 코드 식별자는 유지하고 중국어 고유명사는 한국어 표기를 검토한다. 결과는 `_journal/xplore-korean.json`이다.
 
-제목 번역을 기사 본문 번역으로 표시하지 않는다. 외부 원문을 읽지 못한 경우 내용을 지어내지 않는다. 이번 학습 본문은 저장소에서 확인한 구조의 해설과 자체 실습을 구분했다.
+`content/study/xplore-batches/{a,b,c,d}/`의 한국어 학습 글에는 실제로 확인한 내용과 독립적으로 작성한 실습을 표시한다. CSDN 본문과 대조한 저자 백업을 읽었다면 고정 리비전과 경로를 남긴다. 짧은 본문에는 확인한 범위 안에서 해설을 쓰고 별도 예제를 덧붙인다. 본문 접근이 불가능해 공식 문서로 보충한 글은 출처 미확인으로 기록한다. 빌드는 929개 원문 ID마다 열람 상태와 내부 본문 연결이 존재하는지 확인한다.
+
+## X-Plore 원문 본문 커버리지
+
+집필은 `content/study/xplore-batches/{a,b,c,d}/coverage.json`의 범위별 기록을 기준으로 이어간다. 원문 완독 수는 실제로 본문을 열어 확인한 자료만 센다. `partial`, `short`, `body_unavailable`, `not_inspected`는 완독 수에 합치지 않는다. 여러 원문을 한 장으로 묶을 때 Markdown frontmatter의 `source_ids`와 출처 목록을 원문 ID와 대조한다. 각 장은 원문 내용을 한국어로 재설명하고, 예제와 연습 문제는 원문 코드 복제를 피하면서 이해를 돕는 재구성임을 표시한다.
+
+집필 후 `npm run review:xplore`로 한국어 교재를 나누어 `gpt-6.2-astra`에 읽기 전용으로 전달한다. 구조화 결과와 사용량은 `.pipeline/xplore-book-review/`에 저장한다. 초기 검토 결과가 있으면 `npm run review:xplore -- --recheck`로 중요 지적 파일과 새 원고를 검토한다. 재검토에서 발견한 문제를 수정한 뒤 `npm run review:xplore -- --confirm`으로 해당 문제의 해소 여부를 확인한다. 필요하면 `--include=글주소,다른글주소`로 대상을 추가한다. 입력과 모델이 일치하는 검토 기록만 다시 사용한다. 이 모델 검토는 교육 내용·예제·출처 표시를 다루며, 편집자의 원문 열람 기록은 배치별 커버리지에서 확인한다.
+
+Obsidian 열람실에는 웹에 사용한 Markdown 원문을 그대로 동기화한다. 학습실만 업데이트할 때는 다음 순서로 실행한다.
+
+```powershell
+node tools/web-pipeline.mjs build
+node tools/web-pipeline.mjs check
+node tools/web-pipeline.mjs sync-out --vault=C:/Tools/memo --study-only
+```
 
 ## Obsidian에서 본문 작성하고 가져오기
 

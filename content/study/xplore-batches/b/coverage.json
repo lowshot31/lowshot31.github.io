@@ -1,0 +1,1360 @@
+{
+  "batch": "b",
+  "catalogIndex": [
+    200,
+    399
+  ],
+  "total": 200,
+  "read": [
+    {
+      "id": "139204784",
+      "title": "【必备工具】gitee上传-保姆级教程",
+      "url": "https://lvynote.blog.csdn.net/article/details/139204784",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "139637106",
+      "title": "【配置教程】Linux在企业端为何如此重要",
+      "url": "https://lvynote.blog.csdn.net/article/details/139637106",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "140660374",
+      "title": "vs2022一些配置小问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/140660374",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "140928236",
+      "title": "【Linux】进程间通信：详解 VSCode使用 | 匿名管道",
+      "url": "https://lvynote.blog.csdn.net/article/details/140928236",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "141689603",
+      "title": "三秒学会--百度网盘下载提速10倍的小tip",
+      "url": "https://lvynote.blog.csdn.net/article/details/141689603",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143135574",
+      "title": "[项目详解][boost搜索引擎#2] 建立index | 安装分词工具cppjieba | 实现倒排索引",
+      "url": "https://lvynote.blog.csdn.net/article/details/143135574",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143185994",
+      "title": "[项目][boost搜索引擎#4] cpp-httplib使用 | log.hpp | 前端 | 测试及总结",
+      "url": "https://lvynote.blog.csdn.net/article/details/143185994",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/boost-search-http-and-logging.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143220272",
+      "title": "[MySQL#0] 详解如何在 Linux 上安装 MySQL | 常见登录问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/143220272",
+      "status": "body_read_and_summarized_legacy_steps_reframed"
+    },
+    {
+      "id": "143335531",
+      "title": "[MySQL#5] 表约束(2) | 唯一键 | 外键 | 简易商店数据库",
+      "url": "https://lvynote.blog.csdn.net/article/details/143335531",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143351492",
+      "title": "[MySQL#6] 表的CRUD (1) | Create | Retrieve(查) | where",
+      "url": "https://lvynote.blog.csdn.net/article/details/143351492",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/mysql-query-basics.md",
+      "review_method": "visible_chrome_article_body_to_end"
+    },
+    {
+      "id": "143376568",
+      "title": "[MySQL#7] CRUD(2) | 更新 | 删除 | 聚合函数 | group by",
+      "url": "https://lvynote.blog.csdn.net/article/details/143376568",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143416157",
+      "title": "[MySQL#8] 函数 | 日期类 | 字符串类 | 数字类 | ifnull...",
+      "url": "https://lvynote.blog.csdn.net/article/details/143416157",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143434178",
+      "title": "[MySQL#9] 多表查询 | 自连接 | 子查询 | 合并查询 | 内外链接",
+      "url": "https://lvynote.blog.csdn.net/article/details/143434178",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143442327",
+      "title": "[MySQL#10] 索引底层(1) | Page | 页目录",
+      "url": "https://lvynote.blog.csdn.net/article/details/143442327",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143453278",
+      "title": "[MySQL#11] 索引底层(2) | B+树 | 索引的CURD | 全文索引",
+      "url": "https://lvynote.blog.csdn.net/article/details/143453278",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143606867",
+      "title": "[Docker#1] 专栏前言 | 亿级高并发架构演进之路",
+      "url": "https://lvynote.blog.csdn.net/article/details/143606867",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/data-pipeline-batch-streaming.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143634706",
+      "title": "[MySQL#12] 事务(1) | ACID | commit | 回滚 | 常见操作",
+      "url": "https://lvynote.blog.csdn.net/article/details/143634706",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143650380",
+      "title": "[Docker#3] LXC | 详解安装docker | docker的架构与生态",
+      "url": "https://lvynote.blog.csdn.net/article/details/143650380",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143659106",
+      "title": "[MySQL#14] 视图 | 用户管理 | 权限设置",
+      "url": "https://lvynote.blog.csdn.net/article/details/143659106",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143661054",
+      "title": "[Docker#2] 发展历史 | Namespace环境隔离 | Cgroup资源控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/143661054",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-images-registry-and-container-runtime.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143687863",
+      "title": "[Docker#4] 镜像仓库 | 部分常用命令",
+      "url": "https://lvynote.blog.csdn.net/article/details/143687863",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-images-registry-and-container-runtime.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143742379",
+      "title": "[Docker#5] 镜像仓库 | 命令 | 实验：搭建Nginx | 创建私有仓库",
+      "url": "https://lvynote.blog.csdn.net/article/details/143742379",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-images-registry-and-container-runtime.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143750480",
+      "title": "[Docker#6] 镜像 | 常用命令 | 迁移镜像 | 压缩与共享",
+      "url": "https://lvynote.blog.csdn.net/article/details/143750480",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-images-registry-and-container-runtime.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143752645",
+      "title": "[Docker#7] 容器 | OOM | 常用命令 | 交互模式 | 批量处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/143752645",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-images-registry-and-container-runtime.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143754538",
+      "title": "[Docker#8] 容器配置 | Mysql | Redis | C++ | 资源控制 | 命令对比",
+      "url": "https://lvynote.blog.csdn.net/article/details/143754538",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "143770032",
+      "title": "[Docker#9] 存储卷 | Volume、Bind、Tmpfs | -v/mount | MySQL 灾难恢复 | 问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/143770032",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-compose-network-and-storage.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143779801",
+      "title": "[Docker#10] network | 架构 | CRUD | 5种常见网络类型 (实验)",
+      "url": "https://lvynote.blog.csdn.net/article/details/143779801",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-compose-network-and-storage.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143838347",
+      "title": "[Docker#11] 容器编排 | .yml | up | 实验: 部署WordPress",
+      "url": "https://lvynote.blog.csdn.net/article/details/143838347",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/docker-compose-network-and-storage.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "143983616",
+      "title": "[Redis#2] 定义 | 使用场景 | 安装教程 | 快！",
+      "url": "https://lvynote.blog.csdn.net/article/details/143983616",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "143999305",
+      "title": "[Redis#0] iredis: linux上redis超好用的环境配置",
+      "url": "https://lvynote.blog.csdn.net/article/details/143999305",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "144137678",
+      "title": "[Redis#10] scan | db_0 | redis_cli | RESP | C++-redis启动教程",
+      "url": "https://lvynote.blog.csdn.net/article/details/144137678",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "144163110",
+      "title": "云服务器重装系统后 一些报错与解决[ vscode / ssh / 子用户]",
+      "url": "https://lvynote.blog.csdn.net/article/details/144163110",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "144171157",
+      "title": "解决ubuntu新建用户 终端只显示$符号 命令无法补全，无法使用退格键删除等问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/144171157",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "144171846",
+      "title": "Solving the Makefile Missing Separator Stop Error in VSCode",
+      "url": "https://lvynote.blog.csdn.net/article/details/144171846",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "144359125",
+      "title": "[Tools] gitbook | 代码命名工具 | Violentmonkey自定义脚本管理器",
+      "url": "https://lvynote.blog.csdn.net/article/details/144359125",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "144609555",
+      "title": "错误 C2995 “size_t Graph＜V,W＞::GetVertexindex(const V &)”: 函数模板已经定义",
+      "url": "https://lvynote.blog.csdn.net/article/details/144609555",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "144636891",
+      "title": "[SQL] 一致性问题 | seata | DTMk框架",
+      "url": "https://lvynote.blog.csdn.net/article/details/144636891",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "144649176",
+      "title": "Ubuntu 系统下性能剖析工具: perf",
+      "url": "https://lvynote.blog.csdn.net/article/details/144649176",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "144805222",
+      "title": "edge浏览器google化",
+      "url": "https://lvynote.blog.csdn.net/article/details/144805222",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/linux-editor-ssh-makefile-troubleshooting.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "144857117",
+      "title": "[Qt] Qt介绍 | 搭建SDK",
+      "url": "https://lvynote.blog.csdn.net/article/details/144857117",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-toolchain-and-object-tree.md"
+    },
+    {
+      "id": "144866081",
+      "title": "[Qt] 万字详解Qt入门~ Qt Creator | 对象树 | 控件布局",
+      "url": "https://lvynote.blog.csdn.net/article/details/144866081",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-toolchain-and-object-tree.md"
+    },
+    {
+      "id": "144873666",
+      "title": "[Qt] 信号和槽(1) | 本质 | 使用 | 自定义",
+      "url": "https://lvynote.blog.csdn.net/article/details/144873666",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-events-signals-slots.md"
+    },
+    {
+      "id": "144885132",
+      "title": "[Qt] 信号和槽(2) | 多对多 | disconnect | 结合lambda | sum",
+      "url": "https://lvynote.blog.csdn.net/article/details/144885132",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-events-signals-slots.md"
+    },
+    {
+      "id": "144897063",
+      "title": "[Qt] 常用控件 | QWidget | “表白程序2.0”",
+      "url": "https://lvynote.blog.csdn.net/article/details/144897063",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-toolchain-and-object-tree.md"
+    },
+    {
+      "id": "144908242",
+      "title": "[Qt] 控件 | QWidget | 窗口设置 | qrc | cursor | QSS",
+      "url": "https://lvynote.blog.csdn.net/article/details/144908242",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-toolchain-and-object-tree.md"
+    },
+    {
+      "id": "144916745",
+      "title": "[Qt] 万字详解 | 常用控件 | Button | Label | LCD | ProgressBar",
+      "url": "https://lvynote.blog.csdn.net/article/details/144916745",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-widgets-layouts-inputs.md"
+    },
+    {
+      "id": "144931663",
+      "title": "[Qt] 输入控件 | Line | Text | Combo | Spin | Date | Dial | Slider",
+      "url": "https://lvynote.blog.csdn.net/article/details/144931663",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-widgets-layouts-inputs.md"
+    },
+    {
+      "id": "144995803",
+      "title": "[Qt] 多元素控件 | 容器类控件 | 布局管理器layout",
+      "url": "https://lvynote.blog.csdn.net/article/details/144995803",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-widgets-layouts-inputs.md"
+    },
+    {
+      "id": "145081188",
+      "title": "使用rufus在win下制作ubuntu双系统 | 常见问题解决",
+      "url": "https://lvynote.blog.csdn.net/article/details/145081188",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "145096711",
+      "title": "操作笔记：使用Everything工具实现大文件快速上传至虚拟机",
+      "url": "https://lvynote.blog.csdn.net/article/details/145096711",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "145121807",
+      "title": "[Qt] 窗口 | 菜单栏MenuBar",
+      "url": "https://lvynote.blog.csdn.net/article/details/145121807",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-windows-actions-dialogs.md"
+    },
+    {
+      "id": "145139780",
+      "title": "[Qt] 窗口 | 工具栏 | 状态栏 | 浮动窗口dock",
+      "url": "https://lvynote.blog.csdn.net/article/details/145139780",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-windows-actions-dialogs.md"
+    },
+    {
+      "id": "145148089",
+      "title": "[Qt] 窗口 | QDialog | 常用内置对话框",
+      "url": "https://lvynote.blog.csdn.net/article/details/145148089",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-windows-actions-dialogs.md"
+    },
+    {
+      "id": "145163396",
+      "title": "[Qt] 系统相关_1 | 常见事件 | 事件分发器 | 过滤器",
+      "url": "https://lvynote.blog.csdn.net/article/details/145163396",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-events-signals-slots.md"
+    },
+    {
+      "id": "145183796",
+      "title": "[Qt] QSS | Qt Designer | 选择器",
+      "url": "https://lvynote.blog.csdn.net/article/details/145183796",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-painting-and-qss.md"
+    },
+    {
+      "id": "145211023",
+      "title": "[Qt] Box Model | 控件样式 | 实现log_in界面",
+      "url": "https://lvynote.blog.csdn.net/article/details/145211023",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-painting-and-qss.md"
+    },
+    {
+      "id": "145282615",
+      "title": "[Qt] QPainter | Qpen | QPixmap",
+      "url": "https://lvynote.blog.csdn.net/article/details/145282615",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-painting-and-qss.md"
+    },
+    {
+      "id": "145671497",
+      "title": "如何将ubuntu下的一个目录，保存目录结构为一个git仓库并上传",
+      "url": "https://lvynote.blog.csdn.net/article/details/145671497",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "145677655",
+      "title": "如何commit后更新.gitignore实现push",
+      "url": "https://lvynote.blog.csdn.net/article/details/145677655",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "145949237",
+      "title": "VSCode配置LeetCode调试环境",
+      "url": "https://lvynote.blog.csdn.net/article/details/145949237",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "146218153",
+      "title": "解决pip安装uv时下载速度慢",
+      "url": "https://lvynote.blog.csdn.net/article/details/146218153",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "146541949",
+      "title": "[ ]node.js_npm | 前后端连接 常见故障场景",
+      "url": "https://lvynote.blog.csdn.net/article/details/146541949",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/browser-network-debugging.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "146897862",
+      "title": "[Solution语音失效] Windows网络层局限，系统服务与用户级代理设置的耦合度过高",
+      "url": "https://lvynote.blog.csdn.net/article/details/146897862",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "147352483",
+      "title": "Linux 系统盘制作 | 引导加载器(GRUB 为例）| mount",
+      "url": "https://lvynote.blog.csdn.net/article/details/147352483",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "147360795",
+      "title": "[solution] 解决终端进程启动失败 | linux内存清理",
+      "url": "https://lvynote.blog.csdn.net/article/details/147360795",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "148133378",
+      "title": "[Tool] C盘满了怎么办--DiskGenius",
+      "url": "https://lvynote.blog.csdn.net/article/details/148133378",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "148256957",
+      "title": "[测试_9] 自动化测试 | web自动化--Selenium实战",
+      "url": "https://lvynote.blog.csdn.net/article/details/148256957",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "148637893",
+      "title": "[网络实验] Cisco Packet Tracer | 通信子网的拓扑设计",
+      "url": "https://lvynote.blog.csdn.net/article/details/148637893",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "148763039",
+      "title": "[Data Pipeline] docs | Mysql源 | Spark处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/148763039",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/data-pipeline-batch-streaming.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148769838",
+      "title": "[Data Pipeline] MinIO存储（数据湖) | 数据层 Bronze/Silver/Gold",
+      "url": "https://lvynote.blog.csdn.net/article/details/148769838",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/minio-data-lake-medallion-layers.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148771586",
+      "title": "[Data Pipeline] Airflow DAG | 数据质量检查PyDeequ",
+      "url": "https://lvynote.blog.csdn.net/article/details/148771586",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/data-pipeline-batch-streaming.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148774479",
+      "title": "[Data Pipeline] Kafka消息 | Redis缓存 | Docker部署(Lambda架构)",
+      "url": "https://lvynote.blog.csdn.net/article/details/148774479",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/data-pipeline-batch-streaming.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148810794",
+      "title": "[OS_25] 应用数据的存储",
+      "url": "https://lvynote.blog.csdn.net/article/details/148810794",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/os-application-data-persistence.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148833104",
+      "title": "[Meetily后端框架] 配置指南 | 后端API网关 | API文档体系",
+      "url": "https://lvynote.blog.csdn.net/article/details/148833104",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/meetily-fastapi-transcript-workflow.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148843765",
+      "title": "[cursor-free-vip] docs | 配置教程 | 主应用程序控制器 | 核心工具函数",
+      "url": "https://lvynote.blog.csdn.net/article/details/148843765",
+      "status": "body_read_and_summarized_sensitive_workflow_omitted"
+    },
+    {
+      "id": "148857373",
+      "title": "6.24 note | js | 链表",
+      "url": "https://lvynote.blog.csdn.net/article/details/148857373",
+      "status": "body_read_mixed_topic_scope_summarized",
+      "chapter": "content/study/xplore-batches/b/linked-list-patterns-and-js-filter.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148877366",
+      "title": "[3D-Portfolio] docs | js集中式配置 | React组件 | 组件嵌套",
+      "url": "https://lvynote.blog.csdn.net/article/details/148877366",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/react-3d-portfolio-architecture.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148924846",
+      "title": "[3D-portfolio] 3D画布组件 | ＜Canvas＞ | Framer Motion | 预定义动画序列",
+      "url": "https://lvynote.blog.csdn.net/article/details/148924846",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/react-3d-portfolio-architecture.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "148929022",
+      "title": "[3D-portfolio] 版块包装高阶组件（封装到HOC) | Email表单逻辑 | 链式调用",
+      "url": "https://lvynote.blog.csdn.net/article/details/148929022",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/react-3d-portfolio-architecture.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149004092",
+      "title": "[database] Closure computation | e-r diagram | SQL",
+      "url": "https://lvynote.blog.csdn.net/article/details/149004092",
+      "status": "body_read_and_summarized_source_quality_caveat",
+      "chapter": "content/study/xplore-batches/b/database-modeling-closure-er-practice.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149177386",
+      "title": "[shad-PS4] GUI启动游戏 | Qt用户界面 | 三端兼容",
+      "url": "https://lvynote.blog.csdn.net/article/details/149177386",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qt-desktop-gui-architecture.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149220275",
+      "title": "[GICP] 点云数据结构 | 点云配准 | KD树 | 常见树状搜索结构",
+      "url": "https://lvynote.blog.csdn.net/article/details/149220275",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149225982",
+      "title": "[Backlog] 配置管理系统 | 文件系统操作",
+      "url": "https://lvynote.blog.csdn.net/article/details/149225982",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149231780",
+      "title": "[Backlog] 核心协调器 | 终端用户界面(TUI)实现 | 多分支任务冲突解决 | 测试验证体系",
+      "url": "https://lvynote.blog.csdn.net/article/details/149231780",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/tui-and-task-coordination.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149246886",
+      "title": "[v8-js] 时间处理 | DateParser | MakeDate | 时间戳 | SIMD指令并行计算",
+      "url": "https://lvynote.blog.csdn.net/article/details/149246886",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149248773",
+      "title": "[v8-js] 日期字符串格式化 | 日期缓存系统",
+      "url": "https://lvynote.blog.csdn.net/article/details/149248773",
+      "status": "body_read_and_critically_summarized_with_unverified_internal_claims_caveated",
+      "chapter": "content/study/xplore-batches/b/javascript-date-formatting-and-critique.md"
+    },
+    {
+      "id": "149257238",
+      "title": "[sys-BlueChi] docs | BluechiCtl命令行工具",
+      "url": "https://lvynote.blog.csdn.net/article/details/149257238",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/bluechi-controller-cli.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149282267",
+      "title": "[es自动化更新] Updatecli编排配置.yaml | dockerfilePath值文件.yml",
+      "url": "https://lvynote.blog.csdn.net/article/details/149282267",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/updatecli-policy-and-values.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149283716",
+      "title": "论容器化podman vs docker | 分析Go和Rust做后端服务",
+      "url": "https://lvynote.blog.csdn.net/article/details/149283716",
+      "status": "body_read_and_summarized_title_body_mismatch",
+      "chapter": "content/study/xplore-batches/b/go-rust-backend-choice-critique.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149289540",
+      "title": "[es自动化更新] 策略体系 | 策略源（容器镜像）",
+      "url": "https://lvynote.blog.csdn.net/article/details/149289540",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/updatecli-policy-and-values.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149301415",
+      "title": "分析旧项目前端想加一个深色模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/149301415",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/theme-tokens-and-motion.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149406967",
+      "title": "[Mysql] Connector / C++ 使用",
+      "url": "https://lvynote.blog.csdn.net/article/details/149406967",
+      "status": "body_read_and_summarized_title_scope_caveat",
+      "chapter": "content/study/xplore-batches/b/mysql-client-workbench-cpp-connector.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149429537",
+      "title": "[Mysql] Connect | 图形化界面教程（MySQL Workbench）",
+      "url": "https://lvynote.blog.csdn.net/article/details/149429537",
+      "status": "body_read_and_summarized_title_scope_caveat",
+      "chapter": "content/study/xplore-batches/b/mysql-client-workbench-cpp-connector.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149461401",
+      "title": "[.QOI] 基准测试`qoibench` | 像素哈希与索引 | GPU图像渲染中的hash",
+      "url": "https://lvynote.blog.csdn.net/article/details/149461401",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/qoi-hash-and-benchmarking.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149511106",
+      "title": "Android系统更新实现--OTA空中升级",
+      "url": "https://lvynote.blog.csdn.net/article/details/149511106",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149514021",
+      "title": "[Ninja] 快速构建系统 | 字符串处理 | 0拷贝",
+      "url": "https://lvynote.blog.csdn.net/article/details/149514021",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149665315",
+      "title": "7.26 cpu | tla+",
+      "url": "https://lvynote.blog.csdn.net/article/details/149665315",
+      "status": "body_read_critically_triaged_speculative",
+      "chapter": "content/study/xplore-batches/b/tla-plus-reading-critique.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149809726",
+      "title": "[Broken IOS] 配置&CLI | 终端用户界面TUI",
+      "url": "https://lvynote.blog.csdn.net/article/details/149809726",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/tui-and-task-coordination.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "149812605",
+      "title": "[lvgl_player] 用户界面(LVGL) | 播放器核心设计",
+      "url": "https://lvynote.blog.csdn.net/article/details/149812605",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-wav-player-and-dma.md"
+    },
+    {
+      "id": "149839378",
+      "title": "[lvgl_player] 音频文件处理 | RIFF 格式 | DMA控制 | volume_factor | lock_guard",
+      "url": "https://lvynote.blog.csdn.net/article/details/149839378",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-wav-player-and-dma.md"
+    },
+    {
+      "id": "149936963",
+      "title": "[solution] WARNING! The remote SSH server rejected X11 forwarding request",
+      "url": "https://lvynote.blog.csdn.net/article/details/149936963",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "149973774",
+      "title": "[LVGL] 配置lv_conf.h | 条件编译 | 显示屏lv_display",
+      "url": "https://lvynote.blog.csdn.net/article/details/149973774",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "149979501",
+      "title": "[LVGL] 部件lv_obj | 对象树 | 样式lv_style | LV_PART_ | LV_STATE_",
+      "url": "https://lvynote.blog.csdn.net/article/details/149979501",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "150010334",
+      "title": "[LVGL] 布局系统 lv_flex, lv_grid | 输入设备 lv_indev | union",
+      "url": "https://lvynote.blog.csdn.net/article/details/150010334",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "150012972",
+      "title": "[LVGL] 事件机制 lv_event | 冒泡与捕获 | 底层分发",
+      "url": "https://lvynote.blog.csdn.net/article/details/150012972",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "150013498",
+      "title": "[LVGL] 绘制/渲染 lv_draw",
+      "url": "https://lvynote.blog.csdn.net/article/details/150013498",
+      "status": "body_read_summarized_with_code_translation_gaps_caveated",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "150066155",
+      "title": "修复C++14兼容性问题& 逻辑检查",
+      "url": "https://lvynote.blog.csdn.net/article/details/150066155",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150115347",
+      "title": "[CUDA] CUTLASS | `CuTe DSL` 创新",
+      "url": "https://lvynote.blog.csdn.net/article/details/150115347",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150116064",
+      "title": "[CUDA] CUTLASS | C++ GEMM内核--高度模板化的类",
+      "url": "https://lvynote.blog.csdn.net/article/details/150116064",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150155738",
+      "title": "[Ubuntu] 解决su: authentication failure & 云服务器重启后指纹问题",
+      "url": "https://lvynote.blog.csdn.net/article/details/150155738",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150157531",
+      "title": "[Ubuntu] VNC连接Linux云服务器 | 实现GNOME图形化",
+      "url": "https://lvynote.blog.csdn.net/article/details/150157531",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150220928",
+      "title": "[Ubuntu] xrdp共享连接 Ubuntu 屏幕 | xfce4",
+      "url": "https://lvynote.blog.csdn.net/article/details/150220928",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150228596",
+      "title": "[git] 重配云服务器ssh key | Git SSH 与冲突处理",
+      "url": "https://lvynote.blog.csdn.net/article/details/150228596",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150274960",
+      "title": "[Robotics_py] docs | 机器人状态/位姿 | 环境表示_栅格地图",
+      "url": "https://lvynote.blog.csdn.net/article/details/150274960",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150282199",
+      "title": "[Robotics_py] 机器人运动模型 | `update`函数 | 微积分&矩阵",
+      "url": "https://lvynote.blog.csdn.net/article/details/150282199",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150283935",
+      "title": "[Robotics_py] 定位滤波器 | 预测与更新 | 扩展卡尔曼滤波器(`EKF`）",
+      "url": "https://lvynote.blog.csdn.net/article/details/150283935",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150285788",
+      "title": "[Robotics_py] 路径规划中的搜索节点 | A*_Node | 路径跟踪控制器 | 速度&转向控制",
+      "url": "https://lvynote.blog.csdn.net/article/details/150285788",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150290371",
+      "title": "[Robotics_py] 路径规划算法 | 启发式函数 | A*算法",
+      "url": "https://lvynote.blog.csdn.net/article/details/150290371",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150420154",
+      "title": "[git] 当GitHub宕机时，我们如何协作？| github同步gitee的部署方法",
+      "url": "https://lvynote.blog.csdn.net/article/details/150420154",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150451676",
+      "title": "ubuntu远程桌面很卡怎么解决？",
+      "url": "https://lvynote.blog.csdn.net/article/details/150451676",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150451968",
+      "title": "[Responsive theme color] 动态主题 | 色彩工具函数 | HEX与RGB",
+      "url": "https://lvynote.blog.csdn.net/article/details/150451968",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/theme-tokens-and-motion.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "150452136",
+      "title": "[Responsive theme color] 动态更新 | CSS变量+JS操控 | 移动端-汉堡菜单 | 实现平滑滚动",
+      "url": "https://lvynote.blog.csdn.net/article/details/150452136",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/theme-tokens-and-motion.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "150472421",
+      "title": "检查xrdp远程连接桌面卡顿的问题(附解决sh脚本)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150472421",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150498392",
+      "title": "[Code Analysis] docs | Web应用前端",
+      "url": "https://lvynote.blog.csdn.net/article/details/150498392",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/code996-results-frontend.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "150533393",
+      "title": "[Git] 如何拉取 GitHub 仓库的特定子目录",
+      "url": "https://lvynote.blog.csdn.net/article/details/150533393",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150699914",
+      "title": "[身份验证脚手架] docs | breeze:install",
+      "url": "https://lvynote.blog.csdn.net/article/details/150699914",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150700144",
+      "title": "[身份验证脚手架] 前端认证与个人资料界面",
+      "url": "https://lvynote.blog.csdn.net/article/details/150700144",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150700199",
+      "title": "[linux] 如何查看linux剩余cpu和内存",
+      "url": "https://lvynote.blog.csdn.net/article/details/150700199",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150701343",
+      "title": "[身份验证脚手架] 认证路由 | 认证后端控制器与请求",
+      "url": "https://lvynote.blog.csdn.net/article/details/150701343",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150701486",
+      "title": "[身份验证脚手架] 应用布局如何构建",
+      "url": "https://lvynote.blog.csdn.net/article/details/150701486",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150701538",
+      "title": "[身份验证脚手架] 技术栈特定安装逻辑",
+      "url": "https://lvynote.blog.csdn.net/article/details/150701538",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150714791",
+      "title": "[车载音响] docs | 用户界面(LVGL)",
+      "url": "https://lvynote.blog.csdn.net/article/details/150714791",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/lvgl-ui-events-rendering.md"
+    },
+    {
+      "id": "150770974",
+      "title": "[pilot智驾系统] 参数系统 | “持久化“ | `QFileSystemWatcher`",
+      "url": "https://lvynote.blog.csdn.net/article/details/150770974",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/persistent-parameters-and-file-watchers.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "150857215",
+      "title": "为嵌入式播放器添加MP3支持：从零到一指南",
+      "url": "https://lvynote.blog.csdn.net/article/details/150857215",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150961694",
+      "title": "TUN模式端口冲突 启动失败如何解决？",
+      "url": "https://lvynote.blog.csdn.net/article/details/150961694",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150962734",
+      "title": "[p2p-Magnet] docs | HTTP API与Web界面 | 搜索查询引擎",
+      "url": "https://lvynote.blog.csdn.net/article/details/150962734",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150963176",
+      "title": "[p2p-Magnet] 数据模型(GORM) | DHT爬虫 | 分类器",
+      "url": "https://lvynote.blog.csdn.net/article/details/150963176",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "150963308",
+      "title": "[p2p-Magnet] 队列与处理器 | DHT路由表",
+      "url": "https://lvynote.blog.csdn.net/article/details/150963308",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "151116864",
+      "title": "[邮件服务器core] doc & www | 安装与构建",
+      "url": "https://lvynote.blog.csdn.net/article/details/151116864",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/dovecot-documentation-and-build-basics.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "151224326",
+      "title": "[bat-cli] 配置Config | src/config.rs",
+      "url": "https://lvynote.blog.csdn.net/article/details/151224326",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "151228831",
+      "title": "[bat-cli] 高亮资源 | ide是如何实现代码高亮的呢？",
+      "url": "https://lvynote.blog.csdn.net/article/details/151228831",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/rust-syntax-highlighting-assets.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "151401296",
+      "title": "[邮件服务器core] 配置系统 | 服务运行",
+      "url": "https://lvynote.blog.csdn.net/article/details/151401296",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "151649345",
+      "title": "[code-review] 部署配置 | Docker+PM2 | AWS Lambda | Vercel+边缘函数",
+      "url": "https://lvynote.blog.csdn.net/article/details/151649345",
+      "status": "body_read_and_summarized_safety_reframed"
+    },
+    {
+      "id": "151791864",
+      "title": "[APItest-Karate] docs | 特性文件 | .feature编写",
+      "url": "https://lvynote.blog.csdn.net/article/details/151791864",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "151794863",
+      "title": "[APItest-Karate] JS引擎 | GraalVM | 桥接Java和JavaScript",
+      "url": "https://lvynote.blog.csdn.net/article/details/151794863",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/karate-graalvm-js-bridge.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "151824763",
+      "title": "DNS解析 | 浏览器输入URL后",
+      "url": "https://lvynote.blog.csdn.net/article/details/151824763",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/browser-network-debugging.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "153072168",
+      "title": "[GazeTracking] 依赖项管理 | Docker化执行环境",
+      "url": "https://lvynote.blog.csdn.net/article/details/153072168",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/gazetracking-python-dependencies-and-docker.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "153204913",
+      "title": "[Qlib] 数据访问层(D对象) | `D`如何工作",
+      "url": "https://lvynote.blog.csdn.net/article/details/153204913",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153206855",
+      "title": "[Qlib] 数据处理`DataHandlerLP` | `Alpha158`",
+      "url": "https://lvynote.blog.csdn.net/article/details/153206855",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153207514",
+      "title": "[Qlib] `Strategy` | TopkDropout",
+      "url": "https://lvynote.blog.csdn.net/article/details/153207514",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153271583",
+      "title": "[Backstage] 插件架构 | 软件目录 | 实体的生命周期",
+      "url": "https://lvynote.blog.csdn.net/article/details/153271583",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153271769",
+      "title": "[Backstage] 前端插件 &生命周期 | eg构建“云成本”页面",
+      "url": "https://lvynote.blog.csdn.net/article/details/153271769",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153271889",
+      "title": "[Backstage] 后端服务 | 示例插件",
+      "url": "https://lvynote.blog.csdn.net/article/details/153271889",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153272758",
+      "title": "[Backstage] 认证请求的流程 | JWT令牌",
+      "url": "https://lvynote.blog.csdn.net/article/details/153272758",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153272897",
+      "title": "[Backstage] 后端插件 | 包架构 | 独立微服务 | by HTTP路由",
+      "url": "https://lvynote.blog.csdn.net/article/details/153272897",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153273037",
+      "title": "[Backstage] 软件模板Scaffolder | 定义“Node.js微服务“",
+      "url": "https://lvynote.blog.csdn.net/article/details/153273037",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153274819",
+      "title": "[Backstage] TechDocs | 文档即代码 | eg查找“订单处理服务“文档",
+      "url": "https://lvynote.blog.csdn.net/article/details/153274819",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153274970",
+      "title": "[Backstage] 前端API插件 | TS接口 | API引用 | useApi | `createApiFactory`",
+      "url": "https://lvynote.blog.csdn.net/article/details/153274970",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153323462",
+      "title": "[Backstage] 前端扩展 | 应用扩展树 | 工厂函数 | attachTo附着点",
+      "url": "https://lvynote.blog.csdn.net/article/details/153323462",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153323843",
+      "title": "[tile-lang] docs | 基准测试 | GEMM示例",
+      "url": "https://lvynote.blog.csdn.net/article/details/153323843",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153336915",
+      "title": "[tile-lang] 语言接口 | `T.prim_func` & `@tilelang.jit` | 底层原理",
+      "url": "https://lvynote.blog.csdn.net/article/details/153336915",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153337754",
+      "title": "[tile-lang] 张量核心 | 传统MMA-＞WGMMA | 底层自动选择优化",
+      "url": "https://lvynote.blog.csdn.net/article/details/153337754",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153341911",
+      "title": "[tile-lang] 布局与分块管理 | Layout | Fragment",
+      "url": "https://lvynote.blog.csdn.net/article/details/153341911",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153342438",
+      "title": "[tile-lang] JITKernel | 编译程序的智能封装",
+      "url": "https://lvynote.blog.csdn.net/article/details/153342438",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153342984",
+      "title": "[tile-lang] JITKernel内部 | Pass流水线链式转换TIR(中间表示)",
+      "url": "https://lvynote.blog.csdn.net/article/details/153342984",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153343755",
+      "title": "[tile-lang] 自动调优器 | 遍历-编译-测试 | 记忆最优解 | `@autotune`装饰器",
+      "url": "https://lvynote.blog.csdn.net/article/details/153343755",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153346262",
+      "title": "[Qlib] 回测执行 | `backtest_daily`日频回测",
+      "url": "https://lvynote.blog.csdn.net/article/details/153346262",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153346422",
+      "title": "[Qlib] 实验管理 | 记录回测结果 | 无缝集成MLflow",
+      "url": "https://lvynote.blog.csdn.net/article/details/153346422",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153417846",
+      "title": "[FSCalendar] 可定制的iOS日历组件 | docs | Interface Builder",
+      "url": "https://lvynote.blog.csdn.net/article/details/153417846",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/fscalendar-interface-builder.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "153976325",
+      "title": "[无人机sdk] docs | Vehicle::init()",
+      "url": "https://lvynote.blog.csdn.net/article/details/153976325",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153976931",
+      "title": "[无人机sdk] `FlightController` | startTakeoffSync() | actionSync()",
+      "url": "https://lvynote.blog.csdn.net/article/details/153976931",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "153977266",
+      "title": "[无人机sdk] MissionManager | WaypointMission | HotpointMission",
+      "url": "https://lvynote.blog.csdn.net/article/details/153977266",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154015421",
+      "title": "tmux & zellij",
+      "url": "https://lvynote.blog.csdn.net/article/details/154015421",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154015681",
+      "title": "[无人机sdk] CameraModule | GimbalModule",
+      "url": "https://lvynote.blog.csdn.net/article/details/154015681",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154017101",
+      "title": "[无人机sdk] AdvancedSensing | 获取实时视频流 | VGA分辨率",
+      "url": "https://lvynote.blog.csdn.net/article/details/154017101",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154082798",
+      "title": "[无人机sdk] `DataSubscription` | SubscriptionPackage",
+      "url": "https://lvynote.blog.csdn.net/article/details/154082798",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154083127",
+      "title": "[无人机sdk] `Linker` | 设置加密密钥",
+      "url": "https://lvynote.blog.csdn.net/article/details/154083127",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154083280",
+      "title": "[无人机sdk] Open Protocol | 协议包构造&验证",
+      "url": "https://lvynote.blog.csdn.net/article/details/154083280",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154257158",
+      "title": "[VT-Refine] Simulation | Fine-Tuning | docker/run.sh",
+      "url": "https://lvynote.blog.csdn.net/article/details/154257158",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/vt-refine-simulation-workflow.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "154258686",
+      "title": "[VT-Refine] 仿真平台 | Isaac Gym引擎 | easysim-envs配置",
+      "url": "https://lvynote.blog.csdn.net/article/details/154258686",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/vt-refine-simulation-workflow.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "154456044",
+      "title": "[RE2] Regexp对象 | shared_ptr | AST树",
+      "url": "https://lvynote.blog.csdn.net/article/details/154456044",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154456477",
+      "title": "[RE2] Prog对象(字节码) | Inst指令序列 | 字节映射和指令扁平化",
+      "url": "https://lvynote.blog.csdn.net/article/details/154456477",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154456731",
+      "title": "[RE2] 确定性有限自动机 | DFA::RunStateOnByte | `Prog::SearchDFA` - 入口点",
+      "url": "https://lvynote.blog.csdn.net/article/details/154456731",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154500290",
+      "title": "[Avoid-MPC] 基于双KD树模型预测控制的无地图避障飞行",
+      "url": "https://lvynote.blog.csdn.net/article/details/154500290",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154500703",
+      "title": "[Avoid-MPC] AvoidanceStateMachine | `Step`心跳函数 | Callback设计",
+      "url": "https://lvynote.blog.csdn.net/article/details/154500703",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154702407",
+      "title": "[2FA_tool] 1Password vs Authy vs Microsoft Authenticator",
+      "url": "https://lvynote.blog.csdn.net/article/details/154702407",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154748500",
+      "title": "[AI tradingOS] 市场数据系统 | 多交易所交易接口 | 适配器模式",
+      "url": "https://lvynote.blog.csdn.net/article/details/154748500",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154749649",
+      "title": "[AI tradingOS] 认证与用户管理 | 2FA | TOTP | JWT",
+      "url": "https://lvynote.blog.csdn.net/article/details/154749649",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "154883046",
+      "title": "[LivePortrait] docs | Gradio用户界面",
+      "url": "https://lvynote.blog.csdn.net/article/details/154883046",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/liveportrait-gradio-adapter.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "154958200",
+      "title": "[CUDA#1]Introduction to CUDA C++",
+      "url": "https://lvynote.blog.csdn.net/article/details/154958200",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155002449",
+      "title": "[CUDA#2] Thread | Shared Memory",
+      "url": "https://lvynote.blog.csdn.net/article/details/155002449",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155038336",
+      "title": "x86_Assembly Language(Midterm exam review)",
+      "url": "https://lvynote.blog.csdn.net/article/details/155038336",
+      "status": "body_read_and_summarized",
+      "chapter": "content/study/xplore-batches/b/x86-assembly-fundamentals.md",
+      "review_method": "visible_chrome_article_body"
+    },
+    {
+      "id": "155038726",
+      "title": "[CUDA#3] CUDA Optimization | TensorCore",
+      "url": "https://lvynote.blog.csdn.net/article/details/155038726",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155076489",
+      "title": "[CUDA#4] CUDA Optimization | 内存架构 | 矩阵转置",
+      "url": "https://lvynote.blog.csdn.net/article/details/155076489",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155110977",
+      "title": "[CUDA#6] Managed Memory | 异构编程",
+      "url": "https://lvynote.blog.csdn.net/article/details/155110977",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155139825",
+      "title": "[CUDA#7] Concurrency | Streams",
+      "url": "https://lvynote.blog.csdn.net/article/details/155139825",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155168784",
+      "title": "[CUDA#8] GPU Performance Analysis | NVIDIA Nsight（GUI）",
+      "url": "https://lvynote.blog.csdn.net/article/details/155168784",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "155386895",
+      "title": "海外服务器clone gitee慢怎么办",
+      "url": "https://lvynote.blog.csdn.net/article/details/155386895",
+      "status": "body_read_and_summarized"
+    },
+    {
+      "id": "148193070",
+      "title": "[Solution] git push error （exit code 128）",
+      "url": "https://lvynote.blog.csdn.net/article/details/148193070",
+      "status": "body_read_and_summarized_source_quality_caveat",
+      "chapter": "content/study/xplore-batches/b/git-push-exit-128-local-diagnosis.md",
+      "review_method": "visible_chrome_article_body_to_end"
+    }
+  ],
+  "notReviewed": [],
+  "adjacentRead": [
+    {
+      "id": "154455839",
+      "title": "[RE2] docs | FullMatch & PartialMatch | 自动匹配",
+      "url": "https://lvynote.blog.csdn.net/article/details/154455839",
+      "status": "body_read_and_summarized_adjacent_source"
+    }
+  ],
+  "bodyUnavailable": [
+    {
+      "id": "148239643",
+      "title": "[Tool] JetBrains全家桶 | 微软沙盒(无线试用期)",
+      "url": "https://lvynote.blog.csdn.net/article/details/148239643",
+      "status": "body_unavailable_404"
+    }
+  ]
+}

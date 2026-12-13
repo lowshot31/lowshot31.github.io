@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel Breeze로 인증 흐름과 UI 설치 구조 익히기 | X-Plore 학습실</title><meta name="description" content="Breeze의 설치 선택이 스택별 파일·의존성 배치로 이어지는 흐름부터 로그인 화면, 라우트, 요청 검증, 세션 처리를 연결해 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/laravel-breeze-auth-scaffolding/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>Laravel Breeze로 인증 흐름과 UI 설치 구조 익히기</h1><p>Breeze의 설치 선택이 스택별 파일·의존성 배치로 이어지는 흐름부터 로그인 화면, 라우트, 요청 검증, 세션 처리를 연결해 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>Laravel Breeze는 로그인 기능을 숨겨진 서비스로 제공하기보다, 인증에 필요한 라우트·컨트롤러·요청 검증·화면 코드를 애플리케이션에 복사해 개발자가 수정할 수 있게 해주는 스타터 키트다. 이 장은 설치 선택이 어떤 파일을 구성하고, 사용자가 로그인 폼을 제출했을 때 어떤 경로로 처리되는지를 연결한다. 예시 경로와 파일 구성은 Laravel/Breeze 버전과 선택한 스택에 따라 달라질 수 있으므로 현재 프로젝트의 설치 결과를 확인해야 한다.</p>
+<h2 id="1-설치-명령은-기술-스택-선택기다">1. 설치 명령은 기술 스택 선택기다</h2><p><code>php artisan breeze:install</code>은 공통 작업을 한 번 실행하는 명령이 아니다. Blade, Livewire, Inertia 기반 React/Vue, API 전용 중 선택한 스택에 맞는 설치 함수를 호출하고, 그 함수가 필요한 의존성과 stub 파일만 배치한다.</p>
+<ul>
+<li>Blade는 서버 렌더링 템플릿(<code>.blade.php</code>)과 Alpine 같은 프런트엔드 보조 도구를 사용한다.</li>
+<li>Inertia React/Vue는 PHP 라우트와 컨트롤러를 유지하면서 JSX 또는 Vue 페이지를 연결한다.</li>
+<li>Livewire는 PHP 중심의 동적 UI 구성요소와 Blade 화면을 사용한다.</li>
+<li>API 전용 선택은 화면 파일 없이 인증용 백엔드 구성을 설치한다.</li>
+</ul>
+<p>Breeze의 구현은 <code>InstallCommand</code>가 스택 입력을 읽고, trait의 스택별 메서드에 작업을 위임하는 구조로 설명된다. 예를 들면 Blade 설치 메서드는 Node 패키지 목록을 갱신하고, 컨트롤러·뷰·Blade 컴포넌트 stub을 프로젝트 디렉터리에 복사하며, Tailwind/Vite 설정 파일을 배치한다. Inertia Vue 설치 메서드는 Inertia Laravel, Sanctum, Ziggy 같은 Composer 패키지와 Vue/Inertia/Vite 플러그인 의존성을 설정하고, <code>resources/js/Pages</code> 및 <code>Layouts</code>의 Vue 파일을 복사한다. 즉, 스택은 화면 기술만 고르는 옵션이 아니라 설치 산출물 전체를 결정한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>php artisan breeze:install</span></span>
+<span class="line"><span># 대화형 선택: 예) Blade, 다크 모드 여부, 테스트 프레임워크</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>npm install</span></span>
+<span class="line"><span>npm run dev</span></span>
+<span class="line"><span>php artisan migrate</span></span></code></pre></div><p>설치 후 위 단계는 프런트엔드 의존성을 준비하고 개발 빌드를 구동한 다음, 인증 기능에 필요한 데이터베이스 변경을 적용한다. 기존 앱에 설치한다면 변경 파일을 확인하고, 이미 존재하는 <code>package.json</code>, 라우트, CSS 설정과 충돌하는지 검토한다.</p>
+<h2 id="2-stub-복사와-스택별-의존성을-읽는다">2. stub 복사와 스택별 의존성을 읽는다</h2><p>stub은 설치 시 복사할 미리 준비된 템플릿이다. 원문은 <code>stubs/default</code> 및 <code>stubs/inertia-vue</code> 같은 스택별 원본 디렉터리와 <code>copyDirectory</code>, <code>copy</code> 사용을 소개한다. 이를 통해 기능을 새 프로젝트에 맞춰 생성하고, 범용 설치가 불필요한 프런트엔드 코드를 한꺼번에 포함하지 않도록 한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>php</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 개념을 설명하기 위해 축약한 예시: 실제 메서드명은 설치된 Breeze 버전에서 확인</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">trait</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> InstallsBladeStack</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    protected</span><span style="color:#D73A49;--shiki-dark:#F97583"> function</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> installBladeStack</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span><span style="color:#D73A49;--shiki-dark:#F97583">:</span><span style="color:#D73A49;--shiki-dark:#F97583"> void</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        $this</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">updateNodePackages</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">fn</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">array</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $packages) => [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">            'alpinejs'</span><span style="color:#D73A49;--shiki-dark:#F97583"> =></span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '^3.4.2'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        ] </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $packages);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        (</span><span style="color:#D73A49;--shiki-dark:#F97583">new</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> Filesystem</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">copyDirectory</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">            __DIR__</span><span style="color:#D73A49;--shiki-dark:#F97583">.</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/../../stubs/default/resources/views'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">            resource_path</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'views'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        );</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p><code>updateNodePackages</code>는 프런트엔드 의존성 목록을 합치는 역할, 파일 시스템 복사는 화면과 컨트롤러 템플릿을 프로젝트로 가져오는 역할이다. 실무에서는 설치 명령 실행 뒤 <code>git diff</code>, <code>composer.json</code>, <code>package.json</code>, <code>resources/</code>, <code>routes/</code>를 함께 확인하면 어떤 선택이 어떤 변경을 만들었는지 추적하기 쉽다. 이 코드 조각은 구조를 설명하는 새 예시이며 원문의 코드를 그대로 복제한 것이 아니다.</p>
+<h2 id="3-로그인-화면에서-요청까지-이어-붙인다">3. 로그인 화면에서 요청까지 이어 붙인다</h2><p>Breeze 화면은 로그인·가입·비밀번호 재설정·이메일 인증·프로필 관리 등 인증에 필요한 폼을 제공한다. Blade 스택에서는 <code>resources/views</code> 아래의 Blade 템플릿과 <code>&lt;x-app-layout&gt;</code>, <code>&lt;x-guest-layout&gt;</code> 같은 컴포넌트를 사용한다. 보호된 앱 화면은 App 레이아웃, 로그인 같은 공개 화면은 Guest 레이아웃으로 감싼다. 레이아웃 컴포넌트의 슬롯은 페이지 본문이 삽입될 위치이며, 헤더와 내비게이션 같은 반복 UI를 한곳에서 관리하게 해준다.</p>
+<p>로그인 요청의 개념적인 순서는 다음과 같다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>GET /login  -> 폼을 보여주는 create 액션 (guest 미들웨어)</span></span>
+<span class="line"><span>POST /login -> LoginRequest 검증 및 인증 시도</span></span>
+<span class="line"><span>성공         -> 세션 ID 재생성 -> 원래 가려던 페이지 또는 대시보드로 이동</span></span>
+<span class="line"><span>실패         -> 검증 오류를 화면에 표시</span></span></code></pre></div><p>원문에서 소개한 <code>routes/auth.php</code>에는 URL과 컨트롤러 메서드의 연결이 있고, <code>AuthenticatedSessionController</code>는 화면을 반환하는 <code>create</code>와 제출을 처리하는 <code>store</code>를 맡는다. <code>store(LoginRequest $request)</code>처럼 Form Request를 주입하면 컨트롤러에 도달하기 전에 요청 권한·입력 검증·인증 시도를 별도 클래스로 정리할 수 있다. 로그인 요청 객체는 이메일/비밀번호 검증, 인증 실패 제한, <code>Auth::attempt</code>를 처리하며, 컨트롤러는 성공 뒤 세션을 재생성하고 리다이렉트를 수행한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>php</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// 학습용 흐름 예시: 실제 프로젝트 클래스와 반환 타입에 맞춰 조정</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">public</span><span style="color:#D73A49;--shiki-dark:#F97583"> function</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> store</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">LoginRequest</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $request)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    $request</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">authenticate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    $request</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">session</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">regenerate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> redirect</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span><span style="color:#D73A49;--shiki-dark:#F97583">-></span><span style="color:#6F42C1;--shiki-dark:#B392F0">intended</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'/dashboard'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><p>세션 재생성은 로그인 전 세션 식별자를 계속 쓰지 않도록 바꾸는 보안 조치다. <code>intended</code> 리다이렉트는 인증이 필요해 로그인으로 보내졌던 사용자를 로그인 성공 후 원래 목적지로 돌려보낸다. 성공 URL을 무조건 고정하기 전에 앱의 접근 제어 의도에 맞는지 확인한다.</p>
+<h2 id="4-폼과-컨트롤러의-책임을-나눈다">4. 폼과 컨트롤러의 책임을 나눈다</h2><p>폼은 사용자 입력을 받고, 라우트는 URL을 액션에 연결하며, Form Request는 입력의 유효성과 인증을 검사하고, 컨트롤러는 성공·실패 뒤의 애플리케이션 흐름을 조정한다. 이 역할을 한 메서드에 모두 넣으면 폼 수정과 정책 변경의 영향 범위를 구분하기 어렵다.</p>
+<p>Blade 폼에서는 <code>@csrf</code>로 CSRF 토큰을 포함하고, <code>x-input-label</code>, <code>x-text-input</code>, <code>x-input-error</code>, 기본 버튼 같은 재사용 컴포넌트를 이용해 입력/오류 표시를 통일할 수 있다. React/Vue/Inertia 스택에서는 이에 대응하는 페이지 및 레이아웃 컴포넌트를 사용하므로, Blade 태그를 그대로 가져다 쓸 수는 없다.</p>
+<h2 id="5-실습-로그인-경로를-추적한다">5. 실습: 로그인 경로를 추적한다</h2><p>새 Laravel 개발 환경에서 Breeze를 설치했다고 가정한다. 다음 점검을 수행한다.</p>
+<ol>
+<li>설치 과정에서 선택한 스택을 기록하고 <code>composer.json</code>, <code>package.json</code>, <code>resources/</code>의 변경을 확인한다.</li>
+<li><code>/login</code>의 GET/POST 라우트를 찾아 각각 어떤 액션을 호출하는지 적는다.</li>
+<li>폼에 CSRF 토큰이 포함됐는지 확인하고, 로그인 요청의 유효성 검사 위치를 찾는다.</li>
+<li>인증 실패가 어떻게 오류 메시지로 돌아오는지 확인한다.</li>
+<li>로그인 성공 후 세션 재생성과 intended redirect가 일어나는 위치를 확인한다.</li>
+</ol>
+<h3 id="연습-문제">연습 문제</h3><ol>
+<li>API 전용 스택 선택 시 Blade 로그인 화면 stub까지 복사하지 않는 이유는 무엇인가?</li>
+<li>GET <code>/login</code>과 POST <code>/login</code>의 역할을 구분하라.</li>
+<li>인증 성공 뒤 세션을 재생성하는 이유와 intended redirect의 목적을 설명하라.</li>
+<li>Blade 화면을 Inertia Vue 스택에 그대로 복사하면 문제가 되는 이유를 한 가지 이상 적어라.</li>
+</ol>
+<h3 id="답과-확인-기준">답과 확인 기준</h3><ol>
+<li>API 전용 선택은 프런트엔드 화면 없이 백엔드 인증 구성을 제공하므로 불필요한 UI와 의존성을 추가하지 않기 위해서다.</li>
+<li>GET은 로그인 폼을 표시하고, POST는 입력을 검증하고 인증을 시도한다.</li>
+<li>세션 재생성은 인증 전후 세션 식별자를 갱신하는 보안 조치다. intended redirect는 인증 때문에 막혔던 원래 목적지로 성공 후 돌아가게 한다.</li>
+<li>Blade 템플릿과 Vue 컴포넌트는 렌더링 모델과 파일 형식, 빌드 의존성이 다르다. Vue 스택에는 해당 페이지 및 레이아웃 stub과 관련 패키지를 사용해야 한다.</li>
+</ol>
+<h2 id="핵심-용어">핵심 용어</h2><ul>
+<li><strong>스타터 키트</strong>: 기본 기능과 파일 구성을 프로젝트에 제공하는 출발점.</li>
+<li><strong>stub</strong>: 설치 시 복사해 실제 프로젝트의 코드로 삼는 템플릿 파일 묶음.</li>
+<li><strong>trait</strong>: PHP 클래스에 재사용 메서드를 구성하는 언어 기능. Breeze에서는 스택별 설치 작업을 나누는 구현으로 소개된다.</li>
+<li><strong>Form Request</strong>: 요청 입력 검증과 권한 확인을 컨트롤러 밖에서 정리하는 Laravel 요청 클래스.</li>
+<li><strong>Inertia</strong>: 서버 측 라우팅과 프런트엔드 페이지 컴포넌트를 연결하는 방식.</li>
+<li><strong>CSRF 토큰</strong>: 외부 사이트가 사용자의 의도 없이 폼 요청을 위조하는 것을 막기 위해 요청에 포함하는 검증 값.</li>
+<li><strong>intended redirect</strong>: 인증 전 사용자가 접근하려던 보호된 경로로 인증 성공 후 되돌리는 이동.</li>
+</ul>
+<h2 id="읽은-원문">읽은 원문</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150699914">Breeze 설치 명령과 선택지 (ID 150699914)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150700144">인증 및 프로필 화면 (ID 150700144)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150701343">인증 라우트와 백엔드 요청 처리 (ID 150701343)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150701486">애플리케이션 레이아웃 (ID 150701486)</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150701538">기술 스택별 설치 로직 (ID 150701538)</a></li>
+</ul>
+<p>원문은 특정 구현과 용어를 다룬 학습 자료로 참고했고, 이 장은 흐름을 한국어로 재구성하고 독립적인 예시와 연습 문제를 추가했다. 설치 패키지 버전이나 파일 경로는 사용하는 Breeze/Laravel 버전에서 다시 확인한다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../greedy-strategies-practice/">← 이전 글<span>탐욕 알고리즘 문제 풀이: 구간·도달 범위·자원 배분</span></a><a href="../whisper-transcription-service/">다음 글 →<span>Whisper 전사 서버를 서비스로 분리하기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-설치-명령은-기술-스택-선택기다">1. 설치 명령은 기술 스택 선택기다</a><a href="#2-stub-복사와-스택별-의존성을-읽는다">2. stub 복사와 스택별 의존성을 읽는다</a><a href="#3-로그인-화면에서-요청까지-이어-붙인다">3. 로그인 화면에서 요청까지 이어 붙인다</a><a href="#4-폼과-컨트롤러의-책임을-나눈다">4. 폼과 컨트롤러의 책임을 나눈다</a><a href="#5-실습-로그인-경로를-추적한다">5. 실습: 로그인 경로를 추적한다</a><a href="#핵심-용어">핵심 용어</a><a href="#읽은-원문">읽은 원문</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pyvips와 GObject: C 객체 수명과 GLib 신호 | X-Plore 학습실</title><meta name="description" content="Python wrapper와 C 참조 카운팅의 연결, GObject 속성·신호를 사용한 이벤트 전달을 이해한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/pyvips-gobject-lifecycle/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>pyvips와 GObject: C 객체 수명과 GLib 신호</h1><p>Python wrapper와 C 참조 카운팅의 연결, GObject 속성·신호를 사용한 이벤트 전달을 이해한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>pyvips의 Python Image 객체는 libvips C 객체를 감싸는 wrapper다. Python garbage collection과 C 쪽 GObject reference count가 어떻게 연결되는지 이해하면 이미지 처리 객체의 수명과 진행 callback을 예측할 수 있다. 원문은 Image·Source·Target·Operation이 GObject를 기반으로 하며 참조 수, 속성, 신호를 사용한다고 설명한다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>Python wrapper와 C 객체의 수명을 구분한다.</li>
+<li>reference count가 0이 될 때 자원이 해제되는 과정을 설명한다.</li>
+<li>GObject 신호를 처리 진행에 연결한다.</li>
+<li>view/callback으로 객체를 오래 붙잡을 때의 수명 위험을 안다.</li>
+</ul>
+<h2 id="1-두-메모리-관리-모델을-연결한다">1. 두 메모리 관리 모델을 연결한다</h2><p>Python wrapper가 libvips pointer를 소유하면 wrapper가 살아 있는 동안 C 객체의 참조가 유지되어야 한다. wrapper 소멸 시 정리 callback이 g_object_unref를 수행한다. 다른 객체가 동일한 C 객체를 계속 참조한다면 참조 수가 남아 해제되지 않는다. Python 변수를 복사하는 것과 C pointer의 추가 참조가 항상 같은 동작이라고 가정하지 말고 binding 계약을 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Image 생성 → C GObject 참조 확보</span></span>
+<span class="line"><span>Python wrapper 사용 중 → native object 유효</span></span>
+<span class="line"><span>wrapper 및 관련 참조 종료 → unref</span></span>
+<span class="line"><span>참조 수 0 → native 메모리 정리</span></span></code></pre></div><p>함수에서 파생 이미지 객체를 반환하면 반환된 wrapper는 호출 종료 후에도 참조를 유지한다. 오류 경로에서도 임시 native resource가 누수되지 않는지 확인한다.</p>
+<h2 id="2-신호와-property">2. 신호와 property</h2><p>GObject signal은 처리 시작·진행·완료 같은 사건을 콜백에 알린다. 출력 이미지에 <code>set_progress(True)</code>를 호출하고 <code>signal_connect(&quot;eval&quot;, callback)</code>으로 진행 콜백을 연결한다. libvips는 지연 평가를 사용하므로 이미지 연산만 연결하면 계산이 바로 실행되지 않을 수 있다. <code>write_to_memory()</code>나 저장처럼 결과를 소비하는 작업을 실행해 신호를 관찰한다. <a href="https://libvips.github.io/pyvips/intro.html">pyvips 신호 예제</a></p>
+<p>진행 callback은 UI나 로그에 상태를 보낼 때 사용할 수 있지만 무거운 callback은 처리 자체를 느리게 한다. 객체 정리 전 callback disconnect가 필요한지 wrapper 문서에서 확인하고, callback이 대상 객체를 강하게 참조해 순환 구조를 만들지 점검한다.</p>
+<h2 id="실습과-답">실습과 답</h2><p>Python 함수 안에서 만든 이미지의 wrapper가 반환되지 않고 지역 변수로만 남는다. 함수가 끝난 뒤 native image 메모리가 언제 해제될까?</p>
+<p><strong>답:</strong> 해당 Python wrapper와 다른 모든 참조가 종료되어 binding의 정리 callback이 실행되고 GObject 참조 수가 0이 될 때 해제된다. 명시적 메모리 예측이 필요하면 wrapper와 파생 객체의 소유권 관계를 확인한다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>GObject</strong>: GLib 기반 C 객체 시스템.</li>
+<li><strong>reference count</strong>: 객체를 가리키는 소유/참조 수.</li>
+<li><strong>g_object_ref/unref</strong>: native 객체 참조 수를 올리거나 내리는 함수.</li>
+<li><strong>signal</strong>: 객체 사건을 callback으로 전달하는 이벤트 메커니즘.</li>
+<li><strong>GValue</strong>: GLib에서 여러 런타임 타입 값을 전달하는 일반 컨테이너.</li>
+<li><strong>wrapper</strong>: native 객체를 다른 언어 객체로 감싸는 바인딩 계층.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/148740486">pyvips GObject 참조 관리·signal·GValue</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../browser-network-debugging/">← 이전 글<span>브라우저에서 서버까지: DNS와 API 연결 문제를 좁혀가기</span></a><a href="../learning-notes-and-technical-english/">다음 글 →<span>기술 학습 노트 읽는 법: 관찰·용어·검증을 분리하기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-두-메모리-관리-모델을-연결한다">1. 두 메모리 관리 모델을 연결한다</a><a href="#2-신호와-property">2. 신호와 property</a><a href="#실습과-답">실습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

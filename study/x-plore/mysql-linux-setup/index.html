@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux에서 MySQL 설치 글을 안전하게 검증하기 | X-Plore 학습실</title><meta name="description" content="패키지·서비스·클라이언트의 역할을 구분하고 오래된 설치 지침의 위험 신호를 찾는다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/mysql-linux-setup/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 실습 안내</p><h1>Linux에서 MySQL 설치 글을 안전하게 검증하기</h1><p>패키지·서비스·클라이언트의 역할을 구분하고 오래된 설치 지침의 위험 신호를 찾는다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>설치 문서는 시점과 Linux 배포판에 따라 달라진다. 이 장의 원문은 CentOS 7, YUM 저장소와 MySQL 5.7 계열 명령을 섞어 설명하며, 글 본문에서도 CentOS 7 지원 중단을 언급한다. 따라서 과거 설치 절차를 그대로 복사하는 대신 패키지·서버·클라이언트의 역할을 이해하고, 목표 운영체제와 MySQL 버전에 맞는 공식 설치 문서를 확인하는 연습 자료로 재구성했다.</p>
+<h2 id="1-mysql은-서버와-클라이언트로-나뉜다">1. MySQL은 서버와 클라이언트로 나뉜다</h2><ul>
+<li><strong>서버(<code>mysqld</code>)</strong>: 데이터 파일과 접속을 관리하고 SQL을 실행한다.</li>
+<li><strong>클라이언트(<code>mysql</code>)</strong>: 서버에 연결해 명령을 보내고 결과를 보여 준다.</li>
+<li><strong>서비스 관리자(<code>systemd</code>)</strong>: Linux 서비스 시작·상태·자동 시작을 관리한다.</li>
+<li><strong>패키지 저장소</strong>: 배포판 및 공급자가 설치 패키지와 업데이트를 제공한다.</li>
+</ul>
+<p>서비스에 접속이 안 될 때는 “패키지가 설치됐는가”, “서비스가 실행 중인가”, “클라이언트가 올바른 서버/포트에 연결하는가”, “계정에 권한이 있는가”를 각각 분리해 확인한다.</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">mysql</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --version</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">systemctl</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> status</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> mysqld</span></span></code></pre></div><p>위 명령은 클라이언트 버전과 서비스 상태를 확인하는 진단 예다. 서비스 이름과 관리 도구는 배포판/패키지마다 달라질 수 있다. Ubuntu의 <code>apt</code>, 컨테이너 이미지, 관리형 DB 등 설치 방식도 목표 환경에 맞춰 선택한다.</p>
+<h2 id="2-버전-배포판을-먼저-확정하기">2. 버전·배포판을 먼저 확정하기</h2><p>설치 전 체크리스트:</p>
+<ol>
+<li>Linux 배포판과 지원 중인 버전을 확인한다.</li>
+<li>목표 MySQL 메이저/마이너 버전 및 하드웨어 요구를 결정한다.</li>
+<li>해당 조합에 맞는 공식 공급자 저장소/패키지 경로를 찾는다.</li>
+<li>백업·데이터 경로·서비스 계정·방화벽·업데이트 정책을 확인한다.</li>
+<li>로컬/격리 개발 환경에서 설치와 복구 절차를 시험한다.</li>
+</ol>
+<p>원문은 <code>mysql57-community-release-el7-9</code> 및 <code>yum</code> 예제를 보여 준다. 이는 오래된 CentOS 7/MySQL 5.7 맥락이며, 현재 서버에 그대로 쓰는 절차가 아니다. 기존 DB 패키지 제거는 데이터를 지울 수 있으므로 서비스 중인 머신에서 설치 노트를 보고 임의로 실행하지 않는다. 데이터 백업과 패키지 제거 범위를 먼저 검토한다.</p>
+<h2 id="3-계정-문제를-안전하게-해결하기">3. 계정 문제를 안전하게 해결하기</h2><p>원문에는 root 로그인 문제를 풀기 위해 비밀번호 규칙을 끄거나, <code>skip-grant-tables</code>를 추가해 인증을 건너뛰는 방법이 나온다. 이것은 로컬 개발 환경에서도 정상적인 기본 설치 절차로 따라 하면 안 된다. 권한 검사를 건너뛴 채 서버가 네트워크에 접근 가능하면 누구나 인증 없이 데이터에 접근할 수 있다.</p>
+<p>안전한 순서:</p>
+<ul>
+<li>공식 버전별 관리자 계정 복구 절차를 확인한다.</li>
+<li>먼저 로컬 콘솔 접근과 네트워크 바인딩/방화벽 범위를 확인한다.</li>
+<li>운영 환경에서는 승인된 유지보수 시간과 백업/복구 계획을 따른다.</li>
+<li>복구 후 임시 인증 우회 설정이 제거됐는지, 서비스 재시작 후에도 인증이 적용되는지 검증한다.</li>
+<li>애플리케이션 접속은 <code>root</code> 대신 전용 최소 권한 계정을 쓴다.</li>
+</ul>
+<p>원문에는 고정된 예시 비밀번호와 <code>validate_password</code> 정책을 매우 낮추는 설정도 있다. 이를 현실의 설치 비밀번호로 재사용하지 않는다. 강한 암호 정책을 유지하고 임의 약화하지 않는다. 비밀은 소스 코드나 Markdown에 적지 않고 전용 비밀 저장소를 사용한다.</p>
+<h2 id="4-문자셋-스토리지-기본값">4. 문자셋·스토리지 기본값</h2><p>원문 예제는 기본 문자셋과 InnoDB를 설정한다. 실제 프로젝트에서는 서버 기본값만 믿지 말고 스키마와 열의 문자셋/콜레이션을 확인한다. <code>utf8</code>이라는 오래된 MySQL 별칭의 범위는 <code>utf8mb4</code>와 다를 수 있으므로 목표 MySQL 버전 문서에서 확인하고, 이모지 등 전체 유니코드가 필요하다면 정책을 명시한다. 새 데이터베이스 기본값은 팀이 지원할 데이터와 정렬/비교 의미에 맞춰 정한다.</p>
+<h2 id="실습-설치-실패-원인-분류">실습: 설치 실패 원인 분류</h2><p><code>mysql --version</code>은 나오지만 접속할 수 없다고 하자.</p>
+<p><strong>진단 순서:</strong></p>
+<ol>
+<li>해당 호스트의 서버 서비스 상태 확인</li>
+<li>연결할 host/port와 실제 listening 상태 확인</li>
+<li>클라이언트가 같은 호스트 또는 의도한 원격 서버로 접속하는지 확인</li>
+<li>계정의 <code>user@host</code>와 인증 정보 확인</li>
+<li>계정 권한 및 서버 로그 확인</li>
+</ol>
+<p><strong>정답 예:</strong> 클라이언트만 설치된 상태일 수 있으므로 <code>mysql --version</code>만으로 서버 가동을 단정할 수 없다. 서비스 상태와 접속 대상, 인증·권한을 각각 검사한다. 인증 문제를 해결하려고 인증 우회 설정을 즉시 적용하지 않는다.</p>
+<h2 id="연습-문제와-정답">연습 문제와 정답</h2><ol>
+<li><code>mysql --version</code>이 성공하면 MySQL 서버가 실행 중이라고 확정할 수 있는가?</li>
+<li>오래된 CentOS 7용 YUM 저장소 명령을 현재 배포판에 그대로 적용해도 되는가?</li>
+<li><code>skip-grant-tables</code>가 보안상 위험한 이유는?</li>
+<li>운영 설치 전에 무엇을 백업/확인해야 하는가?</li>
+<li>애플리케이션이 root 계정을 사용해야 하는가?</li>
+</ol>
+<p><strong>정답:</strong> 1) 아니다. 클라이언트 실행 파일 버전만 알 수 있다. 2) 아니다. OS/DB 버전 지원과 공식 문서를 확인한다. 3) 서버의 권한 검사를 우회해 승인되지 않은 접근을 허용할 수 있다. 4) DB 데이터와 설정, 복구 방법, 패키지 제거 범위 및 중단 계획을 확인한다. 5) 아니다. 업무에 필요한 권한만 가진 전용 계정을 쓴다.</p>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mysqld</code></td>
+<td>MySQL 서버 프로세스</td>
+</tr>
+<tr>
+<td>MySQL client</td>
+<td>DB 서버에 접속해 SQL을 실행하는 클라이언트 프로그램</td>
+</tr>
+<tr>
+<td>Package repository</td>
+<td>배포판/공급자가 설치 패키지를 제공하고 업데이트하는 저장소</td>
+</tr>
+<tr>
+<td>systemd</td>
+<td>Linux 서비스의 시작/중지/상태를 관리하는 시스템 관리자</td>
+</tr>
+<tr>
+<td>Character set / collation</td>
+<td>문자 표현 체계 / 문자열 비교·정렬 규칙</td>
+</tr>
+<tr>
+<td><code>utf8mb4</code></td>
+<td>MySQL에서 전체 Unicode 범위를 다루기 위한 대표 문자셋</td>
+</tr>
+<tr>
+<td><code>skip-grant-tables</code></td>
+<td>계정 권한/인증 검사를 비활성화하는 서버 설정으로, 복구 상황 외 노출 금지</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-확인-범위">원문 출처와 확인 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/143220272">MySQL #0 — Linux에 MySQL 설치 및 일반 로그인 문제 (ID 143220272)</a> — 본문 전체 확인.</li>
+</ul>
+<p>이 글은 원문에서 확인한 서버·클라이언트·서비스 구분과 설치 문제를 교육용으로 재구성했다. 원문에 포함된 CentOS 7/YUM 고정 절차, 약한 비밀번호, <code>skip-grant-tables</code> 및 인증 정책 약화 방법은 따라 하지 않도록 별도로 경고했다. 최신 설치 단계는 대상 배포판과 MySQL 버전에 맞는 공식 문서에서 확인한다.</p>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../openevolve-visualizer/">← 이전 글<span>OpenEvolve 시각화 도구: 데이터 로딩부터 프로그램 상세 조사까지</span></a><a href="../cpp-async-future/">다음 글 →<span>C++ 비동기 결과 전달: future, async, packaged_task, promise</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-mysql은-서버와-클라이언트로-나뉜다">1. MySQL은 서버와 클라이언트로 나뉜다</a><a href="#2-버전-배포판을-먼저-확정하기">2. 버전·배포판을 먼저 확정하기</a><a href="#3-계정-문제를-안전하게-해결하기">3. 계정 문제를 안전하게 해결하기</a><a href="#4-문자셋-스토리지-기본값">4. 문자셋·스토리지 기본값</a><a href="#실습-설치-실패-원인-분류">실습: 설치 실패 원인 분류</a><a href="#연습-문제와-정답">연습 문제와 정답</a><a href="#용어집">용어집</a><a href="#원문-출처와-확인-범위">원문 출처와 확인 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

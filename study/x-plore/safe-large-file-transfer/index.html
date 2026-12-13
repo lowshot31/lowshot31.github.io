@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가상 머신으로 대용량 파일을 옮길 때 네트워크 경계를 확인하기 | X-Plore 학습실</title><meta name="description" content="Everything 임시 HTTP 서버 사례에서 주소 지정·인증·방화벽·전송 검증을 학습한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/safe-large-file-transfer/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 비판적 학습 교재</p><h1>가상 머신으로 대용량 파일을 옮길 때 네트워크 경계를 확인하기</h1><p>Everything 임시 HTTP 서버 사례에서 주소 지정·인증·방화벽·전송 검증을 학습한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>원문은 Xshell 업로드 크기 제한을 피해 Windows 호스트의 Everything HTTP 기능을 켜고, VM에서 <code>wget</code>으로 가져오는 절차를 보여 준다. 핵심 개념은 “호스트가 임시 파일 서버 역할을 하고 VM이 HTTP 클라이언트로 내려받는다”는 것이다. 하지만 HTTP는 암호화되지 않으며, 서버를 잘못 노출하면 로컬 파일 검색 결과가 네트워크에 열릴 수 있다.</p>
+<h2 id="1-송신자와-수신자를-구분한다">1. 송신자와 수신자를 구분한다</h2><p>네트워크 경로는 Windows 호스트 → VM으로 간다. 호스트에서 VM과 통신되는 가상 NIC 주소를 식별하고, VM에서 그 주소와 포트로 연결한다. 물리 이더넷 IP를 잘못 선택하면 VM에서 접근할 수 없거나 다른 네트워크 인터페이스로 서비스가 노출될 수 있다.</p>
+<h2 id="2-임시-서버를-안전하게-제한한다">2. 임시 서버를 안전하게 제한한다</h2><p>실무 예로 호스트의 전송 전용 디렉터리에 필요한 파일만 복사하고, 그 디렉터리만 읽을 수 있는 계정에 SFTP 접근을 허용한다. 전송 경로는 승인된 가상 네트워크로 제한하고, 자격 증명을 URL·셸 기록·로그에 넣지 않는다. 전송 뒤 임시 접근과 복사본을 정리한다.</p>
+<p>Everything HTTP 방식은 격리된 네트워크에서 공개해도 되는 테스트 파일로만 실습한다. VM에서 대상 파일을 내려받을 수 있는지, 다른 파일 이름과 내용을 조회할 수 없는지 각각 확인한다. 검색 범위를 제한할 수 없다면 이 실습에는 전송 전용 디렉터리를 제공하는 도구를 사용한다.</p>
+<p>5GB 파일을 전송할 때는 파일 크기와 해시를 전송 전후에 확인한다. 다운로드가 성공했다는 <code>200 OK</code>만으로 데이터가 완전하다고 판단하지 않는다. 원문은 401 응답 뒤 재시도 성공을 보여 주지만, 인증 정보를 명령행에 넣는 예시는 셸 이력과 프로세스 목록 노출 위험이 있어 그대로 쓰지 않는다.</p>
+<h2 id="연습-문제">연습 문제</h2><ol>
+<li>원문의 호스트 HTTP 서버 방식에서 VM이 연결할 주소는 어느 장치의 주소인가?</li>
+<li>파일 전송 완료 후 반드시 수행할 정리 하나와 무결성 확인 하나를 제시하라.</li>
+<li>같은 로컬 네트워크에 비밀번호를 설정하면 HTTP 전송이 암호화되는가?</li>
+</ol>
+<h3 id="정답">정답</h3><ol>
+<li>VM과 통신 가능한 Windows 호스트 가상 NIC의 주소다.</li>
+<li>HTTP 서버를 끄고, SHA-256 등 파일 해시를 송수신 측에서 비교한다.</li>
+<li>아니다. HTTP는 암호화하지 않으므로 자격 증명과 내용이 노출될 수 있다. 신뢰 경계·방화벽·암호화 전송을 고려한다.</li>
+</ol>
+<h2 id="용어집">용어집</h2><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>가상 NIC</td>
+<td>VM 또는 호스트의 가상 네트워크 인터페이스</td>
+</tr>
+<tr>
+<td>HTTP 서버</td>
+<td>요청을 받고 파일·응답을 전송하는 웹 서비스</td>
+</tr>
+<tr>
+<td>해시</td>
+<td>데이터의 무결성 비교에 사용하는 고정 길이 요약값</td>
+</tr>
+<tr>
+<td>SFTP</td>
+<td>SSH 연결을 이용해 파일을 암호화해 전송하는 프로토콜</td>
+</tr>
+</tbody></table>
+<h2 id="원문-출처와-범위">원문 출처와 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/145096711">Everything HTTP 서버로 대용량 파일을 VM에 전송 (ID 145096711)</a> — 설정과 <code>wget</code> 전송 본문을 읽었다. 자격 증명 노출과 평문 HTTP 위험을 반영해 절차를 수정했다.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../linux-disk-and-boot-safety/">← 이전 글<span>Linux 디스크 진단과 부팅 복구를 안전하게 계획하기</span></a><a href="../linux-perf-profiling/">다음 글 →<span>perf로 Linux 성능 병목을 측정하는 입문</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-송신자와-수신자를-구분한다">1. 송신자와 수신자를 구분한다</a><a href="#2-임시-서버를-안전하게-제한한다">2. 임시 서버를 안전하게 제한한다</a><a href="#연습-문제">연습 문제</a><a href="#용어집">용어집</a><a href="#원문-출처와-범위">원문 출처와 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

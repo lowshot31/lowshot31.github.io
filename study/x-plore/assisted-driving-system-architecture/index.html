@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자율주행 보조 시스템의 계층과 안전 감독 | X-Plore 학습실</title><meta name="description" content="UI 상태, 운전자 모니터링, 상태 결정, 계획, 제어, 차량 인터페이스의 경계를 안전 관점에서 지도화한다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/assisted-driving-system-architecture/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 안전 아키텍처 교재</p><h1>자율주행 보조 시스템의 계층과 안전 감독</h1><p>UI 상태, 운전자 모니터링, 상태 결정, 계획, 제어, 차량 인터페이스의 경계를 안전 관점에서 지도화한다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>sunnypilot 관련 원문 여섯 편에서 소개한 구성의 역할을 정리한다. 이 글은 원문에 등장한 이름을 사용하며, 현재 릴리스의 데몬 목록이나 정확한 리비전은 대조하지 않았다. 아래 설명의 단위는 관측, 상태 감독, 예측, 계획, 실행의 책임 경계다.</p>
+<h2 id="학습-목표">학습 목표</h2><ul>
+<li>UIState, selfdrived, dmonitoringd, planner, controls, CarInterface의 책임 경계를 설명한다.</li>
+<li>센서 관측·상태 판단·계획·실행 단계가 다른 신뢰도를 가짐을 안다.</li>
+<li>운전자 인수와 비활성화 상태가 필요한 이유를 말한다.</li>
+<li>시스템 리뷰에서 관찰·경고·제어 권한을 분리한다.</li>
+</ul>
+<h2 id="1-정보와-결정-흐름">1. 정보와 결정 흐름</h2><ul>
+<li><strong>UIState</strong>: 다른 daemon 메시지를 모아 UI가 표시할 일관된 상태를 제공한다.</li>
+<li><strong>dmonitoringd</strong>: 운전자 카메라 추정을 바탕으로 주의 저하를 감지하고 경고 상태를 전달한다. 영상 추정치 자체가 운전자의 상태를 완벽하게 측정하지는 않는다.</li>
+<li><strong>selfdrived</strong>: 차량·모델·운전자 상태 이벤트를 종합해 활성/비활성/경고 상태를 결정한다.</li>
+<li><strong>modeld</strong>: 센서 입력에서 모델 예측을 만든다.</li>
+<li><strong>LongitudinalPlanner</strong>: 모델 예측과 현재 상태를 받아 종방향 목표를 계획한다.</li>
+<li><strong>controlsd</strong>: 허용된 계획을 실행 가능한 제어 신호로 변환하는 계층이다.</li>
+<li><strong>CarInterface/Panda</strong>: 공통 상태/제어 추상과 차량 통신 경계 사이를 연결한다.</li>
+</ul>
+<p>핵심은 데이터를 한 방향으로 섞지 않는 것이다. 관측 메시지, 위험 상태, 계획 결과, 실행 명령에 각각 timestamp·신선도·유효성·출처가 있어야 한다. UI가 표시한 “활성” 상태는 안전한 동작의 증거가 아니라 내부 상태값이다.</p>
+<h2 id="2-상태-머신과-감독-계층">2. 상태 머신과 감독 계층</h2><p>상태 머신은 비활성, 준비, 활성, 운전자 override, 제한된 비활성화, 즉시 비활성화 같은 상태를 명시하고, 사건에 따라 전이한다. 운전자 모니터링 경고, 센서 오류, 차량 통신 지연처럼 입력이 불확실해지는 상황은 실패 정책을 유발해야 한다. 시스템이 허용 조건을 확인하지 못하면 제어 권한을 유지하는 쪽으로 추측하지 않는다.</p>
+<p>기획·구현 리뷰에서는 다음을 문서화한다.</p>
+<ol>
+<li>각 입력의 출처, 신선도, 유효 범위와 고장 탐지 방법</li>
+<li>어떤 상태에서 어떤 권한이 허용되는지</li>
+<li>경고·운전자 인수·비활성화가 순서대로 발생하는 기준</li>
+<li>메시지 손실·재시작·센서 오류 때의 안전 상태</li>
+<li>실제 차량 시험 전의 시뮬레이션·HIL·안전 사례 검증</li>
+</ol>
+<h2 id="3-운전자-모니터링은-보조-신호다">3. 운전자 모니터링은 보조 신호다</h2><p>dmonitoringd는 카메라와 모델 추정을 바탕으로 attention score 및 경고 이벤트를 게시한다. 점수는 근사이며 빛·가림·얼굴 차이의 영향을 받는다. 원문은 시스템이 운전자 주의에 의존하고, 분산이 감지되면 경고 또는 제어 해제가 있을 수 있다고 설명한다. 사용자 통지와 개인정보 보존, false positive/negative에 대한 인간 검토가 필요하다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>운전자 카메라 메시지가 오래됐거나 vehicle state와 timestamp가 맞지 않는다. 계획/제어 계층이 어떻게 해야 하는가?</p>
+<p><strong>답:</strong> 신선도와 일관성을 검사해 입력을 유효하다고 가정하지 않는다. 정의된 안전 상태 전이·경고·인수 요청을 수행하고 원인을 기록하며, 재연결 후에도 승인된 조건을 다시 확인한다. 실제 기준은 검증된 차량 안전 사양에서 가져온다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>UIState</strong>: UI에 필요한 공유 표시 상태.</li>
+<li><strong>supervisory state machine</strong>: 이벤트를 종합해 전체 시스템 허용 상태를 정하는 감독 상태 머신.</li>
+<li><strong>planner</strong>: 미래 목표 상태/경로를 산출하는 계획 구성 요소.</li>
+<li><strong>control daemon</strong>: 유효한 계획을 시스템 제어 계층에 전달하는 프로세스.</li>
+<li><strong>freshness</strong>: 메시지가 현재 판단에 사용할 만큼 최신인지 여부.</li>
+<li><strong>운전자 override</strong>: 운전자가 직접 조작해 해당 제어에서 운전자 입력이 우선되는 상태. 다른 보조 기능까지 해제할지는 각각의 상태 전이 규칙에 따른다.</li>
+</ul>
+<h2 id="원문에서-확인한-범위">원문에서 확인한 범위</h2><ul>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150770535">sunnypilot UIState</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150771695">selfdrived 상태 결정과 경고</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150779829">controlsd 계층</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150851653">LongitudinalPlanner 개념</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150852959">운전자 모니터링 daemon</a></li>
+<li><a href="https://lvynote.blog.csdn.net/article/details/150927630">차량 인터페이스와 CAN 추상</a></li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../cute-dsl-gpu-kernel/">← 이전 글<span>CuTe DSL로 읽는 Python 기반 GPU 커널</span></a><a href="../priority-queue-streaming-topk/">다음 글 →<span>우선순위 큐로 푸는 Top-K와 실시간 중앙값</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#학습-목표">학습 목표</a><a href="#1-정보와-결정-흐름">1. 정보와 결정 흐름</a><a href="#2-상태-머신과-감독-계층">2. 상태 머신과 감독 계층</a><a href="#3-운전자-모니터링은-보조-신호다">3. 운전자 모니터링은 보조 신호다</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a><a href="#원문에서-확인한-범위">원문에서 확인한 범위</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

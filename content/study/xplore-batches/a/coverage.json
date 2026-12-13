@@ -1,0 +1,1998 @@
+{
+  "batch": "a",
+  "catalogRange": [
+    0,
+    199
+  ],
+  "sourceRevision": "d45d18d05ac57df4050e87bbc1f5eeeb227c27c8",
+  "checkedAt": "2026-12-07",
+  "method": "Chrome CUA rendered article page; only visible content inspected is counted",
+  "chapters": [
+    "content/study/xplore-batches/a/agent-platform-architecture-case-study.md",
+    "content/study/xplore-batches/a/ai-operating-system-and-drag-rag.md",
+    "content/study/xplore-batches/a/ai-tools-human-judgment-and-developer-learning.md",
+    "content/study/xplore-batches/a/aidlearning-android-linux-lab.md",
+    "content/study/xplore-batches/a/api-key-configuration-and-ragas-evaluation.md",
+    "content/study/xplore-batches/a/automated-video-production-services.md",
+    "content/study/xplore-batches/a/browser-audio-pipeline.md",
+    "content/study/xplore-batches/a/browseros-agent-perception-and-action.md",
+    "content/study/xplore-batches/a/browseros-provider-updates-and-build.md",
+    "content/study/xplore-batches/a/bytebytego-system-design-reading-map.md",
+    "content/study/xplore-batches/a/chat-langchain-streaming-ui.md",
+    "content/study/xplore-batches/a/coze-loop-infrastructure-layer.md",
+    "content/study/xplore-batches/a/coze-loop-request-and-observability.md",
+    "content/study/xplore-batches/a/databricks-client-side-load-balancing.md",
+    "content/study/xplore-batches/a/datadog-monocle-time-series-storage.md",
+    "content/study/xplore-batches/a/deep-live-cam-source-analysis.md",
+    "content/study/xplore-batches/a/deepresearch-agents.md",
+    "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md",
+    "content/study/xplore-batches/a/e3nn-equivariant-networks.md",
+    "content/study/xplore-batches/a/gicp-point-cloud-registration.md",
+    "content/study/xplore-batches/a/github-actions-ai-code-review.md",
+    "content/study/xplore-batches/a/glm-inference-serving-and-tools.md",
+    "content/study/xplore-batches/a/idl-to-typescript-contract-generation.md",
+    "content/study/xplore-batches/a/intrusion-detection-model-lab.md",
+    "content/study/xplore-batches/a/karatsuba-multiplication-corrected.md",
+    "content/study/xplore-batches/a/langgraph-stateful-retrieval-workflow.md",
+    "content/study/xplore-batches/a/latentsync-lipsync-pipeline.md",
+    "content/study/xplore-batches/a/learning-algorithms-with-invariants.md",
+    "content/study/xplore-batches/a/linear-algebra-and-frequency-intuition.md",
+    "content/study/xplore-batches/a/linux-syscalls-and-strace-practice.md",
+    "content/study/xplore-batches/a/liveportrait-pipeline-orchestration.md",
+    "content/study/xplore-batches/a/llm-evaluation-practice.md",
+    "content/study/xplore-batches/a/manim-scene-animation-rendering.md",
+    "content/study/xplore-batches/a/mcp-architecture-tools-and-security.md",
+    "content/study/xplore-batches/a/mlflow-gateway-tracing.md",
+    "content/study/xplore-batches/a/mlflow-reproducibility-and-release.md",
+    "content/study/xplore-batches/a/moneyprinterturbo-ui-workflow-and-state.md",
+    "content/study/xplore-batches/a/n8n-workflow-index-search-and-diagrams.md",
+    "content/study/xplore-batches/a/nano-inference.md",
+    "content/study/xplore-batches/a/nanochat-from-data-to-tokenizer.md",
+    "content/study/xplore-batches/a/network-data-structures-and-ocr.md",
+    "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+    "content/study/xplore-batches/a/oneprompt-onestory-generation-control.md",
+    "content/study/xplore-batches/a/opa-rego-policy-engine.md",
+    "content/study/xplore-batches/a/open-lovable-sandbox-and-code-pipeline.md",
+    "content/study/xplore-batches/a/open-source-learning-and-mcp-contribution.md",
+    "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+    "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+    "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+    "content/study/xplore-batches/a/perplexity-rag-search-architecture.md",
+    "content/study/xplore-batches/a/pyro-inference-svi-mcmc.md",
+    "content/study/xplore-batches/a/pyro-probabilistic-programming-foundations.md",
+    "content/study/xplore-batches/a/qlib-global-initialization.md",
+    "content/study/xplore-batches/a/qlib-model-fit-and-predict.md",
+    "content/study/xplore-batches/a/rag-document-to-answer-pipeline.md",
+    "content/study/xplore-batches/a/reinforcement-learning-introduction.md",
+    "content/study/xplore-batches/a/restgpt-agent-and-restbench.md",
+    "content/study/xplore-batches/a/rstar-search-tree.md",
+    "content/study/xplore-batches/a/sam2-hiera-fpn-image-encoder.md",
+    "content/study/xplore-batches/a/sunnypilot-modeld-dataflow.md",
+    "content/study/xplore-batches/a/swarm-agents-tools-and-control-flow.md",
+    "content/study/xplore-batches/a/systems-interview-notes-and-corrections.md",
+    "content/study/xplore-batches/a/terence-tao-ai-proof-and-mathematical-practice.md",
+    "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+    "content/study/xplore-batches/a/video-generation-data-model-and-llm-integration.md",
+    "content/study/xplore-batches/a/video-llm-study-guide.md",
+    "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md",
+    "content/study/xplore-batches/a/vt-refine-dppo-training-workflow.md",
+    "content/study/xplore-batches/a/xianyu-agent-routing-and-prompting.md",
+    "content/study/xplore-batches/a/xianyu-chat-memory-and-transport.md",
+    "content/study/xplore-batches/a/awesome-nlp-curated-resource-catalog.md",
+    "content/study/xplore-batches/a/mem0-mcp-agent-message-routing.md"
+  ],
+  "counts": {
+    "read-body": 199,
+    "read-short": 1
+  },
+  "resources": [
+    {
+      "catalogIndex": 0,
+      "id": "154618233",
+      "url": "https://lvynote.blog.csdn.net/article/details/154618233",
+      "title": "[nano-vllm] LLMEngine类 | generate循环调用step | add_request",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md"
+    },
+    {
+      "catalogIndex": 1,
+      "id": "154618314",
+      "url": "https://lvynote.blog.csdn.net/article/details/154618314",
+      "title": "[nano-vllm] docs | 高性能LLM 推理引擎",
+      "status": "read-short",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "프로젝트/목차 안내만 읽음; 세부 원문은 미확인"
+    },
+    {
+      "catalogIndex": 2,
+      "id": "153975856",
+      "url": "https://lvynote.blog.csdn.net/article/details/153975856",
+      "title": "[nanoGPT] 性能与效率 | `torch.compile()` |`Flash Attention`|`混合精度训练`|`estimate_mfu`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md"
+    },
+    {
+      "catalogIndex": 3,
+      "id": "153975643",
+      "url": "https://lvynote.blog.csdn.net/article/details/153975643",
+      "title": "[nanoGPT] 文本生成 | 自回归采样 | `generate`方法",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md"
+    },
+    {
+      "catalogIndex": 4,
+      "id": "153966571",
+      "url": "https://lvynote.blog.csdn.net/article/details/153966571",
+      "title": "[nanoGPT] 检查点 | `ckpt.pt`记忆 | 预训练模型加载`from_pretrained`",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/5.md"
+    },
+    {
+      "catalogIndex": 5,
+      "id": "153930355",
+      "url": "https://lvynote.blog.csdn.net/article/details/153930355",
+      "title": "[nanoGPT] 编排训练 | `get_batch` | AdamW | `get_lr` | 分布式训练(DDP)",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/4.md"
+    },
+    {
+      "catalogIndex": 6,
+      "id": "153930252",
+      "url": "https://lvynote.blog.csdn.net/article/details/153930252",
+      "title": "[nanoGPT] configurator.py | exec() & globals()",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/3.md"
+    },
+    {
+      "catalogIndex": 7,
+      "id": "153792813",
+      "url": "https://lvynote.blog.csdn.net/article/details/153792813",
+      "title": "[nanoGPT] GPT模型架构 | `LayerNorm` | `CausalSelfAttention` |`MLP` | `Block`",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/2.md"
+    },
+    {
+      "catalogIndex": 8,
+      "id": "153792688",
+      "url": "https://lvynote.blog.csdn.net/article/details/153792688",
+      "title": "[nanoGPT] 数据预处理与分词 | BPE配合`tiktoken`",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/1.md"
+    },
+    {
+      "catalogIndex": 9,
+      "id": "153792577",
+      "url": "https://lvynote.blog.csdn.net/article/details/153792577",
+      "title": "[nanoGPT] 复现GPT-2 | 基线测试 | 训练阶段 | 性能结果",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/nano-inference.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/nano-gpt/0-1.md"
+    },
+    {
+      "catalogIndex": 10,
+      "id": "153792363",
+      "url": "https://lvynote.blog.csdn.net/article/details/153792363",
+      "title": "[nanoGPT] ChatGPT 的 LLM 的全栈实现 | 快速上手",
+      "status": "read-body",
+      "chapter": "content/study/xplore-batches/a/nanochat-from-data-to-tokenizer.md",
+      "method": "Chrome CUA re-opened; complete rendered body reviewed",
+      "note": "누락 교재 복구; 원문은 project overview와 data/tokenizer 시작 범위이며 후속 세부 학습 장은 포함되지 않음"
+    },
+    {
+      "catalogIndex": 11,
+      "id": "153415790",
+      "url": "https://lvynote.blog.csdn.net/article/details/153415790",
+      "title": "[Sora] 文本调节器 | `HFEmbedder` | T5 & CLIP",
+      "status": "read-body",
+      "method": "CSDN visible text cross-checked against same-author public Markdown chapter; full counterpart read",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "CSDN의 보이는 부분과 저자 백업에서 장 제목, 목차 순서 및 설명을 대조했다. 세부 코드와 설명은 표시된 백업을 읽었다.",
+      "original_access": "partial",
+      "backup_url": "https://github.com/lvy010/lvynote/blob/049980ebf8ccbf54554d51de6441da3882179459/note/AI/Sora/1.md"
+    },
+    {
+      "catalogIndex": 12,
+      "id": "152933233",
+      "url": "https://lvynote.blog.csdn.net/article/details/152933233",
+      "title": "[VoiceRAG] 浏览器音频处理 | `Recorder`语音捕获 | `Player`播放AI语音响应",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/browser-audio-pipeline.md"
+    },
+    {
+      "catalogIndex": 13,
+      "id": "152803684",
+      "url": "https://lvynote.blog.csdn.net/article/details/152803684",
+      "title": "[Tongyi] 强化学习(RL) & 监督微调(SFT) | 组相对策略优化（GRPO）",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 14,
+      "id": "152803453",
+      "url": "https://lvynote.blog.csdn.net/article/details/152803453",
+      "title": "[Tongyi] £ 合成数据生成流水线 | 预训练、监督微调和强化学习生成场景",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 15,
+      "id": "152803258",
+      "url": "https://lvynote.blog.csdn.net/article/details/152803258",
+      "title": "[Tongyi] 评估数据接口 | JSONL | 文件解析",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 16,
+      "id": "152803011",
+      "url": "https://lvynote.blog.csdn.net/article/details/152803011",
+      "title": "[Tongyi] 推理执行模式 | ReAct与Heavy",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 17,
+      "id": "152802719",
+      "url": "https://lvynote.blog.csdn.net/article/details/152802719",
+      "title": "[Tongyi] 工具集成 | run_react_infer",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 18,
+      "id": "151903113",
+      "url": "https://lvynote.blog.csdn.net/article/details/151903113",
+      "title": "[Tongyi] 智能代理搜索范式 | 决策-＞行动-＞观察(循环迭代)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 19,
+      "id": "151903007",
+      "url": "https://lvynote.blog.csdn.net/article/details/151903007",
+      "title": "[Tongyi] DeepResearch Model | MODEL_PATH",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 20,
+      "id": "151424796",
+      "url": "https://lvynote.blog.csdn.net/article/details/151424796",
+      "title": "[rStar] 解决方案节点 | `BaseNode` | `MCTSNode`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/rstar-search-tree.md"
+    },
+    {
+      "catalogIndex": 21,
+      "id": "151419002",
+      "url": "https://lvynote.blog.csdn.net/article/details/151419002",
+      "title": "[rStar] 策略与奖励大语言模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/rstar-search-tree.md"
+    },
+    {
+      "catalogIndex": 22,
+      "id": "151408662",
+      "url": "https://lvynote.blog.csdn.net/article/details/151408662",
+      "title": "[rStar] 搜索代理(MCTS/束搜索)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/rstar-search-tree.md"
+    },
+    {
+      "catalogIndex": 23,
+      "id": "151406090",
+      "url": "https://lvynote.blog.csdn.net/article/details/151406090",
+      "title": "[rStar] docs | 求解协调器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/rstar-search-tree.md"
+    },
+    {
+      "catalogIndex": 24,
+      "id": "151369735",
+      "url": "https://lvynote.blog.csdn.net/article/details/151369735",
+      "title": "[网络入侵AI检测] 模型性能评估与报告",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 25,
+      "id": "151366910",
+      "url": "https://lvynote.blog.csdn.net/article/details/151366910",
+      "title": "[网络入侵AI检测] 模型训练生命周期（Keras）",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 26,
+      "id": "151366243",
+      "url": "https://lvynote.blog.csdn.net/article/details/151366243",
+      "title": "[网络入侵AI检测] CNN-LSTM混合模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 27,
+      "id": "151365006",
+      "url": "https://lvynote.blog.csdn.net/article/details/151365006",
+      "title": "[网络入侵AI检测] 循环神经网络（RNN）模型（LSTM/GRU/SimpleRNN）",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 28,
+      "id": "151331933",
+      "url": "https://lvynote.blog.csdn.net/article/details/151331933",
+      "title": "[网络入侵AI检测] 纯卷积神经网络（CNN）模型 | CNN处理数据",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 29,
+      "id": "151327415",
+      "url": "https://lvynote.blog.csdn.net/article/details/151327415",
+      "title": "[网络入侵AI检测] 深度前馈神经网络（DNN）模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 30,
+      "id": "151324134",
+      "url": "https://lvynote.blog.csdn.net/article/details/151324134",
+      "title": "[网络入侵AI检测] 经典机器学习模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 31,
+      "id": "151323753",
+      "url": "https://lvynote.blog.csdn.net/article/details/151323753",
+      "title": "[网络入侵AI检测] 数据加载与预处理 | CSV文件",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 32,
+      "id": "150987396",
+      "url": "https://lvynote.blog.csdn.net/article/details/150987396",
+      "title": "[awesome-nlp] docs | 精选NLP资源 | 分类",
+      "status": "read-body",
+      "method": "Public rendered CSDN article read in the browser",
+      "note": "해당 URL에서 제공하는 1~3장 본문 전체를 읽었다. 별도 Markdown 링크인 4~6장을 이 URL의 본문으로 집계하지 않는다.",
+      "chapter": "content/study/xplore-batches/a/awesome-nlp-curated-resource-catalog.md"
+    },
+    {
+      "catalogIndex": 33,
+      "id": "150931813",
+      "url": "https://lvynote.blog.csdn.net/article/details/150931813",
+      "title": "[Sync_ai_vid] 数据处理流水线 | 配置管理系统",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/latentsync-lipsync-pipeline.md"
+    },
+    {
+      "catalogIndex": 34,
+      "id": "150929802",
+      "url": "https://lvynote.blog.csdn.net/article/details/150929802",
+      "title": "[Sync_ai_vid] 唇形同步评判器 | 图像与视频处理器 | GPU测试",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/latentsync-lipsync-pipeline.md"
+    },
+    {
+      "catalogIndex": 35,
+      "id": "150925953",
+      "url": "https://lvynote.blog.csdn.net/article/details/150925953",
+      "title": "[Sync_ai_vid] UNet模型 | 音频特征提取器(Whisper)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/latentsync-lipsync-pipeline.md"
+    },
+    {
+      "catalogIndex": 36,
+      "id": "150870809",
+      "url": "https://lvynote.blog.csdn.net/article/details/150870809",
+      "title": "[Sync_ai_vid] 唇形同步推理流程 | Whisper架构",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/latentsync-lipsync-pipeline.md"
+    },
+    {
+      "catalogIndex": 37,
+      "id": "150701587",
+      "url": "https://lvynote.blog.csdn.net/article/details/150701587",
+      "title": "[e3nn] 等变神经网络 | 线性层o3.Linear | 非线性nn.Gate",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/e3nn-equivariant-networks.md"
+    },
+    {
+      "catalogIndex": 38,
+      "id": "150650502",
+      "url": "https://lvynote.blog.csdn.net/article/details/150650502",
+      "title": "[e3nn] 模型部署 | TorchScript JIT | `@compile_mode`装饰器 | Cython",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/e3nn-equivariant-networks.md"
+    },
+    {
+      "catalogIndex": 39,
+      "id": "150649810",
+      "url": "https://lvynote.blog.csdn.net/article/details/150649810",
+      "title": "[e3nn] 归一化 | BatchNorm & normalize2mom",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/e3nn-equivariant-networks.md"
+    },
+    {
+      "catalogIndex": 40,
+      "id": "150646327",
+      "url": "https://lvynote.blog.csdn.net/article/details/150646327",
+      "title": "[Vid-LLM] 数据集 | 基准测试",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/video-llm-study-guide.md"
+    },
+    {
+      "catalogIndex": 41,
+      "id": "150645892",
+      "url": "https://lvynote.blog.csdn.net/article/details/150645892",
+      "title": "[Vid-LLM] 功能分类体系 | 视频如何被“观看“ | LLM的主要作用",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/video-llm-study-guide.md"
+    },
+    {
+      "catalogIndex": 42,
+      "id": "150645025",
+      "url": "https://lvynote.blog.csdn.net/article/details/150645025",
+      "title": "[Vid-LLM] 创建和训练Vid-LLMs的各种方法体系",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/video-llm-study-guide.md"
+    },
+    {
+      "catalogIndex": 43,
+      "id": "150642080",
+      "url": "https://lvynote.blog.csdn.net/article/details/150642080",
+      "title": "[Vid-LLM] docs | 视频理解任务",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/video-llm-study-guide.md"
+    },
+    {
+      "catalogIndex": 44,
+      "id": "149223283",
+      "url": "https://lvynote.blog.csdn.net/article/details/149223283",
+      "title": "[GICP点云配准] 配准结果解析 | PCL接口集成 | 扩展方案",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/gicp-point-cloud-registration.md"
+    },
+    {
+      "catalogIndex": 45,
+      "id": "149232614",
+      "url": "https://lvynote.blog.csdn.net/article/details/149232614",
+      "title": "[GICP] 点云预处理 | 近似最近邻搜索结构(ANN) | KdTree构建 & 体素地图实时管理",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/gicp-point-cloud-registration.md"
+    },
+    {
+      "catalogIndex": 46,
+      "id": "149233095",
+      "url": "https://lvynote.blog.csdn.net/article/details/149233095",
+      "title": "[GICP] 配准因子 | 特性系统(Traits) | inline内联函数",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/gicp-point-cloud-registration.md"
+    },
+    {
+      "catalogIndex": 47,
+      "id": "150641776",
+      "url": "https://lvynote.blog.csdn.net/article/details/150641776",
+      "title": "[e3nn] 球谐函数 | 张量积",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/e3nn-equivariant-networks.md"
+    },
+    {
+      "catalogIndex": 48,
+      "id": "150617935",
+      "url": "https://lvynote.blog.csdn.net/article/details/150617935",
+      "title": "[e3nn] docs | 不可约表示(Irreps)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/e3nn-equivariant-networks.md"
+    },
+    {
+      "catalogIndex": 49,
+      "id": "149388429",
+      "url": "https://lvynote.blog.csdn.net/article/details/149388429",
+      "title": "[AI-video] 数据模型与架构 | LLM集成",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/video-generation-data-model-and-llm-integration.md"
+    },
+    {
+      "catalogIndex": 50,
+      "id": "150066712",
+      "url": "https://lvynote.blog.csdn.net/article/details/150066712",
+      "title": "[LLM 应用评估] 改进AI应用 | LLMs & Embeddings | Langchain 封装器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/llm-evaluation-practice.md"
+    },
+    {
+      "catalogIndex": 51,
+      "id": "150429903",
+      "url": "https://lvynote.blog.csdn.net/article/details/150429903",
+      "title": "[Chat-LangChain] 会话图(LangGraph) | 大语言模型(LLM)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/langgraph-stateful-retrieval-workflow.md"
+    },
+    {
+      "catalogIndex": 52,
+      "id": "150071255",
+      "url": "https://lvynote.blog.csdn.net/article/details/150071255",
+      "title": "[LLM 应用评估] 提示词四大要素 | 评估样本_单次交互快照 | 数据集 | Hugging Face集成",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/llm-evaluation-practice.md"
+    },
+    {
+      "catalogIndex": 53,
+      "id": "150071908",
+      "url": "https://lvynote.blog.csdn.net/article/details/150071908",
+      "title": "[LLM 应用评估] 评估指标 | 评估协调器 | 测试集生成组件",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/llm-evaluation-practice.md"
+    },
+    {
+      "catalogIndex": 54,
+      "id": "149359284",
+      "url": "https://lvynote.blog.csdn.net/article/details/149359284",
+      "title": "[BrowserOS] LLM供应商集成 | 更新系统 | Sparkle框架 | 自动化构建系统 | Generate Ninja",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/browseros-provider-updates-and-build.md"
+    },
+    {
+      "catalogIndex": 55,
+      "id": "150469687",
+      "url": "https://lvynote.blog.csdn.net/article/details/150469687",
+      "title": "[GLM-4.5] LLM推理服务器(SGLang/vLLM) | 工具与推理解析器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/glm-inference-serving-and-tools.md"
+    },
+    {
+      "catalogIndex": 56,
+      "id": "154849123",
+      "url": "https://lvynote.blog.csdn.net/article/details/154849123",
+      "title": "[Column] How Databricks Implemented Intelligent K8s Load Balancing",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/databricks-client-side-load-balancing.md"
+    },
+    {
+      "catalogIndex": 57,
+      "id": "154801072",
+      "url": "https://lvynote.blog.csdn.net/article/details/154801072",
+      "title": "[Column] 构建十亿/s级DB | 索引DB&RTDB | Kafka 为中心 | Rust 构建引擎",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/datadog-monocle-time-series-storage.md"
+    },
+    {
+      "catalogIndex": 58,
+      "id": "154744302",
+      "url": "https://lvynote.blog.csdn.net/article/details/154744302",
+      "title": "[Column] Perplexity 如何构建 AI 版 Google | 模型无关架构 | Vespa AI检索",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/perplexity-rag-search-architecture.md"
+    },
+    {
+      "catalogIndex": 59,
+      "id": "154728542",
+      "url": "https://lvynote.blog.csdn.net/article/details/154728542",
+      "title": "[Column#187] 10data_struct | IP速查表 | 协议&TCP&UDP | DeepSeek-OCR",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/network-data-structures-and-ocr.md"
+    },
+    {
+      "catalogIndex": 60,
+      "id": "148032902",
+      "url": "https://lvynote.blog.csdn.net/article/details/148032902",
+      "title": "[system-design] ByteByteGo_Note Summary",
+      "status": "read-body",
+      "method": "Public rendered CSDN article read in the browser",
+      "chapter": "content/study/xplore-batches/a/bytebytego-system-design-reading-map.md",
+      "note": "렌더링된 본문 전체를 4구간으로 읽었다. 마지막 라이브 스트리밍 사례와 저작권 표기까지 확인했다."
+    },
+    {
+      "catalogIndex": 61,
+      "id": "153530965",
+      "url": "https://lvynote.blog.csdn.net/article/details/153530965",
+      "title": "[MLflow] CI/CD | 测试&自动格式化工作流 | Ruff格式化器 | 预提交钩子配置",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/mlflow-reproducibility-and-release.md"
+    },
+    {
+      "catalogIndex": 62,
+      "id": "148949447",
+      "url": "https://lvynote.blog.csdn.net/article/details/148949447",
+      "title": "[mcp-servers] 开发框架 | 工具组件 | 如何提交pr",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-source-learning-and-mcp-contribution.md",
+      "note": "본문의 시작부터 저작권 표기까지 확인; 검증 불가 수치와 오래된 CI 예시를 교재에서 출처 주장으로 구분"
+    },
+    {
+      "catalogIndex": 63,
+      "id": "148825887",
+      "url": "https://lvynote.blog.csdn.net/article/details/148825887",
+      "title": "[project-based-learning] 开源贡献指南 | 自动化链接验证 | Issue模板规范",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-source-learning-and-mcp-contribution.md",
+      "note": "본문의 시작부터 저작권 표기까지 확인; 검증 불가 수치와 오래된 CI 예시를 교재에서 출처 주장으로 구분"
+    },
+    {
+      "catalogIndex": 64,
+      "id": "148825260",
+      "url": "https://lvynote.blog.csdn.net/article/details/148825260",
+      "title": "[project-based-learning] docs | 教程列表 | 格式规范 | 锚点分类体系",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-source-learning-and-mcp-contribution.md",
+      "note": "본문의 시작부터 저작권 표기까지 확인; 검증 불가 수치와 오래된 CI 예시를 교재에서 출처 주장으로 구분"
+    },
+    {
+      "catalogIndex": 65,
+      "id": "155139602",
+      "url": "https://lvynote.blog.csdn.net/article/details/155139602",
+      "title": "[Manim] CameraFrame(Mobject) | 渲染与交互loop | ShaderWrapper",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/manim-scene-animation-rendering.md"
+    },
+    {
+      "catalogIndex": 66,
+      "id": "155139528",
+      "url": "https://lvynote.blog.csdn.net/article/details/155139528",
+      "title": "[Manim] 动画系统play(Animation) | config",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/manim-scene-animation-rendering.md"
+    },
+    {
+      "catalogIndex": 67,
+      "id": "155139495",
+      "url": "https://lvynote.blog.csdn.net/article/details/155139495",
+      "title": "[Manim] 数学对象(Mobject) | 场景系统Scene",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/manim-scene-animation-rendering.md"
+    },
+    {
+      "catalogIndex": 68,
+      "id": "155139422",
+      "url": "https://lvynote.blog.csdn.net/article/details/155139422",
+      "title": "[Manim] 数学动画引擎 | Quick Start | Example",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/manim-scene-animation-rendering.md"
+    },
+    {
+      "catalogIndex": 69,
+      "id": "154122830",
+      "url": "https://lvynote.blog.csdn.net/article/details/154122830",
+      "title": "mem0-mcp构建多智能体",
+      "status": "read-body",
+      "method": "CSDN article rendered in the browser; sections 1–5 and end of the body inspected",
+      "note": "설계 예시와 의사코드를 읽었다. 실제 Mem0 구현 사양이나 측정 결과는 본문에 없다.",
+      "chapter": "content/study/xplore-batches/a/mem0-mcp-agent-message-routing.md"
+    },
+    {
+      "catalogIndex": 70,
+      "id": "152950359",
+      "url": "https://lvynote.blog.csdn.net/article/details/152950359",
+      "title": "AI操作系统 | LLMs &RAG &DRAG",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/ai-operating-system-and-drag-rag.md"
+    },
+    {
+      "catalogIndex": 71,
+      "id": "151226802",
+      "url": "https://lvynote.blog.csdn.net/article/details/151226802",
+      "title": "TPU|DHH访谈|AI与开发",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/ai-tools-human-judgment-and-developer-learning.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 72,
+      "id": "150469083",
+      "url": "https://lvynote.blog.csdn.net/article/details/150469083",
+      "title": "[GLM-4.5] GLM-4.5模型 | Claude Code服务集成",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/glm-inference-serving-and-tools.md"
+    },
+    {
+      "catalogIndex": 73,
+      "id": "150110731",
+      "url": "https://lvynote.blog.csdn.net/article/details/150110731",
+      "title": "如何免费配置各类AI API_Key?(附接入后测试)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/api-key-configuration-and-ragas-evaluation.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 74,
+      "id": "149723726",
+      "url": "https://lvynote.blog.csdn.net/article/details/149723726",
+      "title": "ai|大数乘法__youtube",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/karatsuba-multiplication-corrected.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 75,
+      "id": "148170973",
+      "url": "https://lvynote.blog.csdn.net/article/details/148170973",
+      "title": "questions and answers_1",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/systems-interview-notes-and-corrections.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 76,
+      "id": "146391313",
+      "url": "https://lvynote.blog.csdn.net/article/details/146391313",
+      "title": "[AI] 回看2017 年塞巴斯蒂安·斯伦演讲 | 作为工具的AI：信任与责任关系",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/ai-tools-human-judgment-and-developer-learning.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 77,
+      "id": "146267488",
+      "url": "https://lvynote.blog.csdn.net/article/details/146267488",
+      "title": "[AI Q&A] strace | 探索 a.out",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/linux-syscalls-and-strace-practice.md",
+      "note": "본문을 읽고 한국어 교재로 재구성; 원문 주장·기술 오류·시점 의존성은 문서에 구분"
+    },
+    {
+      "catalogIndex": 78,
+      "id": "147230234",
+      "url": "https://lvynote.blog.csdn.net/article/details/147230234",
+      "title": "[reinforcement learning] 是什么 | 应用场景 | Andrew Barto and Richard Sutton",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/reinforcement-learning-introduction.md"
+    },
+    {
+      "catalogIndex": 79,
+      "id": "149329646",
+      "url": "https://lvynote.blog.csdn.net/article/details/149329646",
+      "title": "[Alex Kladov] Learning to Code blog",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/learning-algorithms-with-invariants.md"
+    },
+    {
+      "catalogIndex": 80,
+      "id": "149263748",
+      "url": "https://lvynote.blog.csdn.net/article/details/149263748",
+      "title": "线性代数 | 矩阵 | 时域频域傅里叶变换",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/linear-algebra-and-frequency-intuition.md"
+    },
+    {
+      "catalogIndex": 81,
+      "id": "149138177",
+      "url": "https://lvynote.blog.csdn.net/article/details/149138177",
+      "title": "[Terence Tao访谈] AlphaProof系统 | AI嗅觉 | 研究生学习 | 庞加莱猜想(高维) | 复杂问题简单化",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/terence-tao-ai-proof-and-mathematical-practice.md"
+    },
+    {
+      "catalogIndex": 82,
+      "id": "149124044",
+      "url": "https://lvynote.blog.csdn.net/article/details/149124044",
+      "title": "[Terence Tao访谈] 无限 | 关注模型 | 矢量场 | 策略性“作弊” | Lean",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/terence-tao-ai-proof-and-mathematical-practice.md"
+    },
+    {
+      "catalogIndex": 83,
+      "id": "148978470",
+      "url": "https://lvynote.blog.csdn.net/article/details/148978470",
+      "title": "[Andrej Karpathy_2] vibe coding | 大型语言模型的1960年代 | 自主性滑块",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/ai-operating-system-and-drag-rag.md"
+    },
+    {
+      "catalogIndex": 84,
+      "id": "148926956",
+      "url": "https://lvynote.blog.csdn.net/article/details/148926956",
+      "title": "[Andrej Karpathy] 大型语言模型作为新型操作系统",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page; complete body and CC BY-SA 4.0 notice reviewed",
+      "chapter": "content/study/xplore-batches/a/ai-operating-system-and-drag-rag.md"
+    },
+    {
+      "catalogIndex": 85,
+      "id": "148868238",
+      "url": "https://lvynote.blog.csdn.net/article/details/148868238",
+      "title": "[Terence Tao访谈] 概述 | 10%的问题 | 制造爆炸 | 生命游戏是一个离散方程",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/terence-tao-ai-proof-and-mathematical-practice.md"
+    },
+    {
+      "catalogIndex": 86,
+      "id": "154363412",
+      "url": "https://lvynote.blog.csdn.net/article/details/154363412",
+      "title": "[手机AI开发sdk] 安卓上的Linux环境",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/aidlearning-android-linux-lab.md"
+    },
+    {
+      "catalogIndex": 87,
+      "id": "154362773",
+      "url": "https://lvynote.blog.csdn.net/article/details/154362773",
+      "title": "[手机AI开发sdk] Aid_code IDE | PC浏览器同步访问",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/aidlearning-android-linux-lab.md"
+    },
+    {
+      "catalogIndex": 88,
+      "id": "154360467",
+      "url": "https://lvynote.blog.csdn.net/article/details/154360467",
+      "title": "[手机AI开发sdk] 模型冻结&解冻.pb | `aidlite`加速AI模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/aidlearning-android-linux-lab.md"
+    },
+    {
+      "catalogIndex": 89,
+      "id": "154360235",
+      "url": "https://lvynote.blog.csdn.net/article/details/154360235",
+      "title": "[手机AI开发sdk] docs | AidLearning平台(四合一环境)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/aidlearning-android-linux-lab.md"
+    },
+    {
+      "catalogIndex": 90,
+      "id": "154339625",
+      "url": "https://lvynote.blog.csdn.net/article/details/154339625",
+      "title": "[DeepOCR] 生成控制 | NoRepeatNGramLogitsProcessor | 配置`SamplingParams`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 91,
+      "id": "154339288",
+      "url": "https://lvynote.blog.csdn.net/article/details/154339288",
+      "title": "[DeepOCR] 视觉语言投影build_linear | `cfg.input_dim` foward `cfg.n_embed`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 92,
+      "id": "154338695",
+      "url": "https://lvynote.blog.csdn.net/article/details/154338695",
+      "title": "[DeepOCR] 视觉编码器 | SAM初级特征提取 | CLIP上下文理解 | 双编码器协同",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 93,
+      "id": "154311196",
+      "url": "https://lvynote.blog.csdn.net/article/details/154311196",
+      "title": "[DeepOCR] 图像预处理单元 | OCRProcessor | init & 核心标记化方法",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 94,
+      "id": "154309457",
+      "url": "https://lvynote.blog.csdn.net/article/details/154309457",
+      "title": "[DeepOCR] OCR主模型调度 | VLLM深度集成 | 多模态融合",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 95,
+      "id": "154306118",
+      "url": "https://lvynote.blog.csdn.net/article/details/154306118",
+      "title": "[DeepOCR] VLLM推理运行器 | eg处理单个图像全流程",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/deepseek-ocr-inference-pipeline.md"
+    },
+    {
+      "catalogIndex": 96,
+      "id": "153884417",
+      "url": "https://lvynote.blog.csdn.net/article/details/153884417",
+      "title": "[sam2图像分割] 图像编码器 | Hiera & FPN Neck",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/sam2-hiera-fpn-image-encoder.md"
+    },
+    {
+      "catalogIndex": 97,
+      "id": "153834917",
+      "url": "https://lvynote.blog.csdn.net/article/details/153834917",
+      "title": "[OP-Agent] 确定性有限自动机(DFA) | 高性能正则库`re2`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 98,
+      "id": "153834724",
+      "url": "https://lvynote.blog.csdn.net/article/details/153834724",
+      "title": "[OP-Agent] 可扩展架构 | 插件管理器plugins.go",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 99,
+      "id": "153834522",
+      "url": "https://lvynote.blog.csdn.net/article/details/153834522",
+      "title": "[OP-Agent] 内置函数(Builtins)--Rego的专属工具箱",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 100,
+      "id": "153822073",
+      "url": "https://lvynote.blog.csdn.net/article/details/153822073",
+      "title": "[OP-Agent] 存储层 | `storage.Store` | inmem&disk",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 101,
+      "id": "153822008",
+      "url": "https://lvynote.blog.csdn.net/article/details/153822008",
+      "title": "[OP-Agent] `opa run` | 交互模式(REPL) | 服务模式(HTTP API) | runtime包",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 102,
+      "id": "153821882",
+      "url": "https://lvynote.blog.csdn.net/article/details/153821882",
+      "title": "[OP-Agent] 策略编译器 | `compile`包 | cmd/build.go",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 103,
+      "id": "153821798",
+      "url": "https://lvynote.blog.csdn.net/article/details/153821798",
+      "title": "[OP-Agent] 策略包 | bundle包 | `opa build`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 104,
+      "id": "153821618",
+      "url": "https://lvynote.blog.csdn.net/article/details/153821618",
+      "title": "[OP-Agent] docs | Rego策略语言 | AST语法树",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/opa-rego-policy-engine.md"
+    },
+    {
+      "catalogIndex": 105,
+      "id": "153742017",
+      "url": "https://lvynote.blog.csdn.net/article/details/153742017",
+      "title": "[Agent可视化] [特殊字符]可观测体系 | 指标监控 | 分布式追踪 | eg慢请求诊断",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 106,
+      "id": "153741395",
+      "url": "https://lvynote.blog.csdn.net/article/details/153741395",
+      "title": "[Agent可视化] 会话管理 | Redis缓存 | PostgreSQL持久化 | 智能上下文处理",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 107,
+      "id": "153741260",
+      "url": "https://lvynote.blog.csdn.net/article/details/153741260",
+      "title": "[Agent可视化] 编排工作流(Go) | Temporal引擎 | DAG调度器 | ReAct模式实现",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 108,
+      "id": "153741077",
+      "url": "https://lvynote.blog.csdn.net/article/details/153741077",
+      "title": "[Agent可视化] 智能体核心(Rust) | WASI沙箱 | `grpc_server.rs`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 109,
+      "id": "153635370",
+      "url": "https://lvynote.blog.csdn.net/article/details/153635370",
+      "title": "[Agent可视化] 策略引擎(OPA) | Rego规则 | 多级执行模式(dry-run/enforce)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 110,
+      "id": "153634985",
+      "url": "https://lvynote.blog.csdn.net/article/details/153634985",
+      "title": "[Agent可视化] LLMService.py | LLM & Tool | 教会AI使用工具",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 111,
+      "id": "153633113",
+      "url": "https://lvynote.blog.csdn.net/article/details/153633113",
+      "title": "[Agent可视化] 配置系统 | 实现AI模型切换 | 热重载机制 | fsnotify库(go)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 112,
+      "id": "153630430",
+      "url": "https://lvynote.blog.csdn.net/article/details/153630430",
+      "title": "[Agent可视化] docs | go/rust/py混构 | Temporal编排 | WASI沙箱",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/agent-platform-architecture-case-study.md"
+    },
+    {
+      "catalogIndex": 113,
+      "id": "153530788",
+      "url": "https://lvynote.blog.csdn.net/article/details/153530788",
+      "title": "[MLflow] 部署OpenAI聊天网关 | 令牌桶算法限流 | 分布式追踪 | Trace & Span",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/mlflow-gateway-tracing.md",
+      "note": "본문 전체에 AI gateway와 Trace/Span 추적 설명이 함께 있음; 라이선스 표기는 본문 범위에서 판독하지 못함"
+    },
+    {
+      "catalogIndex": 114,
+      "id": "153530629",
+      "url": "https://lvynote.blog.csdn.net/article/details/153530629",
+      "title": "[MLflow] 环境管理 | MLflow模型 | Flavors与pyfunc",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/mlflow-reproducibility-and-release.md"
+    },
+    {
+      "catalogIndex": 115,
+      "id": "153473941",
+      "url": "https://lvynote.blog.csdn.net/article/details/153473941",
+      "title": "[MLflow] 追踪 | 运行与实验 | 创建首个MLflow实验",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/mlflow-reproducibility-and-release.md"
+    },
+    {
+      "catalogIndex": 116,
+      "id": "153207370",
+      "url": "https://lvynote.blog.csdn.net/article/details/153207370",
+      "title": "[Qlib] `Model` | `fit` & `predict`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/qlib-model-fit-and-predict.md"
+    },
+    {
+      "catalogIndex": 117,
+      "id": "152943475",
+      "url": "https://lvynote.blog.csdn.net/article/details/152943475",
+      "title": "[VoiceRAG] Azure | 使用`azd`部署应用 | Dockerfile",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md"
+    },
+    {
+      "catalogIndex": 118,
+      "id": "152933952",
+      "url": "https://lvynote.blog.csdn.net/article/details/152933952",
+      "title": "[VoiceRAG] 前端实时通信 | useRealTime钩子",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md"
+    },
+    {
+      "catalogIndex": 119,
+      "id": "152932852",
+      "url": "https://lvynote.blog.csdn.net/article/details/152932852",
+      "title": "[VoiceRAG] RTMiddleTier实时中间层 | WebSocket处理器 | 拦截",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md"
+    },
+    {
+      "catalogIndex": 120,
+      "id": "152932318",
+      "url": "https://lvynote.blog.csdn.net/article/details/152932318",
+      "title": "[VoiceRAG] RAG工具集 | attach_rag_tools | _search_tool | _report_grounding_tool",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md"
+    },
+    {
+      "catalogIndex": 121,
+      "id": "152931623",
+      "url": "https://lvynote.blog.csdn.net/article/details/152931623",
+      "title": "[VoiceRAG] 集成向量化 | Azure AI Search中建立自动化系统",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/voicerag-from-indexing-to-realtime.md"
+    },
+    {
+      "catalogIndex": 122,
+      "id": "151903368",
+      "url": "https://lvynote.blog.csdn.net/article/details/151903368",
+      "title": "[vibe code追踪] 侧边栏UI管理器 | showSidebarContent",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 123,
+      "id": "151903290",
+      "url": "https://lvynote.blog.csdn.net/article/details/151903290",
+      "title": "[vibe code追踪] 交互式选择与高亮 | 一致性",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 124,
+      "id": "151866789",
+      "url": "https://lvynote.blog.csdn.net/article/details/151866789",
+      "title": "[vibe code追踪] 性能图表可视化 | “NaN“框 | 多群体视图",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 125,
+      "id": "151866538",
+      "url": "https://lvynote.blog.csdn.net/article/details/151866538",
+      "title": "[vibe code追踪] 分支图可视化 | SVG画布 | D3.js",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 126,
+      "id": "151865993",
+      "url": "https://lvynote.blog.csdn.net/article/details/151865993",
+      "title": "[vibe code追踪] 应用状态管理 | 交互式点击 | 共享白板",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 127,
+      "id": "151865647",
+      "url": "https://lvynote.blog.csdn.net/article/details/151865647",
+      "title": "[vibe code追踪] docs | 数据加载与协调visualizer | 节点和边 (json)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체를 확인하고 해당 장에서 한국어로 재구성함; 본문에서 라이선스 표기는 판독하지 못함"
+    },
+    {
+      "catalogIndex": 128,
+      "id": "151260864",
+      "url": "https://lvynote.blog.csdn.net/article/details/151260864",
+      "title": "[网络入侵AI检测] docs | 任务二分类与多分类",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/intrusion-detection-model-lab.md"
+    },
+    {
+      "catalogIndex": 129,
+      "id": "150949411",
+      "url": "https://lvynote.blog.csdn.net/article/details/150949411",
+      "title": "[n8n] 全文检索(FTS)集成 | Mermaid图表生成",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/n8n-workflow-index-search-and-diagrams.md",
+      "note": "실제 본문 전체 읽음; 프로젝트 연재상 여러 챕터(index/analyzer, SQLite/REST, FTS/Mermaid)가 섞여 있음; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 130,
+      "id": "150949378",
+      "url": "https://lvynote.blog.csdn.net/article/details/150949378",
+      "title": "[n8n] 工作流数据库管理SQLite | 数据访问层-REST API服务",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/n8n-workflow-index-search-and-diagrams.md",
+      "note": "실제 본문 전체 읽음; 프로젝트 연재상 여러 챕터(index/analyzer, SQLite/REST, FTS/Mermaid)가 섞여 있음; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 131,
+      "id": "150934900",
+      "url": "https://lvynote.blog.csdn.net/article/details/150934900",
+      "title": "[n8n] docs | 工作流索引流程 | 分析引擎",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/n8n-workflow-index-search-and-diagrams.md",
+      "note": "실제 본문 전체 읽음; 프로젝트 연재상 여러 챕터(index/analyzer, SQLite/REST, FTS/Mermaid)가 섞여 있음; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 132,
+      "id": "150426586",
+      "url": "https://lvynote.blog.csdn.net/article/details/150426586",
+      "title": "[Pyro概率编程] PyroModule | 训练深度概率模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/pyro-probabilistic-programming-foundations.md",
+      "note": "전체 본문 읽음; Pyro 원시 연산/분포와 ParamStore/Poutine과 Optim/PyroModule 챕터가 묶여 있음; 코드/API 정확성 검토 포함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 133,
+      "id": "150424585",
+      "url": "https://lvynote.blog.csdn.net/article/details/150424585",
+      "title": "[Pyro概率编程] 效果处理器Poutine | 行为记录 | 优化器Optim | 动态参数管理 | 梯度裁剪",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/pyro-probabilistic-programming-foundations.md",
+      "note": "전체 본문 읽음; Pyro 원시 연산/분포와 ParamStore/Poutine과 Optim/PyroModule 챕터가 묶여 있음; 코드/API 정확성 검토 포함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 134,
+      "id": "150423485",
+      "url": "https://lvynote.blog.csdn.net/article/details/150423485",
+      "title": "[Pyro概率编程] 概率分布 | 共轭计算 | 参数存储库",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/pyro-probabilistic-programming-foundations.md",
+      "note": "전체 본문 읽음; Pyro 원시 연산/분포와 ParamStore/Poutine과 Optim/PyroModule 챕터가 묶여 있음; 코드/API 정확성 검토 포함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 135,
+      "id": "150419982",
+      "url": "https://lvynote.blog.csdn.net/article/details/150419982",
+      "title": "[Pyro] 基础构件 | 随机性sample | 可学习参数param | 批量处理plate",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/pyro-probabilistic-programming-foundations.md",
+      "note": "전체 본문 읽음; Pyro 원시 연산/분포와 ParamStore/Poutine과 Optim/PyroModule 챕터가 묶여 있음; 코드/API 정확성 검토 포함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 136,
+      "id": "149911570",
+      "url": "https://lvynote.blog.csdn.net/article/details/149911570",
+      "title": "[自动化Adapt] 回放策略 | AI模型驱动程序",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+      "note": "본문 전체 읽음; 녹화/모델, GUI/설정, event/DB, scrub, replay/AI adapter 내용 포함; 코드/보안 리뷰 수행; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 137,
+      "id": "149911071",
+      "url": "https://lvynote.blog.csdn.net/article/details/149911071",
+      "title": "[自动化Adapt] 数据脱敏 | 文本替换/图像模糊 | 引擎热插拔 | 多队列并行处理",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+      "note": "본문 전체 읽음; 녹화/모델, GUI/설정, event/DB, scrub, replay/AI adapter 내용 포함; 코드/보안 리뷰 수행; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 138,
+      "id": "149908561",
+      "url": "https://lvynote.blog.csdn.net/article/details/149908561",
+      "title": "[自动化Adapt] 父子事件| 冗余过滤 | SQLite | SQLAlchemy | 会话工厂 | Alembic",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+      "note": "본문 전체 읽음; 녹화/모델, GUI/설정, event/DB, scrub, replay/AI adapter 내용 포함; 코드/보안 리뷰 수행; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 139,
+      "id": "149905696",
+      "url": "https://lvynote.blog.csdn.net/article/details/149905696",
+      "title": "[自动化Adapt] GUI交互(窗口/元素) | 系统配置 | 非侵入式定制化",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+      "note": "본문 전체 읽음; 녹화/모델, GUI/설정, event/DB, scrub, replay/AI adapter 내용 포함; 코드/보안 리뷰 수행; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 140,
+      "id": "149885367",
+      "url": "https://lvynote.blog.csdn.net/article/details/149885367",
+      "title": "[自动化Adapt] 录制引擎 | iframe 穿透 | NTP | AIOSQLite | 数据分片",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openadapt-recording-to-safe-replay.md",
+      "note": "본문 전체 읽음; 녹화/모델, GUI/설정, event/DB, scrub, replay/AI adapter 내용 포함; 코드/보안 리뷰 수행; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 141,
+      "id": "148947097",
+      "url": "https://lvynote.blog.csdn.net/article/details/148947097",
+      "title": "[mcp-servers] 工具与资源 | 模型上下文协议MCP | 锚点分类",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/mcp-architecture-tools-and-security.md",
+      "note": "전체 본문 읽음; MCP wire 예제는 pseudo-format으로 공식 MCP 2026-07-28 사양과 대조; 라이선스 표기는 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 142,
+      "id": "148932600",
+      "url": "https://lvynote.blog.csdn.net/article/details/148932600",
+      "title": "[mcp-servers] docs | AI客户端-MCP服务器-AI 架构",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/mcp-architecture-tools-and-security.md",
+      "note": "전체 본문 읽음; MCP wire 예제는 pseudo-format으로 공식 MCP 2026-07-28 사양과 대조; 라이선스 표기는 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 143,
+      "id": "149426037",
+      "url": "https://lvynote.blog.csdn.net/article/details/149426037",
+      "title": "[RAG system] 信息检索器 | BM25 & Vector | Pickle格式 | HybridRetriever重排序",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/rag-document-to-answer-pipeline.md",
+      "note": "전체 본문 읽음; orchestrator/LLM+PDF parser/preprocessing+ingestion/retrieval 장을 포함; schema·metric/API 리뷰함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 144,
+      "id": "149420380",
+      "url": "https://lvynote.blog.csdn.net/article/details/149420380",
+      "title": "[RAG] 文档格式化 | 知识库摄入 | VectorDB.faiss | BM25索引.pkl",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/rag-document-to-answer-pipeline.md",
+      "note": "전체 본문 읽음; orchestrator/LLM+PDF parser/preprocessing+ingestion/retrieval 장을 포함; schema·metric/API 리뷰함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 145,
+      "id": "149418311",
+      "url": "https://lvynote.blog.csdn.net/article/details/149418311",
+      "title": "[RAG] LLM 交互层 | 适配器模式 | 文档解析器(`docling`库, CNN, OCR, OpenCV)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/rag-document-to-answer-pipeline.md",
+      "note": "전체 본문 읽음; orchestrator/LLM+PDF parser/preprocessing+ingestion/retrieval 장을 포함; schema·metric/API 리뷰함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 146,
+      "id": "149415202",
+      "url": "https://lvynote.blog.csdn.net/article/details/149415202",
+      "title": "[RAG system] Pipeline Orchestrator | AI infra & vector db & RAG",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/rag-document-to-answer-pipeline.md",
+      "note": "전체 본문 읽음; orchestrator/LLM+PDF parser/preprocessing+ingestion/retrieval 장을 포함; schema·metric/API 리뷰함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 147,
+      "id": "154883212",
+      "url": "https://lvynote.blog.csdn.net/article/details/154883212",
+      "title": "[LivePortrait] LivePortraitPipeline",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/liveportrait-pipeline-orchestration.md"
+    },
+    {
+      "catalogIndex": 148,
+      "id": "154750778",
+      "url": "https://lvynote.blog.csdn.net/article/details/154750778",
+      "title": "[AI tradingOS] AI自动交易器 | 绩效追踪与日志",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+      "note": "Rendered body inspected; trader loop, AI decision inputs, log fields and code examples reviewed."
+    },
+    {
+      "catalogIndex": 149,
+      "id": "154748936",
+      "url": "https://lvynote.blog.csdn.net/article/details/154748936",
+      "title": "[AI tradingOS] AI决策引擎 | decision/engine.go | 交易哲学prompts",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+      "note": "Rendered body inspected; prompt criteria, structured decision fields, model call and validation example reviewed."
+    },
+    {
+      "catalogIndex": 150,
+      "id": "154748277",
+      "url": "https://lvynote.blog.csdn.net/article/details/154748277",
+      "title": "[AI tradingOS] docs | 数据库与配置系统",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+      "note": "Rendered body inspected; SQLite/config setup and startup initialization examples reviewed."
+    },
+    {
+      "catalogIndex": 151,
+      "id": "153417292",
+      "url": "https://lvynote.blog.csdn.net/article/details/153417292",
+      "title": "[Sora] 分布式训练 | 并行化策略 | `plugin_type` | `booster.boost()`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 152,
+      "id": "153417011",
+      "url": "https://lvynote.blog.csdn.net/article/details/153417011",
+      "title": "[Sora] 从检查点恢复训练 | `Booster`接口 | EMA模型 | .safetensors",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 153,
+      "id": "153416762",
+      "url": "https://lvynote.blog.csdn.net/article/details/153416762",
+      "title": "[Sora] 集成 | 封装-调用-推理 | `prepare_api`与`api_fn`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 154,
+      "id": "153416432",
+      "url": "https://lvynote.blog.csdn.net/article/details/153416432",
+      "title": "[Sora] 数据管理 | `group_by_bucket`智能分桶 | DataloaderForVideo数据传输",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 155,
+      "id": "153416231",
+      "url": "https://lvynote.blog.csdn.net/article/details/153416231",
+      "title": "[Sora] 视频自动编码器(VAE) | `encode_`&`decode`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 156,
+      "id": "153416039",
+      "url": "https://lvynote.blog.csdn.net/article/details/153416039",
+      "title": "[Sora] 扩散模型 | diffusion/inference.py | MMDiT模型 | Transformer迭代去噪",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/opensora-video-generation-pipeline.md",
+      "note": "본문 끝까지 확인; 코드/API는 해당 저장소 checkout에서 재검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 157,
+      "id": "153270949",
+      "url": "https://lvynote.blog.csdn.net/article/details/153270949",
+      "title": "[Agent开发平台] 后端的后端 | MySQL | Redis | RQ | idgen | ObjectStorage",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/coze-loop-infrastructure-layer.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 158,
+      "id": "153204239",
+      "url": "https://lvynote.blog.csdn.net/article/details/153204239",
+      "title": "[Qlib] `qlib.init()` | `provider_uri` | `region`",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/qlib-global-initialization.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 159,
+      "id": "151903169",
+      "url": "https://lvynote.blog.csdn.net/article/details/151903169",
+      "title": "[vibe code追踪] 程序列表视图 | renderNodeList",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article body read in full",
+      "chapter": "content/study/xplore-batches/a/openevolve-visualizer-data-to-inspection.md",
+      "note": "본문 전체 읽음; 기존 OpenEvolve 시각화 장에 목록 뷰 절을 추가함; 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 160,
+      "id": "151654016",
+      "url": "https://lvynote.blog.csdn.net/article/details/151654016",
+      "title": "[code-review] AI聊天接口 | 语言模型通信器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/github-actions-ai-code-review.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 161,
+      "id": "151625569",
+      "url": "https://lvynote.blog.csdn.net/article/details/151625569",
+      "title": "[code-review] docs | GitHub Actions运行器 | workflows/cr.yml",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/github-actions-ai-code-review.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 162,
+      "id": "151319735",
+      "url": "https://lvynote.blog.csdn.net/article/details/151319735",
+      "title": "[Upscayl图像增强] 应用程序状态管理 | 响应式状态Jotai | 持久化设置",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 163,
+      "id": "151319449",
+      "url": "https://lvynote.blog.csdn.net/article/details/151319449",
+      "title": "[Upscayl图像增强] 放大二进制文件 | GPU处理图像",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 164,
+      "id": "151259369",
+      "url": "https://lvynote.blog.csdn.net/article/details/151259369",
+      "title": "[Upscayl图像增强] Electron主进程命令 | 进程间通信IPC",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 165,
+      "id": "151258997",
+      "url": "https://lvynote.blog.csdn.net/article/details/151258997",
+      "title": "[Upscayl图像增强] 多种AI处理模型 | 内置模型与自定义模型",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 166,
+      "id": "151256756",
+      "url": "https://lvynote.blog.csdn.net/article/details/151256756",
+      "title": "[Upscayl图像增强] docs | 前端 | Electron工具(web-＞app)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/upscayl-electron-image-pipeline.md",
+      "note": "본문 끝까지 확인; 현재 저장소 코드·API는 별도 checkout 검증하지 않음; 원문 라이선스 표기 본문에서 판독 못함"
+    },
+    {
+      "catalogIndex": 167,
+      "id": "150990518",
+      "url": "https://lvynote.blog.csdn.net/article/details/150990518",
+      "title": "[AI人脸替换] docs | 环境部署指南 | 用户界面解析",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/deep-live-cam-source-analysis.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 168,
+      "id": "150780458",
+      "url": "https://lvynote.blog.csdn.net/article/details/150780458",
+      "title": "[pilot智驾系统] 模型守护进程(modeld)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/sunnypilot-modeld-dataflow.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 169,
+      "id": "150615719",
+      "url": "https://lvynote.blog.csdn.net/article/details/150615719",
+      "title": "[RestGPT] RestGPT智能体",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/restgpt-agent-and-restbench.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 170,
+      "id": "150615128",
+      "url": "https://lvynote.blog.csdn.net/article/details/150615128",
+      "title": "[RestGPT] OpenAPI规范(OAS)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/restgpt-agent-and-restbench.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 171,
+      "id": "150584022",
+      "url": "https://lvynote.blog.csdn.net/article/details/150584022",
+      "title": "[RestGPT] docs | RestBench评估 | 配置与环境",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/restgpt-agent-and-restbench.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 172,
+      "id": "150449348",
+      "url": "https://lvynote.blog.csdn.net/article/details/150449348",
+      "title": "[1Prompt1Story] 注意力机制增强 IPCA | 去噪神经网络 UNet | U型架构分步去噪",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/oneprompt-onestory-generation-control.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 173,
+      "id": "150449059",
+      "url": "https://lvynote.blog.csdn.net/article/details/150449059",
+      "title": "[1Prompt1Story] 生成行为控制器 | 语义向量重加权(SVR)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/oneprompt-onestory-generation-control.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 174,
+      "id": "150447470",
+      "url": "https://lvynote.blog.csdn.net/article/details/150447470",
+      "title": "[1Prompt1Story] 滑动窗口机制 | 图像生成管线 | VAE变分自编码器 | UNet去噪神经网络",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/oneprompt-onestory-generation-control.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 175,
+      "id": "150355225",
+      "url": "https://lvynote.blog.csdn.net/article/details/150355225",
+      "title": "[Chat-LangChain] 前端用户界面 | 核心交互组件 | 会话流管理",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/chat-langchain-streaming-ui.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 176,
+      "id": "150425702",
+      "url": "https://lvynote.blog.csdn.net/article/details/150425702",
+      "title": "[Pyro概率编程] 推理算法Infer | 随机变分推断SVI | MCMC采样机制",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/pyro-inference-svi-mcmc.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 177,
+      "id": "150354715",
+      "url": "https://lvynote.blog.csdn.net/article/details/150354715",
+      "title": "[AI React Web] 包与依赖管理 | `axios`库 | `framer-motion`库",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-lovable-sandbox-and-code-pipeline.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 178,
+      "id": "150353493",
+      "url": "https://lvynote.blog.csdn.net/article/details/150353493",
+      "title": "[AI React Web]`意图识别`引擎 | `上下文选择算法` | `url内容抓取` | 截图捕获",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-lovable-sandbox-and-code-pipeline.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 179,
+      "id": "150352218",
+      "url": "https://lvynote.blog.csdn.net/article/details/150352218",
+      "title": "[AI React Web] E2B沙箱 | WebGPU | 组件树 | 智能重构 | 架构异味检测",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-lovable-sandbox-and-code-pipeline.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 180,
+      "id": "150348616",
+      "url": "https://lvynote.blog.csdn.net/article/details/150348616",
+      "title": "[AI React Web] docs | 对话状态管理 | AI代码生成管道",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/open-lovable-sandbox-and-code-pipeline.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 181,
+      "id": "150225785",
+      "url": "https://lvynote.blog.csdn.net/article/details/150225785",
+      "title": "[OpenAI] A practical guide to building agents",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body",
+      "chapter": "content/study/xplore-batches/a/deepresearch-agents.md"
+    },
+    {
+      "catalogIndex": 182,
+      "id": "148656915",
+      "url": "https://lvynote.blog.csdn.net/article/details/148656915",
+      "title": "[智能客服project] AI代理系统 | 意图路由器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/xianyu-agent-routing-and-prompting.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 183,
+      "id": "148657183",
+      "url": "https://lvynote.blog.csdn.net/article/details/148657183",
+      "title": "[智能客服project] AI提示词配置 | 主协调器 | 闲鱼协议工具",
+      "status": "read-body",
+      "method": "Chrome CUA rendered page body read in full",
+      "chapter": "content/study/xplore-batches/a/xianyu-agent-routing-and-prompting.md",
+      "note": "본문 끝까지 확인; 발췌 코드·수치 주장은 출처 문맥과 검증 한계를 교재에 표시"
+    },
+    {
+      "catalogIndex": 184,
+      "id": "148628490",
+      "url": "https://lvynote.blog.csdn.net/article/details/148628490",
+      "title": "[智能客服project] 架构 | 对话记忆 | 通信层",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/xianyu-chat-memory-and-transport.md"
+    },
+    {
+      "catalogIndex": 185,
+      "id": "149807842",
+      "url": "https://lvynote.blog.csdn.net/article/details/149807842",
+      "title": "[Agent开发平台] IDL 到 TS代码生成 | 编写.thrift",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/idl-to-typescript-contract-generation.md"
+    },
+    {
+      "catalogIndex": 186,
+      "id": "149397068",
+      "url": "https://lvynote.blog.csdn.net/article/details/149397068",
+      "title": "[AI-video] 字幕服务 | 视频素材服务 | 视频生成服务",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/automated-video-production-services.md"
+    },
+    {
+      "catalogIndex": 187,
+      "id": "149750471",
+      "url": "https://lvynote.blog.csdn.net/article/details/149750471",
+      "title": "[Agent开发平台] Coze Loop开源 | 前端 | typescript架构&API速查",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/coze-loop-request-and-observability.md",
+      "note": "Rendered article body inspected; collapsed examples summarized only where visible; source claims treated as article claims."
+    },
+    {
+      "catalogIndex": 188,
+      "id": "149807268",
+      "url": "https://lvynote.blog.csdn.net/article/details/149807268",
+      "title": "[Agent开发平台] 可观测性(追踪与指标) | 依赖注入模式 | Wire声明式配置",
+      "status": "read-body",
+      "method": "Public rendered CSDN article read in the browser",
+      "chapter": "content/study/xplore-batches/a/coze-loop-request-and-observability.md",
+      "note": "트레이싱·메트릭 5장과 Wire 의존성 주입 6장의 보이는 본문, 코드 조각과 결론을 읽었다."
+    },
+    {
+      "catalogIndex": 189,
+      "id": "149368320",
+      "url": "https://lvynote.blog.csdn.net/article/details/149368320",
+      "title": "[AI-video] Web UI | Streamlit(py to web) | 应用配置config.toml",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/moneyprinterturbo-ui-workflow-and-state.md",
+      "note": "Rendered article body inspected, including Streamlit UI and config.toml sections/examples."
+    },
+    {
+      "catalogIndex": 190,
+      "id": "149369251",
+      "url": "https://lvynote.blog.csdn.net/article/details/149369251",
+      "title": "[AI-video] 任务编排 | 任务状态管理 | task.py--＞state.py | memo&redis",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/moneyprinterturbo-ui-workflow-and-state.md",
+      "note": "Rendered article body inspected, including task orchestration, task states, memory/Redis and UI polling sections."
+    },
+    {
+      "catalogIndex": 191,
+      "id": "149773997",
+      "url": "https://lvynote.blog.csdn.net/article/details/149773997",
+      "title": "[Agent开发平台] API网关 | 业务领域 | DTO格式 | 分页令牌",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/coze-loop-request-and-observability.md",
+      "note": "Rendered article body inspected; API gateway, business domain, DTO, pagination and examples reviewed."
+    },
+    {
+      "catalogIndex": 192,
+      "id": "149338889",
+      "url": "https://lvynote.blog.csdn.net/article/details/149338889",
+      "title": "[BrowserOS] 专用AI代理 | AI代理协调器",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/browseros-agent-perception-and-action.md",
+      "note": "Rendered article body inspected, including specialized agents and orchestrator sections."
+    },
+    {
+      "catalogIndex": 193,
+      "id": "149349375",
+      "url": "https://lvynote.blog.csdn.net/article/details/149349375",
+      "title": "[BrowserOS] Nxtscape浏览器核心 | 浏览器状态管理 | 浏览器交互层",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/browseros-agent-perception-and-action.md",
+      "note": "Rendered article body inspected, including browser core, state snapshots and interaction/content-script sections."
+    },
+    {
+      "catalogIndex": 194,
+      "id": "149205977",
+      "url": "https://lvynote.blog.csdn.net/article/details/149205977",
+      "title": "[Swarm] Result对象 | 智能体切换 | Response对象 | muduo review",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/swarm-agents-tools-and-control-flow.md",
+      "note": "Rendered body inspected; Result, handoff and Response sections read; appended muduo section identified as separate topic."
+    },
+    {
+      "catalogIndex": 195,
+      "id": "149200700",
+      "url": "https://lvynote.blog.csdn.net/article/details/149200700",
+      "title": "[Swarm] 上下文变量 | 接入function功能调用 | Mcp",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/swarm-agents-tools-and-control-flow.md",
+      "note": "Rendered body inspected; context variables and Python function/tool calling sections reviewed."
+    },
+    {
+      "catalogIndex": 196,
+      "id": "149199018",
+      "url": "https://lvynote.blog.csdn.net/article/details/149199018",
+      "title": "[Swarm] Swarm框架 | AI智能体",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/swarm-agents-tools-and-control-flow.md",
+      "note": "Rendered body inspected; Swarm orchestration and Agent definition sections reviewed."
+    },
+    {
+      "catalogIndex": 197,
+      "id": "154257804",
+      "url": "https://lvynote.blog.csdn.net/article/details/154257804",
+      "title": "[VT-Refine] 强化学习工作流 | 分布式-近端策略优化(DPPO)",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/vt-refine-dppo-training-workflow.md",
+      "note": "Rendered body inspected; PPO/DPPO workflow, pretrain/finetune/eval stages and config examples reviewed."
+    },
+    {
+      "catalogIndex": 198,
+      "id": "154751601",
+      "url": "https://lvynote.blog.csdn.net/article/details/154751601",
+      "title": "[AI tradingOS] 前端.ts | config.ts转发到后端",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+      "note": "Rendered body inspected; frontend JWT API client, endpoint examples and Vite dev proxy reviewed."
+    },
+    {
+      "catalogIndex": 199,
+      "id": "154751250",
+      "url": "https://lvynote.blog.csdn.net/article/details/154751250",
+      "title": "[AI tradingOS] trader_manager.go | API集中控制_handleStartTrader",
+      "status": "read-body",
+      "method": "Chrome CUA rendered article page body",
+      "chapter": "content/study/xplore-batches/a/nofx-trader-lifecycle-and-api-boundaries.md",
+      "note": "Rendered body inspected; TraderManager registry, lifecycle, API and goroutine examples reviewed."
+    }
+  ]
+}

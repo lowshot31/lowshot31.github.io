@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동시성 버그와 순서 보장: 경쟁 상태에서 세마포어까지 | X-Plore 학습실</title><meta name="description" content="데이터 경쟁·원자성·순서 위반의 위험과 조건 변수·세마포어로 명시적 happens-before를 만든다."><link rel="canonical" href="https://lowshot31.github.io/study/x-plore/concurrency-bugs-semaphore-ordering/"><script src="../../../assets/theme-init.js"></script><link rel="stylesheet" href="../xplore.css"><link rel="stylesheet" href="../xplore-lab.css"><link rel="stylesheet" href="../book.css"><link rel="stylesheet" href="../../../assets/journal-motion.css"><script defer src="../../../assets/theme.js"></script><script defer src="../book.js"></script><script defer src="../../../assets/journal-motion.js"></script></head><body class="book-page"><a class="skip" href="#main">본문으로 건너뛰기</a><header class="mast glass"><a class="brand" href="../"><span class="atlas-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></span>X-Plore <span>학습실</span></a><nav aria-label="학습 탐색"><a href="../#book">전체 본문</a><a href="../#roadmap">로드맵</a><a href="../#library">자료 색인</a></nav><label class="theme-picker" hidden><span class="sr-only">화면 테마</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label></header><div class="reading-progress" aria-hidden="true"></div><main id="main" class="book-layout wrap"><article class="book-article"><header class="book-cover"><p class="eyebrow">원문 기반 심화 교재</p><h1>동시성 버그와 순서 보장: 경쟁 상태에서 세마포어까지</h1><p>데이터 경쟁·원자성·순서 위반의 위험과 조건 변수·세마포어로 명시적 happens-before를 만든다.</p><div class="book-meta"><span>한국어 학습 본문</span><a href="../">X-Plore 로드맵</a></div></header><div class="book-prose"><p>병렬 실행에서 “코드가 위에서 아래로 작성되었으니 그 순서대로만 관측될 것”이라고 가정하면 안 된다. 실행 순서가 우연히 기대와 일치하면 버그가 잠복할 수 있다. 대표적인 결함은 공유 상태의 data race, 잠금 순환으로 인한 deadlock, 원자성 위반, 작업 단계 순서 위반이다.</p>
+<h2 id="상호-배제와-동기화">상호 배제와 동기화</h2><p>mutex는 동시에 한 흐름만 임계 상태에 들어가도록 한다. 조건 변수는 상태가 준비될 때까지 기다리게 하고, 세마포어는 허용된 이벤트/자원 수를 셈한다. 각각 목적이 다르다. 속도 비교 하나로 primitive를 선택하지 말고 데이터 소유권, 대기 조건, 깨어나는 쪽의 상태 재검사를 기준으로 고른다.</p>
+<p>Therac-25 사례가 보여 주듯이 안전이 중요한 시스템에서 소프트웨어 상태 검사만으로 기계 인터록을 대체하면 경쟁 창이 위험한 결과를 낳을 수 있다. 물리 안전 경계에는 독립 하드웨어 제약, 검증된 상태 전이, fail-safe 동작과 시험이 필요하다.</p>
+<h2 id="worked-example-세-단계-순서를-세마포어로-표현">worked example: 세 단계 순서를 세마포어로 표현</h2><div class="code-block"><div class="code-toolbar"><span>text</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>std::binary_semaphore first_done{0};</span></span>
+<span class="line"><span>std::binary_semaphore second_done{0};</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void first() {</span></span>
+<span class="line"><span>    print_first();</span></span>
+<span class="line"><span>    first_done.release();</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void second() {</span></span>
+<span class="line"><span>    first_done.acquire();</span></span>
+<span class="line"><span>    print_second();</span></span>
+<span class="line"><span>    second_done.release();</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void third() {</span></span>
+<span class="line"><span>    second_done.acquire();</span></span>
+<span class="line"><span>    print_third();</span></span>
+<span class="line"><span>}</span></span></code></pre></div><p>실행 순서는 스레드 생성 순서에 기대지 않고 acquire/release 의존성으로 표현된다. semaphore 객체의 초기값과 함수 수명은 모든 실행 흐름에서 유지해야 한다. C++20 버전과 실제 빌드 옵션도 확인한다.</p>
+<h2 id="연습과-답">연습과 답</h2><p>두 스레드가 A, B mutex를 서로 반대 순서로 잠근다. 무엇이 위험한가? 각자 한 잠금을 쥔 채 다른 잠금을 기다리는 순환 대기가 생긴다. 전역적으로 일관된 잠금 순서를 정해 사이클을 끊는다.</p>
+<h2 id="용어">용어</h2><ul>
+<li><strong>data race</strong>: 동기화 없이 동일 메모리에 동시 접근하며 하나 이상이 쓰는 상태.</li>
+<li><strong>원자성 위반</strong>: 여러 단계 작업이 다른 흐름의 중간 관측·변경에 노출되는 오류.</li>
+<li><strong>순서 위반</strong>: 의존 작업이 요구된 순서와 다른 순서로 관측되는 오류.</li>
+<li><strong>binary semaphore</strong>: 횟수 최대치가 1인 이벤트/진행 신호.</li>
+</ul>
+</div><nav class="book-next" aria-label="이어서 읽기"><a href="../cpp-smart-pointers/">← 이전 글<span>C++ 스마트 포인터와 소유권: RAII, 이동, 참조 순환</span></a><a href="../cpp-stl-reference/">다음 글 →<span>C++ STL 빠른 참조: 컨테이너·알고리즘·입력</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#상호-배제와-동기화">상호 배제와 동기화</a><a href="#worked-example-세-단계-순서를-세마포어로-표현">worked example: 세 단계 순서를 세마포어로 표현</a><a href="#연습과-답">연습과 답</a><a href="#용어">용어</a></nav></details><a class="toc-home" href="../#book">전체 363편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>
