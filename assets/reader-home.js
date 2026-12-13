@@ -10,9 +10,15 @@
   const selectedName = reader.querySelector('[data-rd-selected]');
   const small = matchMedia('(max-width: 760px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const forcedColors = matchMedia('(forced-colors: active)');
   let active = options[0].dataset.rdProject;
   let view = dossiers.get(active).querySelector('[data-rd-view]').dataset.rdView;
-  let transition;
+  let panelFade;
+
+  function stopPanelFade() {
+    panelFade?.cancel();
+    panelFade = undefined;
+  }
   function hidePanel(panel, hidden) {
     if (hidden && !panel.hidden) {
       for (const video of panel.querySelectorAll('video')) video.pause();
@@ -27,33 +33,31 @@
     history.replaceState(history.state,'',url);
   }
 
-  function enter(el) {
-    transition?.cancel();
-    if (reduced.matches || !el.animate) return;
-    transition = el.animate(
-      [{ opacity:.5, transform:'translateY(6px)' }, { opacity:1, transform:'none' }],
-      { duration:245, easing:'cubic-bezier(.18,.7,.25,1)' }
-    );
-  }
-
   function showView(dossier, nextView, animate) {
-    const buttons = [...dossier.querySelectorAll('[data-rd-view]')];
-    view = buttons.some(button=>button.dataset.rdView === nextView) ? nextView : buttons[0].dataset.rdView;
-    for (const button of buttons) {
-      const selected = button.dataset.rdView === view;
+    const tablist = dossier.querySelector('[role="tablist"]');
+    const buttons = [...tablist.querySelectorAll('[data-rd-view]')];
+    const index = Math.max(0, buttons.findIndex(button=>button.dataset.rdView === nextView));
+    const canAnimate = animate && buttons[index].dataset.rdView !== view && !reduced.matches && !forcedColors.matches;
+    stopPanelFade();
+    view = buttons[index].dataset.rdView;
+    tablist.toggleAttribute('data-tab-moving', canAnimate);
+    tablist.style.setProperty('--rd-active', index);
+    for (const [i,button] of buttons.entries()) {
+      const selected = i === index;
       button.setAttribute('aria-selected',String(selected));
       button.tabIndex = selected ? 0 : -1;
     }
     for (const panel of dossier.querySelectorAll('[data-rd-pane]')) {
       hidePanel(panel,panel.dataset.rdPane !== view);
-      if (!panel.hidden && animate) enter(panel);
+      if (!panel.hidden && canAnimate && panel.animate) {
+        panelFade = panel.animate([{ opacity:.82 }, { opacity:1 }], { duration:150, easing:'ease-out' });
+      }
     }
   }
 
   function showProject(option, moveFocus) {
     const next = option.dataset.rdProject;
     const current = dossiers.get(next);
-    const changed = next !== active || current.hidden;
     for (const link of options) {
       if (link === option) link.setAttribute('aria-current','true');
       else link.removeAttribute('aria-current');
@@ -64,7 +68,6 @@
     const title = current.querySelector('h3');
     selectedName.textContent = title.textContent;
     showView(current, view, false);
-    if (changed) enter(current);
     if (moveFocus && small.matches) {
       picker.open = false;
       title.focus({ preventScroll:true });
@@ -76,8 +79,12 @@
   }
 
   for (const dossier of dossiers.values()) {
-    const tabs = [...dossier.querySelectorAll('[data-rd-view]')];
-    dossier.querySelector('[role="tablist"]').hidden = false;
+    const tablist = dossier.querySelector('[role="tablist"]');
+    const tabs = [...tablist.querySelectorAll('[data-rd-view]')];
+    tablist.style.setProperty('--rd-count', tabs.length);
+    tablist.style.setProperty('--rd-active', 0);
+    tablist.setAttribute('data-tab-indicator','');
+    tablist.hidden = false;
     for (const [i,button] of tabs.entries()) {
       const panel = document.getElementById(button.getAttribute('aria-controls'));
       panel.setAttribute('role','tabpanel');
@@ -122,6 +129,7 @@
       showProject(option,false);
       if (changed) saveSelection();
     } else {
+      stopPanelFade();
       for (const dossier of dossiers.values()) hidePanel(dossier,true);
       empty.hidden = false;
     }
@@ -129,6 +137,8 @@
   });
   function sizePicker() { picker.open = !small.matches; }
   small.addEventListener('change',sizePicker);
+  reduced.addEventListener('change',stopPanelFade);
+  forcedColors.addEventListener('change',stopPanelFade);
   sizePicker();
   const requested = new URLSearchParams(location.search);
   const initial = options.find(option=>option.dataset.rdProject === requested.get('project'));

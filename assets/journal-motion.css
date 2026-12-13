@@ -1,5 +1,6 @@
 /* Progressive enhancement: content remains readable with no animation support. */
 @import url("./liquid-glass.css");
+@import url("./night-study.css");
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:180ms;animation-timing-function:cubic-bezier(.2,0,0,1)}
 html[data-theme-changing] *,html[data-theme-changing] *:before,html[data-theme-changing] *:after{transition:none!important}

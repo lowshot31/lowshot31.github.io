@@ -6,63 +6,53 @@ import { voryvePlayback } from './projects/voryve-playback.mjs';
 import { features, featureView } from './feature.mjs';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const featured = ['note-pilot','orchestra','gidne'];
-const themePicker = `<label class="theme-picker" hidden><span aria-hidden="true">◐</span><select data-theme-select aria-label="화면 테마"><option value="auto">시스템</option><option value="light">라이트</option><option value="dark">다크</option></select></label>`;
-const brand = `<span class="folio-mark" aria-hidden="true"><b></b><b></b><b></b></span><span>lowshot <i>Journal</i></span>`;
+const themePicker = base => `<label class="theme-picker night-theme" hidden><img src="${base}assets/icons/moon-fill.svg" width="18" height="18" alt=""><select data-theme-select aria-label="화면 테마"><option value="auto">시스템 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label>`;
+const brand = `<span>lowshot <i>Journal</i></span>`;
 export function header(base) {
   return `<a class="j-skip" href="#main">본문으로 건너뛰기</a><header class="folio-nav"><div class="wrap-j">
   <a class="folio-brand" href="${base}" aria-label="lowshot Journal 홈">${brand}</a>
-  <nav aria-label="주 메뉴"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a><a href="${base}study/x-plore/">학습 로드맵</a>${themePicker}</nav></div></header>`;
+  <nav aria-label="주 메뉴"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a><a href="${base}study/x-plore/">X-Plore</a></nav>${themePicker(base)}</div></header>`;
 }
 export function footer(base) {
   return `<footer class="folio-footer"><div class="wrap-j"><a class="folio-brand" href="${base}">${brand}</a><nav aria-label="푸터"><a href="${base}#projects">프로젝트</a><a href="${base}#notes">개발 노트</a><a href="#top">맨 위로 ↑</a></nav></div></footer>`;
 }
-const url = p => 'projects/' + encodeURIComponent(p.slug) + '/';
-function lead(p,index) {
-  const previews = {
-    'note-pilot':['note-review',560,336],
-    orchestra:['tutti-poster',780,990],
-    gidne:['gidne-market',1274,717],
-  };
-  const [file,width,height] = previews[p.slug];
-  return `<a class="lead-slide" data-slide href="${url(p)}"${index ? ' hidden' : ''}>
-    <img class="lead-art" src="assets/covers/${p.slug}.webp" width="1200" height="800" alt="" loading="lazy">
-    <span class="lead-proof proof-${p.slug}"><img src="assets/projects/${file}.webp" width="${width}" height="${height}" alt="" loading="lazy"></span>
-    <span class="lead-caption"><span><small>${esc(p.kind)}</small><strong>${esc(p.name)}</strong></span><i aria-hidden="true">↗</i></span></a>`;
-}
 export function atlasHome(projects, notes) {
-  const covers = featured.map(slug=>projects.find(p=>p.slug===slug));
+  const [pilot] = projects;
+  const previewProjects = projects.slice(0, 7);
   return `<main id="main" tabindex="-1">
-  <section class="journal-cover" aria-labelledby="archive-title">
-    <img class="journal-cover-art" src="assets/covers/journal-engraving.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
-    <div class="journal-cover-copy wrap-j">
-      <h1 id="archive-title" class="ink-heading"><span>만들고, 이해하고.</span> <span>기록으로 남기다.</span></h1>
-      <p>직접 만든 프로젝트의 구조와 기술을 선택한 이유를 코드와 함께 기록합니다.</p>
-      <div class="journal-cover-actions">
-        <a data-liquid="prominent" href="#projects">프로젝트 읽기</a>
-        <a data-liquid href="study/x-plore/">학습 로드맵</a>
+  <section class="studio-hero" aria-labelledby="archive-title">
+    <img class="studio-backdrop" src="assets/covers/night-studio.webp" width="1600" height="696" alt="" fetchpriority="high" decoding="async">
+    <div class="studio-stage wrap-j">
+      <div class="studio-intro">
+        <h1 id="archive-title">코드가 동작하기까지.</h1>
+        <p>직접 만든 프로젝트의 구조와 기술을 선택한 이유를 코드와 동작 예시로 기록합니다.</p>
+        <a class="studio-cta" data-liquid="prominent" href="#projects">프로젝트 열람실 <img src="assets/icons/arrow-right.svg" width="18" height="18" alt=""></a>
       </div>
+      <section class="studio-preview" aria-labelledby="studio-preview-title">
+        <div class="studio-preview-head"><h2 id="studio-preview-title">프로젝트 미리보기</h2><a href="#projects">${projects.length}개 전체 보기</a></div>
+        <div class="studio-preview-grid">
+          <nav aria-label="미리보기 프로젝트"><ul>${previewProjects.map((project, index) => `<li><a${index === 0 ? ' class="studio-preview-selected"' : ''} href="?project=${encodeURIComponent(project.slug)}#projects">${esc(project.name)}</a></li>`).join('')}</ul></nav>
+          <div class="studio-preview-body">
+            <p>${esc(pilot.kind)}</p><h3>${esc(pilot.name)}</h3><p>${esc(pilot.headline)}</p>
+            <nav class="studio-preview-views" aria-label="Note Pilot 열람 항목">
+              <a href="?project=note-pilot&amp;view=feature#projects">노트 편집</a>
+              <a href="?project=note-pilot&amp;view=diagram#projects">설계도</a>
+              <a href="?project=note-pilot&amp;view=technology#projects">기술 선택</a>
+              <a href="?project=note-pilot&amp;view=examples#projects">동작 예시</a>
+            </nav>
+            <div class="studio-preview-detail"><p>${esc(pilot.summary)}</p><figure><img src="assets/projects/note-review.webp" width="560" height="336" alt="Note Pilot의 파일 작업 검토 창" decoding="async"><figcaption>노트 변경 전 검토 화면</figcaption></figure></div>
+          </div>
+        </div>
+      </section>
     </div>
-    <a class="journal-cover-next" data-liquid href="#featured-work" aria-label="대표 프로젝트로 스크롤"><span aria-hidden="true">↓</span></a>
   </section>
-  <nav class="journal-index-band" aria-label="홈 목차"><ul class="wrap-j">
-    <li><a href="#projects"><span>프로젝트</span></a></li>
-    <li><a href="#notes"><span>개발 노트</span></a></li>
-    <li><a href="lab/"><span>실행 실험실</span></a></li>
-  </ul></nav>
-  <section id="featured-work" class="journal-featured wrap-j" aria-labelledby="featured-title">
-    <div class="journal-featured-intro">
-      <h2 id="featured-title" class="ink-heading" data-home-reveal>대표 프로젝트</h2>
-      <p data-home-reveal>노트 편집, 병렬 PR 검토, 게임 기획 도구에서 문제를 어떻게 풀었는지 살펴보세요.</p>
-      <a class="journal-text-link" href="#projects">프로젝트 전체 목록</a>
-    </div>
-    <figure class="feature-cover" aria-label="대표 프로젝트 미리 보기"><div class="lead-viewport" data-home-reveal="image">${covers.map(lead).join('')}</div>
-      <figcaption><span>프로젝트 화면</span><div class="lead-controls" hidden><button type="button" data-liquid aria-label="이전 대표 프로젝트" data-dir="-1">←</button><output aria-live="polite" aria-label="현재 대표 프로젝트">01 / 03</output><button type="button" data-liquid aria-label="다음 대표 프로젝트" data-dir="1">→</button></div></figcaption></figure>
-  </section>
-  <aside class="enterprise-invite wrap-j" aria-label="학습 로드맵" data-home-reveal><div><p>X-Plore 학습 아틀라스</p><h2>공부의 순서를 그리다.</h2><span>개발 기초부터 RAG와 에이전트까지 한국어 본문과 코드 실습으로 공부합니다.</span></div><a data-liquid href="study/x-plore/">학습 본문 읽기</a></aside>
   ${readerHome(projects,esc)}
-  <aside class="enterprise-invite wrap-j" aria-label="다음 프로젝트 실험" data-home-reveal><div><p>기업 업무 오케스트레이션</p><h2>일별 정산 차이 검토함</h2><span>주문은 하나인데 부분취소는 두 건이다. 두 원장에서 어떤 거래가 빠졌는지 찾아보자.</span></div><a data-liquid href="lab/settlement/">실험 열기</a></aside>
-  <section id="notes" class="secondary-notes wrap-j"><div class="index-heading" data-home-reveal><h2 class="ink-heading">개발 노트</h2><a href="lab/" data-liquid>PR 검토 데모</a></div>
-    <ul>${notes.map(n=>`<li><a href="notes/${esc(n.slug)}/"><small>${esc(n.category)}</small><strong>${esc(n.title)}</strong><span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section></main>`;
+  <section id="notes" class="secondary-notes wrap-j"><div class="index-heading" data-home-reveal><h2>개발 노트</h2><a href="lab/">PR 검토 데모</a></div>
+    <ul>${notes.map(n=>`<li><a href="notes/${esc(n.slug)}/"><small>${esc(n.category)}</small><strong>${esc(n.title)}</strong><span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>
+  <section class="studio-paths wrap-j" aria-label="학습 및 실험">
+    <article data-home-reveal><h2>X-Plore 학습 로드맵</h2><p>개발 기초부터 RAG와 에이전트까지 한국어 본문과 코드 실습으로 공부합니다.</p><a href="study/x-plore/">학습 본문 읽기</a></article>
+    <article data-home-reveal><h2>일별 정산 차이 검토함</h2><p>주문 하나에 부분취소 두 건. 두 원장을 대조해 빠진 거래를 찾아보는 실험입니다.</p><a href="lab/settlement/">실험 열기</a></article>
+  </section></main>`;
 }
 export function casePage(p, next) {
   const {main,detail} = caseFigures(p.slug,esc);

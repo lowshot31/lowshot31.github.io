@@ -18,8 +18,9 @@ import { buildXplore } from './xplore-page.mjs';
 import { buildStudyBook } from './study-book.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const homeAssetVersions = new Map(await Promise.all([
-  'journal-voyager.css', 'journal-motion.js', 'journal.js', 'reader-home.js'
+const assetVersions = new Map(await Promise.all([
+  'night-system.css', 'night-home.css', 'night-reader.css', 'reader-home.js',
+  'theme-init.js', 'theme.js', 'journal-motion.css', 'journal-motion.js', 'journal.js'
 ].map(async file => {
   const bytes = await readFile(resolve(root, 'assets', file));
   return [file, createHash('sha256').update(bytes).digest('hex').slice(0, 12)];
@@ -33,23 +34,22 @@ if (projects.some(p=>!p) || new Set(projects.map(p=>p.slug)).size !== cases.leng
 
 function documentFor({ title, description, path = '', content, type = 'home', image = 'note-pilot', featureStyles = false }) {
   const base = path ? '../../' : './';
-  const homeAsset = file => `${base}assets/${file}?v=${homeAssetVersions.get(file)}`;
-  const journalScript = file => type === 'home' ? homeAsset(file) : `${base}assets/${file}`;
+  const versioned = file => `${base}assets/${file}?v=${assetVersions.get(file)}`;
   const canonical = domain + '/' + path;
   return `<!doctype html>
 <html lang="ko" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f6f2">
-<script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">${type==='home'?'<link rel="preload" href="assets/covers/journal-engraving.webp" as="image" fetchpriority="high">':''}
+<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#101820">
+<script src="${versioned('theme-init.js')}"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">${type==='home'?'<link rel="preload" href="assets/covers/night-studio.webp" as="image" fetchpriority="high">':''}
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
-<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? `<link rel="stylesheet" href="assets/reader-home.css"><script defer src="${homeAsset('reader-home.js')}"></script>` : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
-${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<link rel="stylesheet" href="${base}assets/journal-lab.css">${type==='home'?`<link rel="stylesheet" href="${homeAsset('journal-voyager.css')}">`:''}<link rel="stylesheet" href="${base}assets/journal-motion.css"><script defer src="${journalScript('journal-motion.js')}"></script><script defer src="${base}assets/theme.js"></script><script defer src="${journalScript('journal.js')}"></script></head><body class="shell${type==='home'?' journal-home':''}">${header(base)}${content}${footer(base)}</body></html>\n`;
+<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? `<link rel="stylesheet" href="assets/reader-home.css"><script defer src="${versioned('reader-home.js')}"></script>` : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
+${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<link rel="stylesheet" href="${base}assets/journal-lab.css"><link rel="stylesheet" href="${versioned('journal-motion.css')}"><link rel="stylesheet" href="${versioned('night-system.css')}">${type==='home'?`<link rel="stylesheet" href="${versioned('night-home.css')}"><link rel="stylesheet" href="${versioned('night-reader.css')}">`:''}<script defer src="${versioned('journal-motion.js')}"></script><script defer src="${versioned('theme.js')}"></script><script defer src="${versioned('journal.js')}"></script></head><body class="shell${type==='home'?' journal-home':''}">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {
   const target = resolve(root, path, 'index.html');
   await mkdir(dirname(target), {recursive:true});
   await writeFile(target, documentFor({...options, path}));
 }
-await write('', {title:'lowshot Journal · 프로젝트 아카이브', description:'lowshot31이 만든 앱, 업무 자동화, 오픈소스 확장을 최신 공개 구현과 함께 읽는 프로젝트 아카이브.',content:atlasHome(projects,notes),image:'journal-engraving'});
+await write('', {title:'lowshot Journal · 프로젝트 아카이브', description:'lowshot31이 만든 앱, 업무 자동화, 오픈소스 확장의 설계와 동작을 읽는 프로젝트 아카이브.',content:atlasHome(projects,notes),image:'night-studio'});
 await write('lab/settlement/', {title:'일별 정산 차이 검토함 · 기업 업무 실험 | lowshot Journal',description:'승인과 부분취소를 거래별로 대조하는 합성 원장 실험과 기업 업무 오케스트레이션 후보 세 가지.',content:await settlementPage(esc),type:'settlement',image:'glass'});
 for (const [i, p] of projects.entries()) {
   await write('projects/'+p.slug+'/', {title:p.name+' · '+p.headline+' | lowshot Journal',description:p.summary,content:casePage(p,projects[(i+1)%projects.length]),type:'case',image:featured.includes(p.slug)?p.slug:'glass',featureStyles:features.has(p.slug)});

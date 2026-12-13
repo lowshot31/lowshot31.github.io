@@ -4,11 +4,11 @@
   const selects = [...document.querySelectorAll('[data-theme-select]')];
   function apply(value) {
     root.setAttribute('data-theme-changing','');
-    const choice = ['light','dark'].includes(value) ? value : 'auto';
+    const choice = ['auto','light','dark'].includes(value) ? value : 'dark';
     root.dataset.theme = choice;
     root.dataset.mode = choice === 'auto' ? (media.matches ? 'dark':'light') : choice;
     for (const select of selects) select.value = choice;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.mode === 'dark' ? '#1a191f':'#f8f6f2');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.mode === 'dark' ? '#101820':'#edf3f7');
     void root.offsetHeight;
     requestAnimationFrame(()=>requestAnimationFrame(()=>root.removeAttribute('data-theme-changing')));
   }

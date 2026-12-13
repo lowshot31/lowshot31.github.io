@@ -1,0 +1,394 @@
+/* Night Studio · X-Plore atlas and chapter reader.
+   The eight-stop route carries the atlas, and the reader uses opaque surfaces. */
+:where(body.book-page, body:has(> main > .learning-stage)) {
+  --paper: #f4f1eb;
+  --surface: #fcfaf6;
+  --field: #eaeef0;
+  --ink: #192a34;
+  --muted: #4a5e6a;
+  --line: #c8cfd0;
+  --accent: #235c74;
+  --accent-hover: #143e53;
+  --accent-ink: #f7fcff;
+  --soft: #e2edf0;
+  --route: #7996a3;
+  --focus: #235c74;
+  --glass: linear-gradient(150deg, rgb(255 255 255 / 88%), rgb(240 242 239 / 82%));
+  --shine: rgb(255 255 255 / 82%);
+  --shadow: rgb(50 65 72 / 11%);
+  --glass-edge: rgb(56 80 96 / 30%);
+  --glass-light: rgb(255 255 255 / 62%);
+  --glow: rgb(132 183 205 / 22%);
+  --glow-alt: rgb(185 160 130 / 15%);
+  --grid: rgb(47 87 113 / 14%);
+  --liquid-ink: var(--ink);
+  --liquid-solid: #edf1f0;
+  --liquid-top: rgb(255 255 255 / 85%);
+  --liquid-bottom: rgb(226 234 235 / 85%);
+  --liquid-rim: rgb(44 80 101 / 38%);
+  --liquid-highlight: var(--shine);
+  --liquid-shade: rgb(49 77 94 / 16%);
+  --liquid-gleam: var(--glass-light);
+  --liquid-shadow: var(--shadow);
+  --liquid-tint-solid: var(--accent);
+  --liquid-tint-top: #2d677e;
+  --liquid-tint-bottom: #18475d;
+  --liquid-tint-ink: var(--accent-ink);
+  --liquid-focus: var(--focus);
+}
+
+:root[data-mode="dark"] > :where(body.book-page, body:has(> main > .learning-stage)) {
+  --paper: #101820;
+  --surface: #1b2734;
+  --field: #263746;
+  --ink: #eef3f5;
+  --muted: #b8c7d1;
+  --line: #405363;
+  --accent: #a8d8ea;
+  --accent-hover: #d3f2fc;
+  --accent-ink: #152835;
+  --soft: #293e4e;
+  --route: #6e8a9c;
+  --focus: #b9e5f5;
+  --glass: linear-gradient(150deg, rgb(49 68 85 / 80%), rgb(19 29 41 / 88%));
+  --shine: rgb(220 241 255 / 18%);
+  --shadow: rgb(3 8 14 / 38%);
+  --glass-edge: rgb(172 210 232 / 29%);
+  --glass-light: rgb(181 223 248 / 19%);
+  --glow: rgb(73 135 166 / 25%);
+  --glow-alt: rgb(127 110 123 / 11%);
+  --grid: rgb(167 208 233 / 16%);
+  --liquid-solid: #263746;
+  --liquid-top: rgb(63 87 105 / 87%);
+  --liquid-bottom: rgb(29 43 57 / 93%);
+  --liquid-rim: rgb(179 218 239 / 36%);
+  --liquid-shade: rgb(6 13 23 / 52%);
+  --liquid-tint-top: #c2e9f4;
+  --liquid-tint-bottom: #8ebdd3;
+}
+
+:where(body.book-page, body:has(> main > .learning-stage)) .mast {
+  min-height: 58px;
+}
+
+:where(body.book-page, body:has(> main > .learning-stage)) .mast .atlas-mark {
+  border-radius: 9px;
+  transform: none;
+}
+
+:where(body.book-page, body:has(> main > .learning-stage)) .mast nav a {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+:where(body.book-page, body:has(> main > .learning-stage)) .mast nav a:hover {
+  color: var(--ink);
+}
+
+body:where(:has(> main > .learning-stage)) .learning-stage {
+  background:
+    radial-gradient(ellipse 48rem 30rem at 18% 16%, var(--glow), transparent 85%),
+    radial-gradient(ellipse 34rem 23rem at 86% 22%, var(--glow-alt), transparent 92%);
+}
+
+body:where(:has(> main > .learning-stage)) .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4.8vw, 4.5rem);
+  align-items: end;
+  padding-block: clamp(3.75rem, 7vw, 6.5rem) 1.5rem;
+  text-align: start;
+}
+
+body:where(:has(> main > .learning-stage)) .intro-title::before {
+  content: none;
+}
+
+body:where(:has(> main > .learning-stage)) .intro-title > .eyebrow {
+  margin-bottom: 1rem;
+  color: var(--accent);
+  letter-spacing: .09em;
+}
+
+body:where(:has(> main > .learning-stage)) .intro h1 {
+  font-size: clamp(2.65rem, 6.15vw, 5rem);
+  letter-spacing: -.065em;
+}
+
+body:where(:has(> main > .learning-stage)) .intro-title > p:not(.eyebrow) {
+  max-inline-size: 35ch;
+  margin-block: 1.25rem 1.5rem;
+  font-size: clamp(.94rem, 1.6vw, 1.125rem);
+}
+
+body:where(:has(> main > .learning-stage)) .intro-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+body:where(:has(> main > .learning-stage)) .intro-index {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 1.25rem clamp(1rem, 2.6vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+body:where(:has(> main > .learning-stage)) .intro-index .index-title {
+  display: block;
+  margin-bottom: .8rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+body:where(:has(> main > .learning-stage)) .intro-index dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+body:where(:has(> main > .learning-stage)) .intro .intro-index dl > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+  min-inline-size: 0;
+  padding: .65rem 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+body:where(:has(> main > .learning-stage)) .intro-index dd {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+body:where(:has(> main > .learning-stage)) .intro-index dt {
+  margin: 0;
+  font-size: .75rem;
+}
+
+body:where(:has(> main > .learning-stage)) .roadmap > .section-top h2 {
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  letter-spacing: -.046em;
+}
+
+body:where(:has(> main > .learning-stage)) .route-map {
+  border-radius: 16px;
+}
+
+body:where(:has(> main > .learning-stage)) .map-heading {
+  background: var(--paper);
+  font-size: .78rem;
+}
+
+body:where(:has(> main > .learning-stage)) .route-number {
+  border-color: var(--route);
+}
+
+body:where(:has(> main > .learning-stage)) .route-nodes a:focus-visible {
+  border-radius: 8px;
+  outline-offset: -3px;
+}
+
+body:where(:has(> main > .learning-stage)) :is(.text-link, .journey-bar a) {
+  color: var(--accent);
+}
+
+body:where(:has(> main > .learning-stage)) .filters :is(input[type="search"], select) {
+  border-color: var(--liquid-rim);
+}
+
+body:where(:has(> main > .learning-stage)) .save[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+body:where(:has(> main > .learning-stage)) :is(.book-index a, .chapter > summary):hover :is(h3, .chapter-title) {
+  color: var(--accent);
+}
+
+.book-page .book-layout {
+  column-gap: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.book-page .book-cover {
+  padding: clamp(1.25rem, 3.4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.book-page .book-cover h1 {
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  text-wrap: pretty;
+}
+
+.book-page .book-meta {
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+
+.book-page .book-prose :is(img, video) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.book-page .book-prose h2 {
+  padding-block-start: 1.15rem;
+  border-block-start: 1px solid var(--line);
+  scroll-margin-top: 22px;
+}
+
+.book-page .book-toc {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.book-page .book-toc nav {
+  gap: .2rem;
+  padding-inline-start: .5rem;
+}
+
+.book-page .book-toc nav a {
+  padding: .45rem .55rem;
+  border-radius: 6px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.book-page .book-toc nav a[aria-current="location"] {
+  background: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.book-page .book-next a:hover span {
+  color: var(--accent);
+}
+
+.book-page footer > a {
+  display: inline-block;
+  margin-inline-end: .75rem;
+}
+
+@media (min-width: 951px) {
+  .book-page .book-toc {
+    max-block-size: calc(100vh - 150px);
+    max-block-size: calc(100dvh - 150px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 700px) {
+  :where(body.book-page, body:has(> main > .learning-stage)) .mast nav a {
+    min-height: 44px;
+    padding-inline: .2rem;
+  }
+
+  :where(body.book-page, body:has(> main > .learning-stage)) .mast .theme-picker select {
+    min-height: 44px;
+  }
+
+  body:where(:has(> main > .learning-stage)) .intro {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding-block: 2.75rem 0;
+  }
+
+  body:where(:has(> main > .learning-stage)) .intro h1 {
+    font-size: clamp(2rem, 10vw, 3.7rem);
+  }
+
+  body:where(:has(> main > .learning-stage)) .intro-index dl {
+    gap: 0 .7rem;
+  }
+
+  body:where(:has(> main > .learning-stage)) .intro-index .index-title {
+    margin-bottom: .4rem;
+  }
+
+  body:where(:has(> main > .learning-stage)) .pagination {
+    gap: .75rem;
+  }
+
+  .book-page .book-prose h2 {
+    scroll-margin-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body:where(:has(> main > .learning-stage)) .route-map:not(:focus-within) {
+      animation: study-route-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    @keyframes study-route-arrive {
+      from { transform: translateY(16px); }
+      to { transform: none; }
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(body.book-page, body:has(> main > .learning-stage)) :is(.glass, .mast nav, .mast .theme-picker select) {
+    background: var(--surface);
+    border-color: var(--muted);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(body.book-page, body:has(> main > .learning-stage)) :is(.book-cover, .book-toc, .intro-index, .route-number) {
+    border-color: CanvasText;
+  }
+
+  body:where(:has(> main > .learning-stage)) .save[aria-pressed="true"] {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  body:where(:has(> main > .learning-stage)) .route-nodes a:is([aria-current="step"], [data-done="true"]) .route-number {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media print {
+  :root > body:where(.book-page, :has(> main > .learning-stage)),
+  :root[data-mode="dark"] > body:where(.book-page, :has(> main > .learning-stage)) {
+    --paper: white;
+    --surface: white;
+    --field: white;
+    --ink: black;
+    --muted: #333;
+    --line: #999;
+    --accent: #173b4b;
+    --soft: #f5f5f5;
+    --glow: transparent;
+    --glow-alt: transparent;
+    --grid: transparent;
+    --shadow: transparent;
+    color-scheme: light;
+  }
+
+  :root[data-mode="dark"] .book-page :is(.shiki, .shiki span) {
+    background-color: white !important;
+    color: black !important;
+  }
+
+  .book-page .book-cover {
+    padding: 0;
+    border: 0;
+  }
+}

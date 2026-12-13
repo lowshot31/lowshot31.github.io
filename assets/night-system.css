@@ -1,0 +1,120 @@
+/* Hallmark · selected Night Studio system · cool ink, white type, ice blue. */
+body.shell {
+  --paper-j: light-dark(#edf3f7, #101820);
+  --ink-j: light-dark(#172936, #edf4f8);
+  --muted-j: light-dark(#475e6f, #adbeca);
+  --line-j: light-dark(#c6d6e1, #344652);
+  --surface: light-dark(#e1eaf0, #17242e);
+  --panel: light-dark(#f7fafc, #1b2935);
+  --soft: light-dark(#d6e7f0, #213846);
+  --night-accent: light-dark(#285f76, #a8d8ea);
+  --night-on-accent: light-dark(#ffffff, #102731);
+  --night-raised: var(--panel);
+  --copper-j: var(--night-accent);
+  --accent: var(--night-accent);
+  --night-nav: light-dark(rgb(237 243 247 / 94%), rgb(16 24 32 / 94%));
+  --night-focus: light-dark(#305d85, #a8d8ea);
+  --night-nav-height: 86px;
+  --liquid-ink: var(--ink-j);
+  --liquid-solid: var(--panel);
+  --liquid-top: light-dark(rgb(255 255 255 / 82%), rgb(71 107 128 / 64%));
+  --liquid-bottom: light-dark(rgb(202 223 236 / 73%), rgb(34 58 75 / 90%));
+  --liquid-rim: light-dark(rgb(52 84 107 / 27%), rgb(170 214 236 / 38%));
+  --liquid-highlight: light-dark(rgb(255 255 255 / 90%), rgb(224 246 255 / 52%));
+  --liquid-shade: light-dark(rgb(33 72 98 / 17%), rgb(2 13 23 / 59%));
+  --liquid-gleam: light-dark(rgb(255 255 255 / 58%), rgb(221 250 255 / 21%));
+  --liquid-shadow: light-dark(rgb(26 58 80 / 14%), rgb(5 14 23 / 49%));
+  --liquid-tint-solid: var(--night-accent);
+  --liquid-tint-top: light-dark(#316f87, #b2e3f0);
+  --liquid-tint-bottom: light-dark(#25586e, #94cde3);
+  --liquid-tint-ink: var(--night-on-accent);
+  --liquid-focus: var(--night-focus);
+  --gutter: clamp(20px, 3.75vw, 56px);
+  background: var(--paper-j);
+  color: var(--ink-j);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+html:has(body.shell) { overflow-x: clip; background: light-dark(#edf3f7, #101820); }
+.shell .wrap-j { width: min(1360px, calc(100% - 2 * var(--gutter))); }
+.shell .folio-nav {
+  width: 100%;
+  margin: 0;
+  top: 0;
+  z-index: 12;
+  border: 0;
+  border-radius: 0;
+  background: var(--night-nav);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+.shell .folio-nav::before { content: none; }
+.shell .folio-nav > .wrap-j {
+  min-height: 68px;
+  padding: 4px 0;
+  gap: clamp(14px, 2.4vw, 36px);
+  border-bottom: 1px solid var(--line-j);
+}
+.shell .folio-nav .folio-brand { font-size: clamp(1.15rem, 2.05vw, 1.84rem); font-weight: 800; letter-spacing: -.04em; }
+.shell .folio-brand i { font-family: inherit; font-style: normal; color: inherit; font-size: inherit; font-weight: 450; letter-spacing: -.04em; }
+.shell .folio-nav nav {
+  margin-inline-start: auto;
+  gap: clamp(7px, 2.1vw, 31px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.shell .folio-nav nav > a { font-size: clamp(.84rem, 1.38vw, 1.16rem); padding-inline: 5px; color: var(--ink-j); }
+.shell .folio-nav nav > a:hover { color: var(--night-accent); background: transparent; }
+.shell .folio-nav .night-theme {
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+}
+.shell .folio-nav .night-theme img { display: block; pointer-events: none; }
+:root[data-mode="dark"] .shell .folio-nav .night-theme img { filter: invert(1); }
+.shell .folio-nav .night-theme select {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  border: 0;
+  padding: 0;
+}
+.shell .folio-nav .night-theme select option { color: var(--ink-j); background: var(--panel); }
+.shell :is(a,button,summary,select):focus-visible { outline-color: var(--night-focus); }
+.shell .night-theme:focus-within { outline: 2px solid var(--night-focus); outline-offset: 3px; }
+.shell :is(main > [id], .case-page [id]) { scroll-margin-top: var(--night-nav-height); }
+.shell .folio-footer { border-color: var(--line-j); background: var(--paper-j); }
+.shell .tint-lilac, .shell .tint-clay, .shell .tint-blue, .shell .tint-gold, .shell .tint-rose {
+  --accent: var(--night-accent);
+  --soft: light-dark(#dcebf2, #203744);
+}
+@media (max-width: 620px) {
+  body.shell { --night-nav-height: 120px; }
+  .shell .folio-nav > .wrap-j { display: grid; grid-template-columns: minmax(0,1fr) 44px; padding: 7px 0; gap: 0 8px; }
+  .shell .folio-nav .folio-brand { min-height: 44px; }
+  .shell .folio-nav .folio-brand i { display: inline; }
+  .shell .folio-nav nav { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 0; }
+  .shell .folio-nav nav > a { justify-content: center; min-height: 44px; font-size: .81rem; }
+  .shell .folio-nav .night-theme { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .shell .folio-nav { background: var(--paper-j); backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(body.shell) { scroll-behavior: auto; }
+}
+@media (forced-colors: active) {
+  .shell .folio-nav .night-theme select { appearance: auto; color: ButtonText; position: static; }
+  .shell .folio-nav .night-theme img { display: none; }
+}

@@ -30,28 +30,23 @@
 })();
 
 (() => {
- const cover = document.querySelector('.journal-home .journal-cover');
+ const cover = document.querySelector('.studio-hero');
  if (!cover) return;
 
- const band = document.querySelector('.journal-index-band');
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
- const targets = document.querySelectorAll('[data-home-reveal], .home-reader .rd-top, .secondary-notes li');
+ const targets = document.querySelectorAll('[data-home-reveal]');
  const active = new Map();
  const clamp = value => Math.max(0, Math.min(1, value));
  let frame = 0;
  let lastCover;
- let lastBand;
 
  function update() {
   frame = 0;
   // Measure the stationary section, while moving only its artwork and copy.
   const bounds = cover.getBoundingClientRect();
   const coverTravel = clamp(-bounds.top / Math.min(440, bounds.height * .7)).toFixed(3);
-  const bandTravel = (1 - 2 * clamp((innerHeight * .95 - bounds.bottom) / (innerHeight * .65))).toFixed(3);
   if (coverTravel !== lastCover) cover.style.setProperty('--cover-travel', coverTravel);
-  if (bandTravel !== lastBand) band.style.setProperty('--index-travel', bandTravel);
   lastCover = coverTravel;
-  lastBand = bandTravel;
  }
 
  function queue() {
@@ -64,11 +59,10 @@
    entering.forEach(({ target }, index) => {
     observer.unobserve(target);
     if (reduced.matches || target.matches(':focus-within')) return;
-    const image = target.dataset.homeReveal === 'image';
     const animation = target.animate([
-     { opacity: image ? .38 : .48, transform: image ? 'translateY(37px) scale(.97)' : 'translateY(26px)' },
+     { opacity: .58, transform: 'translateY(17px)' },
      { opacity: 1, transform: 'none' }
-    ], { duration: image ? 720 : 540, delay: Math.min(index, 3) * 85, easing: 'cubic-bezier(.2,.65,.28,1)', fill: 'backwards' });
+    ], { duration: 430, delay: Math.min(index, 2) * 75, easing: 'cubic-bezier(.2,.65,.28,1)', fill: 'backwards' });
     active.set(target, animation);
     animation.onfinish = animation.oncancel = () => active.delete(target);
    });

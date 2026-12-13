@@ -1,5 +1,13 @@
 # lowshot Journal 디자인 기준
 
+## Night Studio · 2026-12-13
+
+사용자가 고른 Product Design 2번 시안의 짙은 남색 바탕과 옅은 하늘색을 홈, 프로젝트, 개발 노트, X-Plore에 사용한다. 첫 화면 오른쪽은 실제 프로젝트 바로가기와 Note Pilot 파일 작업 검토 화면이다. 상영실 배경은 ImageGen으로 별도 생성했고, 프로젝트 화면은 저장소의 원본 캡처를 사용한다. 홈의 소개 다음에 곧바로 프로젝트 열람실이 이어진다.
+
+헤더, 글, 표, 코드 표면은 같은 읽기 체계를 쓴다. Liquid Glass의 반사광은 테마와 주요 버튼, 선택 탭에 맞춘다. 프로젝트 화면은 한 개의 선택 표시가 이동하고 글 내용은 짧게 전환한다. 스크롤은 상영실 배경과 미리보기의 깊이 차이로 드러난다. 사용자의 모션 줄이기 설정에 따라 움직임을 제어한다. 따로 저장한 선택이 없으면 다크가 기본이며, 라이트와 시스템 선택도 제공한다.
+
+공용 토큰은 `assets/night-system.css`, 홈과 열람실은 `assets/night-home.css` 및 `assets/night-reader.css`, 학습실은 `assets/night-study.css`에 있다. 테마와 이동 아이콘은 [Bootstrap Icons](https://icons.getbootstrap.com/)의 MIT 배포본을 사용한다.
+
 ## 홈페이지 개편 · 2026-12-13
 
 - [Voyager](https://voyager-template.modulify.website/)의 실제 첫 화면과 섹션 이동을 확인했다. 종이 바탕, 판화, 인쇄 제목의 외곽선과 그림자, 검정색 가로 띠, 스크롤에 맞춰 드러나는 섹션을 블로그 홈에 반영했다. 홈의 검정 띠는 프로젝트·개발 노트·실험실 탐색에 사용한다.
