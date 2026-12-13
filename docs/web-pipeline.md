@@ -105,6 +105,8 @@ node tools/web-pipeline.mjs check
 node tools/web-pipeline.mjs sync-out --vault=C:/Tools/memo --study-only
 ```
 
+게시할 글을 추가하면 `_journal/xplore-curriculum-groups.json`의 주제 한 곳에 글의 `stage`를 넣는다. 그룹의 배열 순서가 해당 주제의 읽기 순서다. 여러 주제를 거치는 추천 경로는 `_journal/xplore-curriculum.mjs`에서 관리한다. 웹 주제별 목록과 Obsidian의 `X-Plore MOC`가 같은 데이터를 사용한다. 누락한 글, 중복 분류, 없는 글로 연결되는 경로는 빌드에서 잡는다.
+
 ## Obsidian에서 본문 작성하고 가져오기
 
 ```powershell

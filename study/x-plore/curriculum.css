@@ -1,0 +1,249 @@
+/* Night Studio’s type, surfaces and glass controls applied to the study index. */
+.learning-stage .intro {
+  padding-block-end: 0;
+}
+
+.book-shelf,
+.reading-paths {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+:is(#book, #roadmap, #paths, .study-topic, .reading-path) {
+  scroll-margin-block-start: 7rem;
+}
+
+.study-search:not([hidden]) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: .75rem 1rem;
+  border-radius: 12px;
+}
+
+.study-search label {
+  font-weight: 650;
+}
+
+.study-search-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: .5rem;
+}
+
+.study-search input,
+.study-search button {
+  min-block-size: 44px;
+  padding-inline: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.study-search input {
+  min-inline-size: 0;
+}
+
+.study-search input::placeholder,
+.study-results {
+  color: var(--muted);
+}
+
+.study-search button:not(:disabled):hover,
+.study-topic summary:hover,
+.reading-path summary:hover {
+  background: var(--soft);
+}
+
+.study-search button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.study-results {
+  margin-block: 1rem .5rem;
+  font-size: .85rem;
+}
+
+.study-topics {
+  border-block-start: 1px solid var(--line);
+}
+
+.study-topic {
+  border-block-end: 1px solid var(--line);
+}
+
+:is(.study-topic, .reading-path) > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content .75rem;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  min-block-size: 56px;
+  padding: .9rem 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+:is(.study-topic, .reading-path) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.study-topic, .reading-path) > summary::after {
+  content: "";
+  inline-size: .45rem;
+  block-size: .45rem;
+  border-block-end: 2px solid var(--muted);
+  border-inline-end: 2px solid var(--muted);
+  transform: rotate(45deg);
+  justify-self: center;
+}
+
+:is(.study-topic, .reading-path)[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+:is(.study-topic, .reading-path)[open] > summary .topic-name > span {
+  color: var(--accent);
+}
+
+.topic-name {
+  display: grid;
+  gap: .15rem;
+  min-inline-size: 0;
+}
+
+.topic-name > span {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.topic-name small,
+.topic-count,
+.topic-lesson-description {
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.55;
+}
+
+.topic-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.topic-lessons {
+  margin: 0 1rem 1rem;
+  padding: .25rem 1rem .25rem 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.topic-lessons li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+:is(.topic-lessons, .reading-path-body ol) li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-lessons a {
+  display: grid;
+  align-content: center;
+  gap: .2rem;
+  min-block-size: 44px;
+  padding: .65rem .3rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.topic-lesson-title {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+:is(.topic-lessons a:hover .topic-lesson-title, .reading-path-body a:hover) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.reading-path-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .8rem;
+}
+
+.reading-path {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.reading-path > summary {
+  border-radius: inherit;
+}
+
+.reading-path-body {
+  padding: .15rem 1rem 1rem;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.reading-path-body strong {
+  color: var(--ink);
+}
+
+.reading-path-body ol {
+  margin-block: .65rem .9rem;
+  padding-inline-start: 1.25rem;
+}
+
+.reading-path-body a {
+  display: grid;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+:is(.study-search, .study-topic, .reading-path) :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@media (min-width: 701px) {
+  .learning-stage > .intro {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .study-search:not([hidden]),
+  .reading-path-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.study-topic, .reading-path) > summary {
+    gap: .6rem;
+    padding-inline: .65rem;
+  }
+
+  .topic-lessons {
+    margin-inline: .45rem;
+    padding-inline: 1.9rem .65rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.study-topic, .reading-path) > summary::after {
+    transition: transform 160ms ease;
+  }
+}

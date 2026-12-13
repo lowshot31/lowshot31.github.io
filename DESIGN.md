@@ -8,6 +8,8 @@
 
 공용 토큰은 `assets/night-system.css`, 홈과 열람실은 `assets/night-home.css` 및 `assets/night-reader.css`, 학습실은 `assets/night-study.css`에 있다. 테마와 이동 아이콘은 [Bootstrap Icons](https://icons.getbootstrap.com/)의 MIT 배포본을 사용한다.
 
+X-Plore 학습 글은 첫 화면 아래에서 주제 접기와 통합 검색으로 찾아볼 수 있다. 주제 목록은 얇은 구분선과 글 수를 사용하고, 검색 조작부에 학습실 공용 유리 표면을 적용한다. 기본 8단계와 목표별 추천 순서는 별도 위치에 놓고 각 경로에서 실제 본문을 바로 읽을 수 있게 연결한다. 접기와 링크는 스크립트 없이도 표시된다. Obsidian 목차는 웹과 같은 분류와 순서 데이터를 사용한다.
+
 ## 홈페이지 개편 · 2026-12-13
 
 - [Voyager](https://voyager-template.modulify.website/)의 실제 첫 화면과 섹션 이동을 확인했다. 종이 바탕, 판화, 인쇄 제목의 외곽선과 그림자, 검정색 가로 띠, 스크롤에 맞춰 드러나는 섹션을 블로그 홈에 반영했다. 홈의 검정 띠는 프로젝트·개발 노트·실험실 탐색에 사용한다.

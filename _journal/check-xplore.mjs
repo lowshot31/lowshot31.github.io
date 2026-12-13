@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {branches,stages} from './xplore-plan.mjs';
-import {studyHeadingId} from './study-book.mjs';
+import {studyEntries,studyHeadingId} from './study-book.mjs';
+import {buildCurriculum} from './xplore-curriculum.mjs';
 const data=JSON.parse(await readFile(new URL('./xplore-catalog.json',import.meta.url),'utf8'));
 const html=await readFile(new URL('../study/x-plore/index.html',import.meta.url),'utf8');
 assert.equal(data.categories.length,82);assert.equal(data.resources.length,929);assert.equal(data.occurrences,1438);
@@ -13,6 +14,20 @@ assert.equal(data.categories.reduce((n,c)=>n+c.count,0),1438);
 assert.ok(data.resources.find(r=>r.id==='149418311').categories.includes('c0'),'Malformed upstream multiline link must retain LLM membership');
 const domIds=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(domIds).size,domIds.length);
 for(const match of html.matchAll(/href="#([^"]+)"/g))assert.ok(domIds.includes(match[1]),'Broken anchor '+match[1]);
+const {groups,paths,entryByStage}=buildCurriculum(await studyEntries());
+const lessonLinks=markup=>[...markup.matchAll(/href="\.\/([a-z0-9-]+)\/"/g)].map(match=>match[1]);
+const topicRows=[...html.matchAll(/<details class="study-topic" id="topic-([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)];
+assert.deepEqual(topicRows.map(row=>row[1]),groups.map(group=>group.id),'Topic order differs from the curriculum');
+for(const [i,[,id,markup]] of topicRows.entries()){
+ assert.deepEqual(lessonLinks(markup),groups[i].stages,'Topic lessons differ from '+id);
+}
+const pathRows=[...html.matchAll(/<details class="reading-path" id="path-([^"]+)">([\s\S]*?)<\/details>/g)];
+assert.deepEqual(pathRows.map(row=>row[1]),paths.slice(1).map(path=>path.id),'Recommended paths differ from the curriculum');
+for(const [i,[,id,markup]] of pathRows.entries()){
+ assert.deepEqual(lessonLinks(markup),paths[i+1].stages,'Recommended reading order differs from '+id);
+}
+assert.deepEqual(paths[0].stages,stages.map(stage=>stage.id),'The core curriculum must follow the roadmap');
+assert.equal(topicRows.flatMap(row=>lessonLinks(row[2])).length,entryByStage.size);
 const rows=[...html.matchAll(/<li class="resource" data-resource="(\d+)"[^>]*>([\s\S]*?)<\/li>/g)];
 assert.deepEqual(rows.map(row=>row[1]),data.resources.map(resource=>resource.id),'Resource IDs must match the catalog in order');
 const chapterPaths=new Set();
@@ -50,4 +65,4 @@ if(process.argv[2]){
  for(const [i,block]of blocks.entries()){const links=[...block.matchAll(/https:\/\/lvynote\.blog\.csdn\.net\/article\/details\/\d+/g)].map(m=>m[0]);assert.equal(links.length,data.categories[i].count);for(const url of links){urls.add(url);assert.ok(data.resources.find(r=>r.url===url)?.categories.includes('c'+i));}count+=links.length;}
  assert.equal(count,1438);assert.equal(urls.size,929);console.log('Pinned upstream snapshot reconciled, including malformed multiline RAG link.');
 }
-console.log(`PASS: 82 categories, 1,438 memberships, all 929 resources linked to ${chapterPaths.size} internal study chapters, 8 stages, and ${branches.length} deep pathways with ${branches.reduce((sum,branch)=>sum+branch.order.length,0)} implemented steps.`);
+console.log(`PASS: ${entryByStage.size} lessons grouped in ${groups.length} study topics with ${paths.length} recommended orders; 82 source categories, all 929 resources linked, and ${branches.length} deep pathways with ${branches.reduce((sum,branch)=>sum+branch.order.length,0)} implemented steps.`);

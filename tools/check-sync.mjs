@@ -21,6 +21,15 @@ function fixture(name){
  // The fixture supplies only the documented studyEntries input contract. The sync
  // implementation itself is copied verbatim and executed as a real CLI process.
  write(resolve(root,'_journal/study-book.mjs'),`import {readFileSync} from 'node:fs';\nexport async function studyEntries(){const raw=readFileSync(new URL('../content/study/foundation.md',import.meta.url),'utf8');return [{file:'foundation.md',stage:'foundation',title:'Foundation',raw}];}\n`);
+ copyFileSync(resolve(repo,'_journal/xplore-obsidian.mjs'),resolve(root,'_journal/xplore-obsidian.mjs'));
+ write(resolve(root,'_journal/xplore-curriculum.mjs'),`
+export function buildCurriculum(entries){
+ const stages=['foundation'];
+ const groups=[{id:'development',title:'개발 입문',description:'개발 도구와 기본 문법',stages}];
+ const paths=[{id:'first-project',title:'첫 프로젝트',description:'작은 프로그램 만들기',prerequisite:'처음부터 시작',outcome:'프로그램 실행',stages}];
+ return {groups,paths,entryByStage:new Map(entries.map(entry=>[entry.stage,entry]))};
+}
+`);
  write(resolve(root,'content/study/foundation.md'),original);
  write(resolve(root,'docs/web-pipeline.md'),'Pipeline guide\n');write(resolve(root,'docs/obsidian-blog-reader.css'),'body { color: blue; }\n');
  write(resolve(root,'.pipeline/obsidian/manifest.json'),JSON.stringify({projects:[{path:'Project/Archive.md',moc:'Project/MOC.md'}],hubPath:'Project/Hub.md'}));
@@ -33,6 +42,9 @@ function run(f,mode,expected=0,pattern){const r=spawnSync(process.execPath,[reso
 function test(name,fn){fn();count++;console.log('PASS '+name);}
 test('round trip, MOC preservation, appearance merge, and no-op',()=>{
  const f=fixture('roundtrip');run(f,'sync-out');assert.equal(read(f.note),original);assert.match(read(resolve(f.vault,'Project/MOC.md')),/Keep my notes\./);const appearance=JSON.parse(read(resolve(f.vault,'.obsidian/appearance.json')));assert.deepEqual(appearance.enabledCssSnippets,['user-snippet','lowshot-blog-reader']);assert.equal(appearance.custom,42);
+ const studyHub=read(resolve(f.vault,'01. Projects/X-Plore/X-Plore MOC.md'));
+ assert.match(studyHub,/### 첫 프로젝트 학습 경로[\s\S]*1\. \[\[01\. Projects\/X-Plore\/foundation\|Foundation\]\]/u);
+ assert.match(studyHub,/### 개발 입문[\s\S]*- \[\[01\. Projects\/X-Plore\/foundation\|Foundation\]\]/u);
  const changed=original+'\nMy edited study paragraph.\n';write(f.note,changed);const result=run(f,'sync-in');assert.equal(read(f.source),changed);const m=JSON.parse(read(resolve(result.backups,'manifest.json')));const entry=m.entries.find(x=>x.target===f.source);assert.ok(entry?.existedBefore);assert.equal(read(resolve(result.backups,entry.backupFile)),original);assert.equal(entry.afterSha256,createHash('sha256').update(changed).digest('hex'));assert.ok(m.entries.some(x=>x.target===f.state));assert.equal(run(f,'sync-out').written,0);
 });
 test('workspace-only changes export normally',()=>{const f=fixture('workspace-only');run(f,'sync-out');const changed=original+'Workspace edit\n';write(f.source,changed);run(f,'sync-out');assert.equal(read(f.note),changed);});
