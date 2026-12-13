@@ -35,7 +35,7 @@ export function atlasHome(projects, notes) {
   <section class="journal-cover" aria-labelledby="archive-title">
     <img class="journal-cover-art" src="assets/covers/journal-engraving.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
     <div class="journal-cover-copy wrap-j">
-      <h1 id="archive-title" class="ink-heading"><span>만들고, 이해하고.</span><span>기록으로 남기다.</span></h1>
+      <h1 id="archive-title" class="ink-heading"><span>만들고, 이해하고.</span> <span>기록으로 남기다.</span></h1>
       <p>직접 만든 프로젝트의 구조와 기술을 선택한 이유를 코드와 함께 기록합니다.</p>
       <div class="journal-cover-actions">
         <a data-liquid="prominent" href="#projects">프로젝트 읽기</a>
@@ -45,17 +45,17 @@ export function atlasHome(projects, notes) {
     <a class="journal-cover-next" data-liquid href="#featured-work" aria-label="대표 프로젝트로 스크롤"><span aria-hidden="true">↓</span></a>
   </section>
   <nav class="journal-index-band" aria-label="홈 목차"><ul class="wrap-j">
-    <li><a href="#projects">프로젝트</a></li>
-    <li><a href="#notes">개발 노트</a></li>
-    <li><a href="lab/">실행 실험실</a></li>
+    <li><a href="#projects"><span>프로젝트</span></a></li>
+    <li><a href="#notes"><span>개발 노트</span></a></li>
+    <li><a href="lab/"><span>실행 실험실</span></a></li>
   </ul></nav>
   <section id="featured-work" class="journal-featured wrap-j" aria-labelledby="featured-title">
-    <div class="journal-featured-intro" data-home-reveal>
-      <h2 id="featured-title" class="ink-heading">대표 프로젝트</h2>
-      <p>노트 편집, 병렬 PR 검토, 게임 기획 도구에서 문제를 어떻게 풀었는지 살펴보세요.</p>
+    <div class="journal-featured-intro">
+      <h2 id="featured-title" class="ink-heading" data-home-reveal>대표 프로젝트</h2>
+      <p data-home-reveal>노트 편집, 병렬 PR 검토, 게임 기획 도구에서 문제를 어떻게 풀었는지 살펴보세요.</p>
       <a class="journal-text-link" href="#projects">프로젝트 전체 목록</a>
     </div>
-    <figure class="feature-cover" aria-label="대표 프로젝트 미리 보기" data-home-reveal><div class="lead-viewport">${covers.map(lead).join('')}</div>
+    <figure class="feature-cover" aria-label="대표 프로젝트 미리 보기"><div class="lead-viewport" data-home-reveal="image">${covers.map(lead).join('')}</div>
       <figcaption><span>프로젝트 화면</span><div class="lead-controls" hidden><button type="button" data-liquid aria-label="이전 대표 프로젝트" data-dir="-1">←</button><output aria-live="polite" aria-label="현재 대표 프로젝트">01 / 03</output><button type="button" data-liquid aria-label="다음 대표 프로젝트" data-dir="1">→</button></div></figcaption></figure>
   </section>
   <aside class="enterprise-invite wrap-j" aria-label="학습 로드맵" data-home-reveal><div><p>X-Plore 학습 아틀라스</p><h2>공부의 순서를 그리다.</h2><span>개발 기초부터 RAG와 에이전트까지 한국어 본문과 코드 실습으로 공부합니다.</span></div><a data-liquid href="study/x-plore/">학습 본문 읽기</a></aside>

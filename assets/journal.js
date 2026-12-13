@@ -27,7 +27,7 @@ if ('IntersectionObserver' in window && Element.prototype.animate) {
       if (!noMotion.matches) entry.target.animate([{opacity:.66, transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}], {duration:390,easing:'cubic-bezier(.18,.7,.3,1)'});
     }
   }, {threshold:.13});
-  document.querySelectorAll('.index-entry,.case-section,.secondary-notes li').forEach(el => reveal.observe(el));
+  document.querySelectorAll('.index-entry,.case-section').forEach(el => reveal.observe(el));
 }
 const plates = document.querySelectorAll('.diagram-plate');
 if (plates.length && 'IntersectionObserver' in window) {

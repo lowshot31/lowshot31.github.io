@@ -69,7 +69,9 @@
       picker.open = false;
       title.focus({ preventScroll:true });
       const bounds = title.getBoundingClientRect();
-      if (bounds.top < 72 || bounds.bottom > innerHeight) title.scrollIntoView({block:'start'});
+      const header = document.querySelector('.folio-nav');
+      const clearance = header ? Math.max(0, header.getBoundingClientRect().bottom) + 12 : 0;
+      if (bounds.top < clearance || bounds.bottom > innerHeight) title.scrollIntoView({block:'start', behavior:'instant'});
     }
   }
 

@@ -15,6 +15,7 @@
 .journal-home, html:has(.journal-home) { overflow-x: clip; }
 .journal-home .folio-nav { z-index: 12; }
 .journal-home main > [id] { scroll-margin-top: 110px; }
+.journal-home .rd-cover h3 { scroll-margin-top: 110px; }
 
 .journal-cover {
   position: relative;
@@ -82,16 +83,16 @@
   font-size: 1.25rem;
   text-decoration: none;
 }
-.journal-index-band { background: var(--cover-dark); color: var(--cover-white); }
+.journal-index-band { overflow: clip; background: var(--cover-dark); color: var(--cover-white); }
 .journal-index-band ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 0; padding: 0; list-style: none; }
 .journal-index-band li + li { border-inline-start: 1px solid var(--index-rule); }
 .journal-index-band a {
   display: grid;
-  min-height: 76px;
+  min-height: 93px;
   place-items: center;
   padding: 8px;
   color: inherit;
-  font-size: clamp(.87rem, 2.6vw, 1.92rem);
+  font-size: clamp(.98rem, 3.1vw, 2.35rem);
   font-weight: 850;
   letter-spacing: -.048em;
   text-align: center;
@@ -100,6 +101,15 @@
 }
 .journal-index-band a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .journal-index-band a:focus-visible { outline: 2px solid var(--cover-white); outline-offset: -5px; }
+.journal-index-band a span { display: block; }
+@media (min-width: 701px) {
+  @supports (-webkit-text-stroke: 1px currentColor) {
+    .journal-index-band li:nth-child(2) a:not(:hover, :focus-visible) span {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--cover-white);
+    }
+  }
+}
 
 .journal-featured {
   display: grid;
@@ -124,19 +134,19 @@
   .journal-home .folio-nav nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
   .journal-home .folio-nav nav > a { justify-content: center; min-height: 40px; padding-inline: 3px; }
   .journal-home .folio-nav .theme-picker { position: absolute; inset: 11px 14px auto auto; font-size: .8rem; }
-  .journal-home main > [id] { scroll-margin-top: 132px; }
+  .journal-home main > [id], .journal-home .rd-cover h3 { scroll-margin-top: 145px; }
   .journal-cover {
     align-items: start;
-    min-height: max(570px, calc(94svh - 12px));
+    min-height: clamp(580px, 84svh, 780px);
     margin-top: -113px;
-    padding-block: max(145px, 23svh) 154px;
+    padding-block: clamp(148px, 18svh, 188px) 162px;
   }
-  .journal-cover-art { inset: auto 0 0; height: clamp(210px, 69vw, 427px); object-position: center bottom; mask-image: linear-gradient(transparent, currentColor 25%); }
+  .journal-cover-art { inset: auto 0 0; height: clamp(218px, 74vw, 427px); object-position: center bottom; mask-image: linear-gradient(transparent, currentColor 24%); }
   .journal-cover::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 50% 43%, var(--cover-fade) 20%, transparent 60%); pointer-events: none; }
   .journal-cover h1 { margin-bottom: 21px; font-size: clamp(2.2rem, 10.3vw, 4.65rem); }
   .journal-cover-copy > p { max-width: 26ch; }
   .journal-cover-actions { margin-top: 23px; }
-  .journal-index-band a { min-height: 56px; }
+  .journal-index-band a { min-height: 64px; }
   .journal-featured { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 43px 48px; }
   .journal-featured-intro p { margin-block: 11px 6px; }
 }
@@ -150,12 +160,14 @@
     from { opacity: .32; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
-  @supports (animation-timeline: view()) {
-    .journal-cover-art { animation: cover-drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-    [data-home-reveal] { animation: section-unfold linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
-    [data-home-reveal]:focus-within { animation: none; }
-    @keyframes cover-drift { from { transform: scale(1.025); } to { transform: translateY(7%) scale(1.06); } }
-    @keyframes section-unfold { from { opacity: .55; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .journal-cover-art {
+    transform: translate3d(0, calc(var(--cover-travel, 0) * clamp(40px, 15svh, 118px)), 0) scale(calc(1 + var(--cover-travel, 0) * .11));
+  }
+  .journal-cover-copy:not(:focus-within) {
+    transform: translate3d(0, calc(var(--cover-travel, 0) * clamp(-62px, -8svh, -38px)), 0);
+  }
+  .journal-index-band a:not(:focus-visible) span {
+    transform: translate3d(calc(var(--index-travel, 0) * clamp(13px, 4vw, 60px)), 0, 0);
   }
 }
 @media (forced-colors: active) {
