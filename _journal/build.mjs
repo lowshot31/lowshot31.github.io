@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { codexNotes } from './codex-notes.mjs';
@@ -17,6 +18,12 @@ import { buildXplore } from './xplore-page.mjs';
 import { buildStudyBook } from './study-book.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const homeAssetVersions = new Map(await Promise.all([
+  'journal-voyager.css', 'journal-motion.js', 'journal.js', 'reader-home.js'
+].map(async file => {
+  const bytes = await readFile(resolve(root, 'assets', file));
+  return [file, createHash('sha256').update(bytes).digest('hex').slice(0, 12)];
+})));
 const domain = 'https://lowshot31.github.io';
 const notes = [...codexNotes, queueNote, orchestraNote];
 const cases = [...productProjects, ...archiveProjects, ...moreProjects, ...otherProjects];
@@ -26,14 +33,16 @@ if (projects.some(p=>!p) || new Set(projects.map(p=>p.slug)).size !== cases.leng
 
 function documentFor({ title, description, path = '', content, type = 'home', image = 'note-pilot', featureStyles = false }) {
   const base = path ? '../../' : './';
+  const homeAsset = file => `${base}assets/${file}?v=${homeAssetVersions.get(file)}`;
+  const journalScript = file => type === 'home' ? homeAsset(file) : `${base}assets/${file}`;
   const canonical = domain + '/' + path;
   return `<!doctype html>
 <html lang="ko" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f6f2">
 <script src="${base}assets/theme-init.js"></script><link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="${path?'article':'website'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${domain}/assets/${image==='glass'?'parallel-glass.webp':'covers/'+image+'.webp'}">${type==='home'?'<link rel="preload" href="assets/covers/journal-engraving.webp" as="image" fetchpriority="high">':''}
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}assets/journal.css">${type==='note'?`<link rel="stylesheet" href="${base}assets/article.css">`:''}<link rel="stylesheet" href="${base}assets/atlas.css">
-<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? '<link rel="stylesheet" href="assets/reader-home.css"><script defer src="assets/reader-home.js"></script>' : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
-${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<link rel="stylesheet" href="${base}assets/journal-lab.css">${type==='home'?'<link rel="stylesheet" href="assets/journal-voyager.css">':''}<link rel="stylesheet" href="${base}assets/journal-motion.css"><script defer src="${base}assets/journal-motion.js"></script><script defer src="${base}assets/theme.js"></script><script defer src="${base}assets/journal.js"></script></head><body class="shell${type==='home'?' journal-home':''}">${header(base)}${content}${footer(base)}</body></html>\n`;
+<link rel="stylesheet" href="${base}assets/reading.css">${type==='home' ? `<link rel="stylesheet" href="assets/reader-home.css"><script defer src="${homeAsset('reader-home.js')}"></script>` : ''}${featureStyles || type==='home' ? `<link rel="stylesheet" href="${base}assets/feature.css">` : ''}
+${type==='settlement' ? '<link rel="stylesheet" href="./brief.css"><link rel="stylesheet" href="./demo.css"><script type="module" src="./demo.mjs"></script>' : ''}<link rel="stylesheet" href="${base}assets/journal-lab.css">${type==='home'?`<link rel="stylesheet" href="${homeAsset('journal-voyager.css')}">`:''}<link rel="stylesheet" href="${base}assets/journal-motion.css"><script defer src="${journalScript('journal-motion.js')}"></script><script defer src="${base}assets/theme.js"></script><script defer src="${journalScript('journal.js')}"></script></head><body class="shell${type==='home'?' journal-home':''}">${header(base)}${content}${footer(base)}</body></html>\n`;
 }
 async function write(path, options) {
   const target = resolve(root, path, 'index.html');
