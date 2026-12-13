@@ -20,7 +20,7 @@ function fixture(name){
  copyFileSync(production,resolve(root,'tools/sync-obsidian.mjs'));
  // The fixture supplies only the documented studyEntries input contract. The sync
  // implementation itself is copied verbatim and executed as a real CLI process.
- write(resolve(root,'_journal/study-book.mjs'),`import {readFileSync} from 'node:fs';\nexport async function studyEntries(){const raw=readFileSync(new URL('../content/study/foundation.md',import.meta.url),'utf8');return [{file:'foundation.md',title:'Foundation',raw}];}\n`);
+ write(resolve(root,'_journal/study-book.mjs'),`import {readFileSync} from 'node:fs';\nexport async function studyEntries(){const raw=readFileSync(new URL('../content/study/foundation.md',import.meta.url),'utf8');return [{file:'foundation.md',stage:'foundation',title:'Foundation',raw}];}\n`);
  write(resolve(root,'content/study/foundation.md'),original);
  write(resolve(root,'docs/web-pipeline.md'),'Pipeline guide\n');write(resolve(root,'docs/obsidian-blog-reader.css'),'body { color: blue; }\n');
  write(resolve(root,'.pipeline/obsidian/manifest.json'),JSON.stringify({projects:[{path:'Project/Archive.md',moc:'Project/MOC.md'}],hubPath:'Project/Hub.md'}));

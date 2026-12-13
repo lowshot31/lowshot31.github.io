@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {stages} from './xplore-plan.mjs';
+import {branches,stages} from './xplore-plan.mjs';
+import {studyHeadingId} from './study-book.mjs';
 const data=JSON.parse(await readFile(new URL('./xplore-catalog.json',import.meta.url),'utf8'));
 const html=await readFile(new URL('../study/x-plore/index.html',import.meta.url),'utf8');
 assert.equal(data.categories.length,82);assert.equal(data.resources.length,929);assert.equal(data.occurrences,1438);
@@ -25,6 +26,23 @@ await Promise.all([...chapterPaths].map(async stage=>{
  assert.ok(article.includes('class="book-prose"'),'Empty or invalid study chapter '+stage);
 }));
 for(const stage of stages){assert.ok(domIds.includes(stage.id));for(const [id]of stage.resources)assert.ok(data.resources.some(r=>r.id===id));}
+for(const branch of branches){
+ const href=`./${branch.stage}/`;
+ assert.ok(html.includes(`class="branch-read" href="${href}"`),'Missing path to '+branch.stage);
+ const page=await readFile(new URL(`../study/x-plore/${branch.stage}/index.html`,import.meta.url),'utf8');
+ const sections=[...page.matchAll(/<h2 id="([^"]+)">[\s\S]*?<\/h2>([\s\S]*?)(?=<h2 |<\/div><nav|$)/g)];
+ for(const [i,topic] of branch.order.entries()){
+  const id=studyHeadingId(`${i+1}. ${topic}`);
+  assert.ok(html.includes(`class="branch-step" href="${href}#${id}"`),'Missing branch step link '+id);
+  const section=sections.find(s=>s[1]===id);
+  assert.ok(section?.[2].includes('class="code-block"'),`Missing section or exercise in ${branch.stage}#${id}`);
+ }
+ const body=page.split('<div class="book-prose">')[1].split('<nav class="book-next"')[0];
+ for(const [,chapter,anchor] of body.matchAll(/href="\.\.\/([a-z0-9-]+)\/(?:#([^"]+))?"/g)){
+  const lesson=await readFile(new URL(`../study/x-plore/${chapter}/index.html`,import.meta.url),'utf8');
+  if(anchor)assert.ok(lesson.includes(`id="${anchor}"`),`Broken lesson anchor ${chapter}#${anchor}`);
+ }
+}
 if(process.argv[2]){
  const original=(await readFile(process.argv[2],'utf8')).split('# Map')[1];const blocks=original.split(/^### /m).slice(1);
  assert.equal(blocks.length,data.categories.length);
@@ -32,4 +50,4 @@ if(process.argv[2]){
  for(const [i,block]of blocks.entries()){const links=[...block.matchAll(/https:\/\/lvynote\.blog\.csdn\.net\/article\/details\/\d+/g)].map(m=>m[0]);assert.equal(links.length,data.categories[i].count);for(const url of links){urls.add(url);assert.ok(data.resources.find(r=>r.url===url)?.categories.includes('c'+i));}count+=links.length;}
  assert.equal(count,1438);assert.equal(urls.size,929);console.log('Pinned upstream snapshot reconciled, including malformed multiline RAG link.');
 }
-console.log(`PASS: 82 categories, 1,438 memberships, all 929 resources linked to ${chapterPaths.size} internal study chapters, 8 stages and internal anchors.`);
+console.log(`PASS: 82 categories, 1,438 memberships, all 929 resources linked to ${chapterPaths.size} internal study chapters, 8 stages, and ${branches.length} deep pathways with ${branches.reduce((sum,branch)=>sum+branch.order.length,0)} implemented steps.`);

@@ -72,3 +72,19 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:780;line-height:1.16;letter-spac
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}.glass:after{display:none}}
 @media(forced-colors:active){.glass,.route-map{border:1px solid CanvasText}.primary,.secondary{border:1px solid ButtonText}.intro h1 em{color:CanvasText}}
 @media print{.site-strip{display:none}.learning-stage{background:none}.intro{padding-top:20px}.intro-title:before{display:none}}
+.branch-step {
+  display: inline-flex;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  align-items: center;
+  color: var(--ink);
+  text-decoration-color: var(--line);
+  text-underline-offset: .24em;
+}
+
+.branch-step:hover,
+.branch-step:focus-visible,
+.branch-read {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}

@@ -93,6 +93,8 @@ node tools/web-pipeline.mjs translate --batch=120 --all
 
 집필 후 `npm run review:xplore`로 한국어 교재를 나누어 `gpt-6.2-astra`에 읽기 전용으로 전달한다. 구조화 결과와 사용량은 `.pipeline/xplore-book-review/`에 저장한다. 초기 검토 결과가 있으면 `npm run review:xplore -- --recheck`로 중요 지적 파일과 새 원고를 검토한다. 재검토에서 발견한 문제를 수정한 뒤 `npm run review:xplore -- --confirm`으로 해당 문제의 해소 여부를 확인한다. 필요하면 `--include=글주소,다른글주소`로 대상을 추가한다. 입력과 모델이 일치하는 검토 기록만 다시 사용한다. 이 모델 검토는 교육 내용·예제·출처 표시를 다루며, 편집자의 원문 열람 기록은 배치별 커버리지에서 확인한다.
 
+새 글만 검토할 때는 `npm run review:xplore -- --only=글주소,다른글주소`를 사용한다. 선택 글 검토는 `.pipeline/xplore-book-selected/`에 기록한다.
+
 Obsidian 열람실에는 웹에 사용한 Markdown 원문을 그대로 동기화한다. 학습실만 업데이트할 때는 다음 순서로 실행한다.
 
 ```powershell
