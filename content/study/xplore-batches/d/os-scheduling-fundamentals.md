@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, operating-systems, scheduling, round-robin]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [154386849, 145862035]
-source_titles: ["computer operating system", "[OS] CPU scheduling based on the RR (Round Robin) algorithm"]
+source_titles: ["컴퓨터 운영체제","[OS] RR(Round Robin) 알고리즘 기반 CPU 스케줄링"]
 created: 2026-12-07
 ---
 

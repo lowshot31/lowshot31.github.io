@@ -133,5 +133,5 @@ Shape sliced = circle; // Shape의 값만 복사되어 Circle의 radius는 없�
 
 ## 출처
 
-- [C++继承、隐藏与赋值兼容](https://lvynote.blog.csdn.net/article/details/147254986) — 상속 접근, 다중 상속, 이름 숨김, 기반 변환과 슬라이싱 및 생성 흐름을 직접 읽었다.
+- [C++ 상속, 이름 숨김, 대입 호환성](https://lvynote.blog.csdn.net/article/details/147254986) — 상속 접근, 다중 상속, 이름 숨김, 기반 변환과 슬라이싱 및 생성 흐름을 직접 읽었다.
 - 코드와 설계 주의사항은 학습용으로 새로 구성했다.

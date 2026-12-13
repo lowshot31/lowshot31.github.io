@@ -114,4 +114,4 @@ if result.converged and result.inlier_count >= min_inliers:
 
 ## 원문 자료
 
-- X-Plore 원문: [[GICP] 点云数据结构 | 点云配准 | KD树 | 常见树状搜索结构](https://lvynote.blog.csdn.net/article/details/149220275) (ID: `149220275`)
+- [GICP의 포인트 클라우드 자료 구조, 정합, KD 트리와 트리 탐색](https://lvynote.blog.csdn.net/article/details/149220275) (X-Plore 원문 ID `149220275`)

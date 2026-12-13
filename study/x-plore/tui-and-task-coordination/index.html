@@ -37,17 +37,17 @@
 </tbody></table>
 <p>원문의 성능 수치·테스트 커버리지 표는 재현 조건을 확인할 수 없으므로 측정된 제품 성능으로 인용하지 않는다. 직접 구현한 resolver는 임시 디렉터리와 합성 분기 fixture로 테스트한다.</p>
 <h3 id="연습">연습</h3><p>한 분기에서 <code>완료</code>로 바뀌었지만 다른 분기에서 설명이 크게 수정되었다. 상태 우선순위만으로 한 버전을 골라야 할까?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>아니다. 상태와 설명은 별도 필드로 병합 정책을 정해야 한다. 상태는 진행 규칙에 따라 정하고, 설명은 공통 조상과 변경 범위를 비교해 자동 병합하거나 사용자 충돌로 표시하는 식으로 분리한다. 원문 예시는 단순 상태 선택 규칙이며 전체 문서 병합 해결책이 아니다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>아니다. 상태와 설명은 별도 필드로 병합 정책을 정해야 한다. 상태는 진행 규칙에 따라 정하고, 설명은 공통 조상과 변경 범위를 비교해 자동 병합하거나 사용자 충돌로 표시하는 식으로 분리한다. 원문 예시는 단순 상태 선택 규칙이며 전체 문서 병합 해결책이 아니다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>TUI:</strong> 터미널 안에서 키보드·문자로 조작하는 사용자 인터페이스.</li>
 <li><strong>TTY:</strong> 프로그램이 인터랙티브 터미널에 연결되어 있는지 판단하는 환경.</li>
 <li><strong>조정기:</strong> 여러 하위 서비스를 올바른 순서로 호출하고 흐름을 관리하는 계층.</li>
 <li><strong>fallback renderer:</strong> 고급 UI가 불가능한 환경에서 결과를 단순 텍스트로 표현하는 경로.</li>
 <li><strong>충돌 해결:</strong> 여러 변경이 같은 데이터에 적용될 때 최종 상태를 결정하는 규칙.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/149809726">원문 149809726 — Broken iOS 설정·CLI·TUI</a></li>
 <li><a href="https://lvynote.blog.csdn.net/article/details/149231780">원문 149231780 — Backlog 조정기·TUI·분기 간 작업 해결</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../c-memory-pointers-and-data-layout/">← 이전 글<span>C 메모리 모델: 포인터·수명·표현·구조체</span></a><a href="../nimble-freertos-event-concurrency/">다음 글 →<span>NimBLE와 FreeRTOS: 이벤트, 임계 구역, 지연 타이머</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-tui는-입력-상태-렌더를-분리한다">1. TUI는 입력·상태·렌더를 분리한다</a><a href="#2-요청을-조정기가-단계로-풀어낸다">2. 요청을 조정기가 단계로 풀어낸다</a><a href="#3-자동-병합-로직에-필요한-테스트">3. 자동 병합 로직에 필요한 테스트</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

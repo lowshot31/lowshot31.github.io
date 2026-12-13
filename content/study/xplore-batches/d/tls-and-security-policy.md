@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, tls, openssl, dovecot, security]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [151403148]
-source_titles: ["[邮件服务器core] 安全通信(SSL/TLS) | OpenSSL库管理 | 服务端安全SECURITY.md"]
+source_titles: ["[메일 서버 core] 보안 통신(SSL/TLS) | OpenSSL 라이브러리 관리 | 서버 측 보안 SECURITY.md"]
 created: 2026-12-07
 ---
 
@@ -123,4 +123,4 @@ ssl_key = </etc/mail/server.pem
 
 ## 원문 출처
 
-- [[邮件服务器 core] Secure communication (SSL/TLS) | OpenSSL | server security SECURITY.md](https://lvynote.blog.csdn.net/article/details/151403148) — Dovecot의 TLS/OpenSSL 설정, 인증서·키, 프로젝트의 보안 정책과 취약점 신고 절차.
+- [메일 서버 핵심 기능, SSL/TLS 보안 통신과 OpenSSL, SECURITY.md](https://lvynote.blog.csdn.net/article/details/151403148) — Dovecot의 TLS/OpenSSL 설정, 인증서·키, 프로젝트의 보안 정책과 취약점 신고 절차.

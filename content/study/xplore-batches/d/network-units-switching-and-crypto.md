@@ -89,7 +89,7 @@ source_ids: ["152904893", "146883550", "146883637", "146462270"]
 
 ## 출처
 
-- [152904893 — 逆向贪心|彩虹表|预存映射+空间换时间](https://lvynote.blog.csdn.net/article/details/152904893)
-- [146883550 — 存储与传输单位](https://lvynote.blog.csdn.net/article/details/146883550)
-- [146883637 — 因特网与三种交换](https://lvynote.blog.csdn.net/article/details/146883637)
-- [146462270 — 直观理解 ECC 椭圆曲线加密算法](https://lvynote.blog.csdn.net/article/details/146462270)
+- [152904893 — 역방향 탐욕법과 레인보우 테이블의 시간·공간 절충](https://lvynote.blog.csdn.net/article/details/152904893)
+- [146883550 — 저장 용량과 전송률 단위](https://lvynote.blog.csdn.net/article/details/146883550)
+- [146883637 — 인터넷과 세 가지 교환 방식](https://lvynote.blog.csdn.net/article/details/146883637)
+- [146462270 — 타원 곡선 암호(ECC)의 직관적 이해](https://lvynote.blog.csdn.net/article/details/146462270)

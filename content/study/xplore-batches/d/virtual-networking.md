@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, networking, linux, cloud, virtualization]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [153687056, 150532530]
-source_titles: ["[云计算] Classic Network-->VPC: 用SDN和Overlay实现隔离", "[Linux] 网络中的 `tun` 模式"]
+source_titles: ["[클라우드 컴퓨팅] Classic Network → VPC: SDN과 Overlay로 격리 구현","[Linux] 네트워크의 `tun` 모드"]
 created: 2026-12-07
 ---
 

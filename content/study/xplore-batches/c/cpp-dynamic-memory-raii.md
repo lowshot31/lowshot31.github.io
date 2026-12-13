@@ -129,5 +129,5 @@ int main() {
 
 ## 출처
 
-- [5.C++动态内存管理（超全）](https://lvynote.blog.csdn.net/article/details/138366785) — 메모리 관리, new/delete, 사용자 정의 타입, placement new와 누수/RAII 논의를 직접 읽고 재구성했다.
+- [C++ 동적 메모리 관리](https://lvynote.blog.csdn.net/article/details/138366785) — 메모리 관리, new/delete, 사용자 정의 타입, placement new와 누수/RAII 논의를 직접 읽고 재구성했다.
 - 예제 코드는 학습용으로 새로 작성했다.

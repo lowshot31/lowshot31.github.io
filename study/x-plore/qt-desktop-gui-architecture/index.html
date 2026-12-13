@@ -6,16 +6,16 @@
 <span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        this</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#6F42C1;--shiki-dark:#B392F0">MainWindow</span><span style="color:#24292E;--shiki-dark:#E1E4E8">::openSelectedItem);</span></span></code></pre></div><h2 id="2-ui-스레드와-작업-실행">2. UI 스레드와 작업 실행</h2><p>사용자 인터페이스는 보통 UI 스레드의 이벤트 루프가 화면 입력과 그리기를 처리한다. 긴 작업을 같은 스레드에서 수행하면 창이 멈춰 보일 수 있다. 백그라운드 작업 후 UI 갱신은 Qt의 queued signal/slot 같은 스레드 안전한 경로를 이용한다. 원문은 macOS에서 특정 코어 동작을 메인 스레드로 실행하고 그 외 플랫폼에서는 별도 스레드를 쓰는 예를 제시하지만, 이는 플랫폼·라이브러리 요구를 확인해야 하는 프로젝트 특수 조건이지 일반 Qt 규칙이 아니다. detached thread는 객체 생명주기와 종료 동기화를 놓치기 쉬우므로 무조건적인 권장 패턴이 아니다.</p>
 <h2 id="3-대규모-목록은-측정-후-최적화">3. 대규모 목록은 측정 후 최적화</h2><p>아이콘 캐시·지연 로딩·비동기 메타데이터 조회는 큰 라이브러리를 다룰 때 도움이 될 수 있다. 다만 캐시 크기·LRU 정책·렌더 지연 수치는 원문 설명을 실제 벤치마크로 읽지 않는다. 화면 virtualization이나 Qt model/view 구조와 비교해 데이터 크기별로 측정한다.</p>
 <h3 id="연습">연습</h3><p>버튼 클릭 후 3초 동안 창이 응답하지 않는다. 원인을 어떻게 분리할까?</p>
-&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>signal이 연결된 slot에서 동기적으로 실행되는 무거운 작업이 있는지 확인한다. 작업을 worker/thread pool로 옮기고 진행 상태·취소를 설계한 뒤, 결과만 queued 방식으로 UI 스레드에서 적용한다. 대상 객체가 작업 완료 전에 파괴되지 않는지도 테스트한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>예시 답안</summary><p>signal이 연결된 slot에서 동기적으로 실행되는 무거운 작업이 있는지 확인한다. 작업을 worker/thread pool로 옮기고 진행 상태·취소를 설계한 뒤, 결과만 queued 방식으로 UI 스레드에서 적용한다. 대상 객체가 작업 완료 전에 파괴되지 않는지도 테스트한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>위젯:</strong> Qt GUI의 화면 구성 요소.</li>
 <li><strong>signal/slot:</strong> 이벤트 통지와 해당 이벤트 처리 함수를 연결하는 Qt 메커니즘.</li>
 <li><strong>event loop:</strong> 입력·타이머·비동기 완료 이벤트를 반복 처리하는 실행 구조.</li>
 <li><strong>queued connection:</strong> 수신 객체의 스레드 이벤트 큐를 거쳐 슬롯을 실행하는 연결 방식.</li>
 <li><strong>LRU:</strong> 가장 오래 사용되지 않은 캐시 항목부터 제거하는 정책.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/149177386">원문 149177386 — shadPS4 Qt GUI와 게임 실행 흐름</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../git-history-diff-and-remote-workflow/">← 이전 글<span>Git 변경 검토에서 브랜치와 원격 배포까지</span></a><a href="../ip-subnets-routing-nat/">다음 글 →<span>IPv4 서브넷·라우팅·NAT: 패킷이 다음 홉을 찾는 법</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-위젯-레이아웃-신호와-슬롯">1. 위젯, 레이아웃, 신호와 슬롯</a><a href="#2-ui-스레드와-작업-실행">2. UI 스레드와 작업 실행</a><a href="#3-대규모-목록은-측정-후-최적화">3. 대규모 목록은 측정 후 최적화</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -12,18 +12,18 @@
 <h2 id="3-hoc와-문의-폼">3. HOC와 문의 폼</h2><p><code>SectionWrapper</code> 같은 고차 컴포넌트는 여러 섹션에 공통 폭·패딩·스크롤 진입 애니메이션·anchor ID를 부여한다. 레이아웃 책임은 통일되지만, HOC가 데이터 흐름과 라우팅을 과도하게 숨기면 디버깅이 어려워진다.</p>
 <p>문의 폼은 입력 상태, 제출 중 상태, 성공/오류 메시지를 구분한다. EmailJS 같은 클라이언트 SDK에서 공개 식별자가 노출될 수 있으므로 남용 방지·입력 검증·rate limit을 고려하고 비밀키를 브라우저 번들에 넣지 않는다. 원문이 제시한 프런트 폼 구조는 운영 환경의 보안·전달 보장을 증명하지 않는다.</p>
 <h3 id="연습">연습</h3><p>3D 모델이 모바일에서 잘리고, <code>frameloop=&quot;demand&quot;</code>를 켠 뒤 애니메이션이 멈췄다. 점검할 두 영역은?</p>
-&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>첫째, 화면 크기별 카메라·모델 scale/position·Canvas 높이와 조명 범위를 점검한다. 둘째, demand 모드에서 프레임을 다시 요청하는 invalidate 경로가 있는지 확인한다. 모션을 계속 자동 재생하려면 demand 렌더링과 업데이트 전략이 맞는지도 검토한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>예시 답안</summary><p>첫째, 화면 크기별 카메라·모델 scale/position·Canvas 높이와 조명 범위를 점검한다. 둘째, demand 모드에서 프레임을 다시 요청하는 invalidate 경로가 있는지 확인한다. 모션을 계속 자동 재생하려면 demand 렌더링과 업데이트 전략이 맞는지도 검토한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>중앙 설정:</strong> 사이트 전역 콘텐츠와 상수를 한 파일/모듈에서 관리하는 방식.</li>
 <li><strong>props:</strong> 부모에서 자식 React 컴포넌트로 전달되는 입력 데이터.</li>
 <li><strong>HOC:</strong> 컴포넌트를 입력받아 공통 동작을 더한 컴포넌트를 반환하는 패턴.</li>
 <li><strong>stagger:</strong> 여러 하위 요소의 애니메이션 시작 시간을 조금씩 어긋나게 하는 효과.</li>
 <li><strong>rate limit:</strong> 짧은 시간에 허용할 요청 수를 제한하는 방어책.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/148877366">원문 148877366 — 중앙 설정과 React 컴포넌트</a></li>
 <li><a href="https://lvynote.blog.csdn.net/article/details/148924846">원문 148924846 — 3D Canvas와 Framer Motion</a></li>
 <li><a href="https://lvynote.blog.csdn.net/article/details/148929022">원문 148929022 — Section HOC와 문의 폼</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../process-virtual-memory-and-ffi/">← 이전 글<span>프로세스 주소 공간, 가상 메모리와 FFI 경계</span></a><a href="../openvela-ipc-memory-models/">다음 글 →<span>OpenVela IPC와 메모리 관리: 채널을 선택하는 기준</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-콘텐츠와-화면을-분리한다">1. 콘텐츠와 화면을 분리한다</a><a href="#2-3d-canvas와-모션">2. 3D Canvas와 모션</a><a href="#3-hoc와-문의-폼">3. HOC와 문의 폼</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

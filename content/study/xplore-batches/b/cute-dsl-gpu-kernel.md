@@ -132,8 +132,8 @@ CuTe DSL은 PyTorch 연산이 어떤 메모리 이동과 스레드 분할을 거
 - 관련 선행 학습: [ID 150116064 — CUTLASS C++ GEMM 커널](https://lvynote.blog.csdn.net/article/details/150116064)
 
 <details>
-<summary>중국어 원문 제목</summary>
+<summary>원문 제목의 한국어 번역</summary>
 
-`[CUDA] CUTLASS | CuTe DSL 创新` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/150115347)
+[CUDA에서 CUTLASS와 CuTe DSL을 활용한 개선 사항](https://lvynote.blog.csdn.net/article/details/150115347)
 
 </details>

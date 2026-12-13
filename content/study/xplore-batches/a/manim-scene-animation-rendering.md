@@ -47,15 +47,17 @@ circle.set_stroke(BLUE_E, width=4)
 Mobject를 생성해도 장면에 넣지 않으면 렌더링 결과에 나타나지 않는다. 원문은 `Scene`을 화면 요소와 시간 흐름을 관리하는 무대로 설명한다. `construct()` 안에서 객체 생성, 추가/제거, 애니메이션 호출, 대기를 순서대로 작성한다. [155139495](https://lvynote.blog.csdn.net/article/details/155139495)
 
 ```python
-# 개념 예시. API 차이는 설치 버전의 문서를 따른다.
+from manimlib import BLUE, Circle, Scene, ShowCreation
+
+
 class BlueCircle(Scene):
     def construct(self):
         circle = Circle(color=BLUE)
-        self.play(Create(circle))
+        self.play(ShowCreation(circle))
         self.wait(1.5)
 ```
 
-학습 관점에서 호출의 차이를 분명히 해 두자.
+ManimGL의 `ShowCreation`은 도형의 윤곽을 그리는 과정을 애니메이션으로 재생한다. [ManimGL 빠른 시작](https://3b1b.github.io/manim/getting_started/quickstart.html#add-animations)
 
 - `add(obj)`: 장면의 상태에 객체를 추가한다.
 - `remove(obj)`: 장면의 객체를 제거한다.
@@ -90,7 +92,7 @@ class ShapeTransition(Scene):
 ```text
 정규화된 시간 α: 0.0 ────────────────────── 1.0
 linear 진행률:    0.0 ────────────────────── 1.0
-easing 진행률:    느리게 시작 → 빠르게 → 느리게 도착
+ease-in-out 예시: 느리게 시작 → 빠르게 → 느리게 도착
 ```
 
 ## 4. Config는 프로젝트 전반의 렌더 스타일을 모은다
@@ -108,9 +110,9 @@ file_writer:
 
 원문은 `custom_config.yml`, `manimlib/default_config.yml`과 `manimgl` 옵션을 예로 들고 “기본 설정 파일을 직접 수정하지 말라”고 권한다. config key, 우선순위, `-c` 옵션의 의미는 배포판에 종속된다. 설정이 적용되지 않으면 기본 파일의 경로부터 복사하지 말고, 설치된 CLI 도움말과 현재 프로젝트의 config 로딩 경로를 점검한다. [155139528](https://lvynote.blog.csdn.net/article/details/155139528)
 
-## 5. 카메라는 프레임 밖의 장면을 화면에 담는다
+## 5. 카메라 프레임의 위치와 크기로 보이는 영역을 정한다
 
-Mobject와 Scene이 무엇을 보여줄지 정한다면 카메라는 어느 위치와 크기로 볼지를 정한다. 원문은 `self.camera`와 `self.camera.frame`을 구분하고, frame을 이동·확대·회전해 장면의 초점을 옮기는 예를 보여준다. 원형 특写에서 사각형 쪽으로 시선을 옮기거나 3D view를 바꾸는 방식이다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
+Mobject와 Scene이 무엇을 보여줄지 정한다면 카메라는 어느 위치와 크기로 볼지를 정한다. 원문은 `self.camera`와 `self.camera.frame`을 구분하고, frame을 이동·확대·회전해 장면의 초점을 옮기는 예를 보여준다. 원을 확대해 보여주다가 사각형 쪽으로 시선을 옮기거나 3D view를 바꾸는 방식이다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
 
 ```python
 # 설명용 흐름: frame API는 Manim 버전 확인
@@ -121,25 +123,36 @@ self.play(
 )
 ```
 
-카메라 이동은 객체의 좌표를 바꾸는 일과 다르다. 원은 그대로 두고 카메라만 원 쪽으로 이동하면 화면에서 원의 크기와 위치가 달라 보인다. 예제를 만들 때 “객체가 움직였는가, 카메라가 움직였는가?”를 먼저 구분하자. 원문은 `set_height`, `move_to`, `shift`, `reorient` 사례를 소개한다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
+기본 2D 시점에서 `move_to(circle)`은 카메라 프레임의 중심을 원에 맞춰 화면 가운데에 원을 놓는다. `set_height(3)`은 프레임에 담기는 세로 범위를 장면 좌표 3단위로 정한다. 원래 프레임 높이가 3보다 컸다면 같은 원이 화면에서 더 크게 보인다. 두 호출 모두 원 자체의 좌표와 크기를 유지한다. 원문은 이 외에 `shift`와 `reorient`도 소개한다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602), [ManimGL 카메라 프레임 구현](https://github.com/3b1b/manim/blob/master/manimlib/camera/camera_frame.py)
 
 ## 6. 프레임 loop와 updater는 시간에 따른 상태를 갱신한다
 
 원문은 실시간 미리보기 흐름을 대략 상태 업데이트 → 카메라/렌더 → 키보드·마우스 이벤트 처리로 설명한다. updater는 프레임 간 `dt`를 받아 객체를 갱신하는 callback 예로 나온다. 초침이나 움직이는 점을 시간에 맞춰 바꾸는 데 사용할 수 있다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
 
 ```python
-# 개념 예시: 실행 API와 이벤트 callback은 버전 문서에서 확인
-def update_hand(hand, dt):
-    hand.rotate(dt * TAU / 60, about_point=ORIGIN)
+from manimlib import ORIGIN, TAU, UP, Line, Scene
 
-hand.add_updater(update_hand)
+
+class ClockHand(Scene):
+    def construct(self):
+        clock_center = ORIGIN
+        hand = Line(clock_center, clock_center + UP)
+
+        def update_hand(hand, dt):
+            hand.rotate(-dt * TAU / 60, about_point=clock_center)
+
+        hand.add_updater(update_hand)
+        self.add(hand)
+        self.wait(15)
 ```
 
-원문은 `dt`에 비례해 초침이 회전하는 시계, 키 입력으로 정지하는 상호작용 예를 소개한다. 실제 렌더 또는 미리보기 시스템에서 키 이벤트 API, updater 등록 위치, 프레임 시간 계산 방법은 설치 버전과 실행 모드에 맞춰 확인한다. 무거운 계산을 모든 프레임마다 반복하면 미리보기가 끊길 수 있으므로 갱신 비용도 작게 유지한다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
+이 장면을 `clock_hand.py`로 저장한 뒤 `manimgl clock_hand.py ClockHand -w`를 실행하면 선택한 장면을 영상 파일로 저장한다. [ManimGL 명령줄 옵션](https://3b1b.github.io/manim/getting_started/configuration.html)
+
+기본 2D 시점에서 음의 각도는 초침을 시계 방향으로 돌린다. 초침이 12시에서 시작해 15초 뒤 3시를 가리키면 방향과 속도가 맞다. `about_point`는 초침이 회전할 시계 중심이다. 원문은 키 입력으로 정지하는 상호작용 예도 소개한다. 키 이벤트와 프레임 시간 계산 방식은 설치 버전과 실행 모드에 맞춰 확인한다. 무거운 계산을 모든 프레임마다 반복하면 미리보기가 끊길 수 있으므로 갱신 비용도 작게 유지한다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602), [ManimGL의 객체 회전 구현](https://github.com/3b1b/manim/blob/master/manimlib/mobject/mobject.py)
 
 ## 7. ShaderWrapper는 그래픽 데이터를 GPU draw로 묶는다
 
-원문은 ShaderWrapper를 Mobject의 기하/색상 데이터를 GPU 프로그램이 읽을 구조로 구성하고, shader program·vertex array·texture 등을 관리하는 계층으로 설명한다. vertex shader는 정점을 clip-space로 변환하고, fragment shader는 화면에 찍힐 픽셀 색상을 계산한다. 비슷한 렌더 속성의 도형을 묶어 draw call을 줄이는 batching도 GPU 경로에서 사용할 수 있는 최적화다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
+원문은 ShaderWrapper를 Mobject의 기하·색상 데이터를 GPU 프로그램이 읽을 구조로 구성하고 셰이더 프로그램, 정점 배열, 텍스처를 관리하는 계층으로 설명한다. 정점 셰이더는 정점을 클립 공간으로 변환한다. 프래그먼트 셰이더가 계산한 색은 깊이 검사와 색 혼합 등을 거쳐 최종 픽셀 색에 반영될 수 있다. 비슷한 렌더 속성의 도형을 묶어 그리기 요청 수를 줄이는 배치 처리도 최적화 방법이다. [155139602](https://lvynote.blog.csdn.net/article/details/155139602)
 
 ```glsl
 // 아주 축약한 개념 코드
@@ -164,7 +177,7 @@ void main() {
 
 원문 Quick Start는 square에서 circle로 변환, 텍스트/수식, updater, 좌표계, 3D surface와 행렬 변환 예제를 보여준다. 이 예시를 하나의 장면으로 조립할 때는 화면에서 한 번에 읽히는 정보량을 제한해야 한다. [155139422](https://lvynote.blog.csdn.net/article/details/155139422)
 
-## 실습: 원을 움직이고 카메라로 따라가기
+## 실습에서 사각형을 원으로 바꾸고 카메라로 확대하기
 
 ### 과제
 
@@ -217,4 +230,4 @@ void main() {
 | 155139528 | Animation, rate function, Config 시스템 | [CSDN 원문](https://lvynote.blog.csdn.net/article/details/155139528) |
 | 155139602 | 카메라, 프레임 loop, updater, ShaderWrapper | [CSDN 원문](https://lvynote.blog.csdn.net/article/details/155139602) |
 
-각 원문 페이지는 **CC BY-SA 4.0**을 표시한다. 재사용 시 저자/출처/라이선스 표시, 변경 사실 표시와 동일조건변경허락 요건을 확인한다. 이 노트는 원문 코드를 길게 복제하지 않고 출처를 기록하며 요약·비평과 새 실습을 덧붙였다.
+원문 저자의 CSDN 표시 이름은 `lvy-`다. 각 원문 페이지는 저작자표시-동일조건변경허락 4.0을 표시한다. 이 노트는 네 편의 내용을 한국어로 요약·재구성하고 실습을 덧붙였다. [저자의 CSDN 프로필](https://blog.csdn.net/2301_80171004), [CC BY-SA 4.0 이용 조건](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)

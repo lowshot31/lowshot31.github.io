@@ -84,5 +84,5 @@ std::reverse(v.begin(), v.begin() + 2);
 
 ## 출처
 
-- [STL的 begin/end 半开区间](https://lvynote.blog.csdn.net/article/details/146260528) — `[begin,end)`와 `end()` 위치 및 sort/reverse 예시를 직접 읽었다.
+- [STL begin/end의 반개방 구간](https://lvynote.blog.csdn.net/article/details/146260528) — `[begin,end)`와 `end()` 위치 및 sort/reverse 예시를 직접 읽었다.
 - 실습은 원문 개념으로 새로 작성했다.

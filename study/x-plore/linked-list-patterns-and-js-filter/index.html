@@ -6,8 +6,8 @@
 <span class="line"><span>더미 → A → D → C → B</span></span></code></pre></div><p>각 회차마다 <code>next</code>를 저장한 뒤 <code>cur.next</code>, <code>next.next</code>, <code>prev.next</code> 세 연결을 갱신한다. 다음 노드를 저장하기 전에 현재 연결을 바꾸면 나머지 리스트를 잃기 쉽다.</p>
 <h2 id="3-사이클-입구-첫-만남-뒤-같은-속도로">3. 사이클 입구: 첫 만남 뒤 같은 속도로</h2><p>slow가 한 칸, fast가 두 칸 이동해 만난 뒤 fast를 head로 되돌리고 둘 다 한 칸씩 움직이면, 사이클 입구에서 다시 만난다. 리스트에 사이클이 없다면 fast 또는 fast.next가 null인지 먼저 검사한다. 이 불변식은 노드 값이 같은지를 비교하는 것이 아니라 **노드 주소(identity)**가 같은지를 비교한다.</p>
 <h3 id="연습">연습</h3><p><code>head → 1 → 2 → 3 → 4</code>, 구간 <code>[2,4]</code>를 뒤집은 결과는 무엇인가?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p><code>head → 1 → 4 → 3 → 2</code>다. 구간 밖의 접두 노드 1은 유지되고 구간 뒤의 연결이 원래 없으므로 새 꼬리 2의 <code>next</code>는 null이어야 한다.</p>
-&lt;/details&gt;<h3 id="별도-메모-js-filter와-reduce">별도 메모: JS filter와 reduce</h3><p>원문은 다음 패턴도 적는다. 초기 누산기를 빈 배열로 시작하고 조건이 참이면 원소를 추가한다.</p>
+<details><summary>정답</summary><p><code>head → 1 → 4 → 3 → 2</code>다. 구간 밖의 접두 노드 1은 유지되고 구간 뒤의 연결이 원래 없으므로 새 꼬리 2의 <code>next</code>는 null이어야 한다.</p>
+</details><h3 id="별도-메모-js-filter와-reduce">별도 메모: JS filter와 reduce</h3><p>원문은 다음 패턴도 적는다. 초기 누산기를 빈 배열로 시작하고 조건이 참이면 원소를 추가한다.</p>
 <div class="code-block"><div class="code-toolbar"><span>js</span><button class="copy-code" type="button" hidden>코드 복사</button></div><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> filterBy</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#E36209;--shiki-dark:#FFAB70">items</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">predicate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span></span>
 <span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  items.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">reduce</span><span style="color:#24292E;--shiki-dark:#E1E4E8">((</span><span style="color:#E36209;--shiki-dark:#FFAB70">out</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">item</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">index</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">=></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
 <span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">predicate</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(item, index)) out.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(item);</span></span>
@@ -19,8 +19,8 @@
 <li><strong>노드 identity:</strong> 값이 아니라 동일한 노드 객체인지 판정하는 성질.</li>
 <li><strong>누산기:</strong> <code>reduce</code>가 반복마다 갱신하는 결과 값.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/148857373">원문 148857373 — 연결 리스트 알고리즘 복습 노트</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../c-build-preprocessor-and-files/">← 이전 글<span>C 빌드 파이프라인과 전처리기, 파일 입출력</span></a><a href="../xiaozhi-board-iot-settings/">다음 글 →<span>Xiaozhi-ESP32 구조: 보드 추상화, IoT 기능, NVS 설정</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-교차-노드-경로-길이-차이를-없애기">1. 교차 노드: 경로 길이 차이를 없애기</a><a href="#2-구간-역순-더미-노드와-head-insertion">2. 구간 역순: 더미 노드와 head-insertion</a><a href="#3-사이클-입구-첫-만남-뒤-같은-속도로">3. 사이클 입구: 첫 만남 뒤 같은 속도로</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

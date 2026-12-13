@@ -98,6 +98,6 @@ fclose(fp);
 
 ## 출처
 
-- [137523757 — C 编译和链接](https://lvynote.blog.csdn.net/article/details/137523757)
-- [137623054 — 预处理详解](https://lvynote.blog.csdn.net/article/details/137623054)
-- [137513306 — C 文件操作](https://lvynote.blog.csdn.net/article/details/137513306)
+- [137523757 — C의 컴파일과 링크](https://lvynote.blog.csdn.net/article/details/137523757)
+- [137623054 — C 전처리 자세히 보기](https://lvynote.blog.csdn.net/article/details/137623054)
+- [137513306 — C의 파일 입출력](https://lvynote.blog.csdn.net/article/details/137513306)

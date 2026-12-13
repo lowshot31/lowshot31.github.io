@@ -170,6 +170,6 @@ private:
 
 ## 출처
 
-- [3.C++类和对象(中)](https://lvynote.blog.csdn.net/article/details/138199158) — 기본 멤버 함수, 생성·소멸·복사, 대입 및 연산자 내용을 직접 읽고 재구성했다.
-- [4.C++类和对象(中)](https://lvynote.blog.csdn.net/article/details/138259295) — 초기화 목록, explicit 변환, static/friend/중첩 클래스 내용을 직접 읽고 재구성했다.
+- [C++ 클래스와 객체 ② — 기본 멤버 함수](https://lvynote.blog.csdn.net/article/details/138199158) — 기본 멤버 함수, 생성·소멸·복사, 대입 및 연산자 내용을 직접 읽고 재구성했다.
+- [C++ 클래스와 객체 ③ — 초기화 목록과 클래스 설계](https://lvynote.blog.csdn.net/article/details/138259295) — 초기화 목록, explicit 변환, static/friend/중첩 클래스 내용을 직접 읽고 재구성했다.
 - 코드와 연습문제는 학습용으로 새로 작성했다.

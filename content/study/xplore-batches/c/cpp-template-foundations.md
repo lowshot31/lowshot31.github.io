@@ -108,5 +108,5 @@ void exchangeValues(T& a, T& b) {
 
 ## 출처
 
-- [6.C++模板（超全）](https://lvynote.blog.csdn.net/article/details/138367034) — 일반 프로그래밍, 함수·클래스 템플릿과 타입 추론, 명시적 인스턴스화 및 코드 분리 논의를 직접 읽고 재구성했다.
+- [C++ 템플릿](https://lvynote.blog.csdn.net/article/details/138367034) — 일반 프로그래밍, 함수·클래스 템플릿과 타입 추론, 명시적 인스턴스화 및 코드 분리 논의를 직접 읽고 재구성했다.
 - 예제와 설명 순서는 학습용으로 새로 작성했다.

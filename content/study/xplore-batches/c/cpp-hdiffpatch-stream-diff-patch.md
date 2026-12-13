@@ -110,7 +110,7 @@ old file + diff file + decoder/cache
 
 ## 출처
 
-- [HDiffPatch: 流式输入输出](https://lvynote.blog.csdn.net/article/details/154146296) — 스트림 인터페이스와 파일 단위 분할 읽기를 직접 읽었다.
-- [HDiffPatch: 差异算法 hdiff](https://lvynote.blog.csdn.net/article/details/154147779) — 구간 매칭, 차이 직렬화와 압축 흐름을 직접 읽었다.
-- [HDiffPatch: 补丁算法 hpatch](https://lvynote.blog.csdn.net/article/details/154148405) — 헤더, 압축 구간과 patch 복원 절차를 직접 읽었다.
+- [HDiffPatch의 스트리밍 입출력](https://lvynote.blog.csdn.net/article/details/154146296) — 스트림 인터페이스와 파일 단위 분할 읽기를 직접 읽었다.
+- [HDiffPatch의 차이 생성 알고리즘 hdiff](https://lvynote.blog.csdn.net/article/details/154147779) — 구간 매칭, 차이 직렬화와 압축 흐름을 직접 읽었다.
+- [HDiffPatch의 패치 복원 알고리즘 hpatch](https://lvynote.blog.csdn.net/article/details/154148405) — 헤더, 압축 구간과 patch 복원 절차를 직접 읽었다.
 - 코드 구조는 설명용이며 실제 API 사용 시 저장소의 해당 버전 문서를 확인한다.

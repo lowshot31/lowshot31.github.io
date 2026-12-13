@@ -110,6 +110,6 @@ C++ 공부는 문법을 다 외운 다음 프로젝트를 시작하는 선형 �
 
 ## 출처
 
-- [C++学习资料备忘](https://lvynote.blog.csdn.net/article/details/154617282) — 문서·도구·프로젝트 목록과 6주 학습/기여 계획 본문을 직접 읽었다.
-- [C++专栏前言](https://lvynote.blog.csdn.net/article/details/138085394) — C++ 활용 분야와 학습 제안 및 추천 서적을 직접 읽었다.
+- [C++ 학습 자료 메모](https://lvynote.blog.csdn.net/article/details/154617282) — 문서·도구·프로젝트 목록과 6주 학습/기여 계획 본문을 직접 읽었다.
+- [C++ 연재 머리말](https://lvynote.blog.csdn.net/article/details/138085394) — C++ 활용 분야와 학습 제안 및 추천 서적을 직접 읽었다.
 - 일정은 원문의 특정 시간 가정을 절대화하지 않고 산출물 기반 계획으로 재구성했다.

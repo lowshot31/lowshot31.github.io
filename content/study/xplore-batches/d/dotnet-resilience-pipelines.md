@@ -10,7 +10,7 @@ tags: [x-plore, study, dotnet, networking, resilience, polly]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [150529781, 150530904]
 coverage_status: authored_from_read_bodies
-source_titles: ["[Polly智能维护网络] 网络重试原理 | 弹性策略", "[Polly智能维护网络] 弹性管道 | 弹性管道构建器 | new | Add | .Build()"]
+source_titles: ["[Polly 지능형 네트워크 유지 관리] 네트워크 재시도 원리 | 복원력 전략","[Polly 지능형 네트워크 유지 관리] 복원력 파이프라인 | 복원력 파이프라인 빌더 | new | Add | .Build()"]
 created: 2026-12-07
 ---
 

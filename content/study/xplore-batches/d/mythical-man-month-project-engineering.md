@@ -90,11 +90,11 @@ owner: order-service
 
 ## 출처
 
-- [148134378 — 全书总结：软件特性与不存在银弹](https://lvynote.blog.csdn.net/article/details/148134378)
-- [148049023 — 另外一面与文档](https://lvynote.blog.csdn.net/article/details/148049023)
-- [148007385 — 贯彻执行与巴比伦塔](https://lvynote.blog.csdn.net/article/details/148007385)
-- [147989480 — 外科手术队伍与 Second-System Effect](https://lvynote.blog.csdn.net/article/details/147989480)
-- [148029143 — 计划、模块与系统设计](https://lvynote.blog.csdn.net/article/details/148029143)
-- [148055190 — 再论《没有银弹》](https://lvynote.blog.csdn.net/article/details/148055190)
-- [147983280 — 焦油坑与项目人月](https://lvynote.blog.csdn.net/article/details/147983280)
-- [148042722 — 兵器库、整体与增量集成](https://lvynote.blog.csdn.net/article/details/148042722)
+- [148134378 — 책 전체 요약, 소프트웨어의 특성과 은탄환이 없는 이유](https://lvynote.blog.csdn.net/article/details/148134378)
+- [148049023 — 프로그래밍의 또 다른 면과 문서화](https://lvynote.blog.csdn.net/article/details/148049023)
+- [148007385 — 설계의 일관성을 지키는 실행과 바벨탑](https://lvynote.blog.csdn.net/article/details/148007385)
+- [147989480 — 외과 수술팀 모델과 두 번째 시스템 효과](https://lvynote.blog.csdn.net/article/details/147989480)
+- [148029143 — 계획, 모듈, 시스템 설계](https://lvynote.blog.csdn.net/article/details/148029143)
+- [148055190 — 다시 읽는 「은탄환은 없다」](https://lvynote.blog.csdn.net/article/details/148055190)
+- [147983280 — 타르 구덩이와 프로젝트의 맨먼스](https://lvynote.blog.csdn.net/article/details/147983280)
+- [148042722 — 개발 도구와 일괄·점진 통합](https://lvynote.blog.csdn.net/article/details/148042722)

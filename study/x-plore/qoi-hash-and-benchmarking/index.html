@@ -27,15 +27,15 @@
 </tr>
 </tbody></table>
 <h3 id="연습">연습</h3><p>GPU 인코더가 커널만 재면 5ms, 전송까지 포함하면 22ms다. 서비스에서 이미지를 CPU에서 받아 GPU 처리 후 CPU로 반환한다면 어떤 값을 보고해야 할까?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>기본 제품 경로를 대표하려면 22ms 전 구간을 우선 보고하고, 5ms 커널 시간은 별도로 분해해 표시한다. 장치 간 입력·출력이 이미 GPU 메모리에 있는 다른 사용 사례라면 그 조건을 분리한 결과도 유용하다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>기본 제품 경로를 대표하려면 22ms 전 구간을 우선 보고하고, 5ms 커널 시간은 별도로 분해해 표시한다. 장치 간 입력·출력이 이미 GPU 메모리에 있는 다른 사용 사례라면 그 조건을 분리한 결과도 유용하다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>색상 인덱스:</strong> 직전에 관측한 픽셀 색을 작은 배열 슬롯에 저장해 재사용하는 구조.</li>
 <li><strong>해시 충돌:</strong> 다른 색이 같은 슬롯 번호에 매핑되는 현상.</li>
 <li><strong>워밍업:</strong> 초기화·컴파일 영향이 안정된 뒤 측정하는 준비 단계.</li>
 <li><strong>전송 오버헤드:</strong> CPU와 GPU 메모리 사이 데이터 이동에 드는 비용.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/149461401">원문 149461401 — QOI 벤치마크와 GPU 이미지 렌더링 해시</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../browseros-agent-perception-action/">← 이전 글<span>BrowserOS의 에이전트·브라우저 감지·행동 계층</span></a><a href="../nagios-check-notification-flow/">다음 글 →<span>Nagios 이벤트 루프부터 알림까지: 스케줄링과 worker 분리</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-픽셀을-슬롯에-넣고-재사용하기">1. 픽셀을 슬롯에 넣고 재사용하기</a><a href="#2-cpu-gpu-측정은-경계를-명시한다">2. CPU/GPU 측정은 경계를 명시한다</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

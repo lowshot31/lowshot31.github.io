@@ -39,16 +39,16 @@
 </tbody></table>
 <h2 id="3-격리-테스트와-안전한-설정">3. 격리 테스트와 안전한 설정</h2><p>프런트 문제와 API 자체 문제를 분리하려면 동일한 요청을 Postman이나 <code>curl</code>로 서버에 직접 보내 본다. 성공하면 브라우저 Origin·경로·인증 등 클라이언트 경계를 조사하고, 실패하면 API·네트워크·서비스 상태를 먼저 본다. CORS는 서버가 허용할 출처·메서드·헤더를 정확히 선언해 해결한다. 브라우저 보안 비활성화나 인증서 검증 끄기는 일반 해결책이 아니다. 특히 TLS 검증 해제는 중간자 공격 위험이 있으므로 운영 코드에 넣지 않는다.</p>
 <h3 id="연습">연습</h3><p>브라우저에는 CORS 오류, 서버 로그에는 요청이 전혀 없다. 우선 어느 사실을 확인하고 어떤 방향으로 조사할까?</p>
-&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>DevTools에서 요청의 실제 주소와 <code>OPTIONS</code> preflight가 있는지 확인한다. 브라우저가 응답을 막았다고 해서 반드시 서버가 CORS 헤더를 누락했다고 단정하지 않는다. DNS·proxy 경로·preflight 라우팅·프런트의 다른 host 설정으로 요청이 실제 서버에 도달하는지 살핀다. 서버가 응답했는데 허용 헤더가 없으면 CORS 정책을 수정한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>예시 답안</summary><p>DevTools에서 요청의 실제 주소와 <code>OPTIONS</code> preflight가 있는지 확인한다. 브라우저가 응답을 막았다고 해서 반드시 서버가 CORS 헤더를 누락했다고 단정하지 않는다. DNS·proxy 경로·preflight 라우팅·프런트의 다른 host 설정으로 요청이 실제 서버에 도달하는지 살핀다. 서버가 응답했는데 허용 헤더가 없으면 CORS 정책을 수정한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>재귀 DNS:</strong> 최종 답을 얻어 클라이언트에 반환하는 질의 방식.</li>
 <li><strong>권한 DNS:</strong> 특정 도메인 영역의 레코드를 최종적으로 제공하는 서버.</li>
 <li><strong>CORS:</strong> 브라우저가 다른 출처 간 리소스 접근을 제어하는 정책과 서버 응답 헤더.</li>
 <li><strong>reverse proxy:</strong> 클라이언트 요청을 받아 내부 서버로 전달하는 중간 서버.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/151824763">원문 151824763 — URL 입력 뒤의 DNS 해석</a></li>
 <li><a href="https://lvynote.blog.csdn.net/article/details/146541949">원문 146541949 — Node.js/npm 프런트·백엔드 연결 장애 사례</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../nofx-trader-lifecycle-api-boundaries/">← 이전 글<span>NOFX 자동 거래 시스템의 구성과 실행 경계</span></a><a href="../pyvips-gobject-lifecycle/">다음 글 →<span>pyvips와 GObject: C 객체 수명과 GLib 신호</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-url-입력-뒤의-큰-흐름">1. URL 입력 뒤의 큰 흐름</a><a href="#2-연결-장애-진단-순서">2. 연결 장애 진단 순서</a><a href="#3-격리-테스트와-안전한-설정">3. 격리 테스트와 안전한 설정</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

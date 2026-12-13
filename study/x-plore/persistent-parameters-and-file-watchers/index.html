@@ -8,16 +8,16 @@
 <span class="line"><span>Qt watcher: 경로에서 키 확인 → 저장소에서 최신 값 재조회</span></span>
 <span class="line"><span>                              ↓ 값이 달라졌을 때</span></span>
 <span class="line"><span>UI: paramChanged signal을 구독해 화면 상태 갱신</span></span></code></pre></div><h3 id="연습">연습</h3><p>watcher 이벤트를 받았는데 읽어 온 값이 직전 값과 같다. 무조건 UI를 다시 그려야 할까?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>대부분은 아니다. mtime이나 파일 시스템 이벤트가 바뀌었어도 실제 내용은 같을 수 있다. 원문처럼 현재 값과 저장된 값을 비교하고, 변화가 있을 때만 signal을 내보내면 중복 갱신을 줄일 수 있다. 단, UI 상태를 반드시 재동기화해야 하는 별도 이유가 있다면 이를 독립적으로 정의한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>대부분은 아니다. mtime이나 파일 시스템 이벤트가 바뀌었어도 실제 내용은 같을 수 있다. 원문처럼 현재 값과 저장된 값을 비교하고, 변화가 있을 때만 signal을 내보내면 중복 갱신을 줄일 수 있다. 단, UI 상태를 반드시 재동기화해야 하는 별도 이유가 있다면 이를 독립적으로 정의한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>지속성(persistence):</strong> 프로세스·장치 재시작 뒤에도 값을 유지하는 성질.</li>
 <li><strong>키-값 저장:</strong> 이름(key)으로 값(value)을 읽고 쓰는 모델.</li>
 <li><strong>파일 watcher:</strong> 파일·디렉터리 변화에 대한 이벤트를 구독하는 도구.</li>
 <li><strong>polling:</strong> 일정 간격으로 반복 조회해 변경을 찾는 방식.</li>
 <li><strong>signal:</strong> Qt 객체가 구독자에게 이벤트를 통지하는 방식.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/150770974">원문 150770974 — 파일 기반 파라미터 지속성과 QFileSystemWatcher</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../backlog-markdown-task-manager/">← 이전 글<span>Markdown과 Git으로 만드는 작은 작업 관리 도구</span></a><a href="../tcp-stream-reliability-control/">다음 글 →<span>TCP의 신뢰성과 흐름 제어: 바이트 스트림을 다루는 법</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-저장-api와-저장소-계층">1. 저장 API와 저장소 계층</a><a href="#2-파일-변경-알림으로-ui-갱신하기">2. 파일 변경 알림으로 UI 갱신하기</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

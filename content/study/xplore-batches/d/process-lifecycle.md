@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, linux, operating-systems, processes]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [140248453, 140236406, 139963964, 140062785, 139922838, 139969942]
-source_titles: ["Linux process wait and WNOHANG", "Linux fork and process termination", "Linux process states", "Linux process address space", "Linux process and task_struct", "Linux process priority and environment variables"]
+source_titles: ["【Linux 상세 해설】프로세스 대기 | 논블로킹 폴링","【Linux】프로세스 생성과 종료 | slab 할당자","【Linux 상세 해설】프로세스 상태 | 실행·블록·일시 중단 | 좀비와 고아 상태","【Linux 상세 해설】프로세스 주소 공간","【Linux】프로세스 | 제어 블록 pcb | task_struct | fork로 자식 프로세스 생성","【Linux】프로세스 우선순위 | 환경 변수"]
 created: 2026-12-07
 ---
 

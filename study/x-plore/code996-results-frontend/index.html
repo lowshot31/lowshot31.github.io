@@ -4,15 +4,15 @@
 <span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">app.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">mount</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#app'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre></div><p>라우터가 화면 전환을 맡으면 페이지 컴포넌트는 각 경로의 역할에 집중할 수 있다. 번들 크기를 줄이려면 결과 페이지 같은 큰 화면을 동적 import로 늦게 불러올 수 있다. 하지만 URL에서 읽은 값은 신뢰할 수 없는 입력이다. 파싱에 실패하거나 범위를 벗어나면 기본 화면으로 복귀하고 사용자에게 원인을 보여야 한다.</p>
 <h2 id="2-차트는-원자료와-해석을-분리한다">2. 차트는 원자료와 해석을 분리한다</h2><p>원문 결과는 제출 시간 등을 사용해 특정 활동 패턴을 보여준다. 차트가 계산한 시간대 분포는 “측정된 제출 이벤트”이지 근로시간·법 위반의 직접 증거가 아니다. 누락된 저장소 활동, 자동화 커밋, 표본 편향, 타임존 처리 등이 해석을 바꿀 수 있다. UI는 그래프의 집계 기준과 데이터 한계를 함께 제공해야 한다.</p>
 <h3 id="연습">연습</h3><p>차트가 새벽 커밋 비율 30%를 표시했다. 이 결과만으로 작성자의 야간 근무가 30%였다고 결론 내릴 수 있을까?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>아니다. 이는 선택한 저장소와 기간에 기록된 이벤트의 비율이다. 커밋 시간의 시간대, 이벤트 종류, 자동화, 공동 작업, 관찰 대상의 편향을 확인한 뒤 제한적인 대리 지표로 설명해야 한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>아니다. 이는 선택한 저장소와 기간에 기록된 이벤트의 비율이다. 커밋 시간의 시간대, 이벤트 종류, 자동화, 공동 작업, 관찰 대상의 편향을 확인한 뒤 제한적인 대리 지표로 설명해야 한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>SPA 엔트리:</strong> 앱을 초기화하고 루트 DOM에 연결하는 시작 코드.</li>
 <li><strong>라우터:</strong> URL과 화면 컴포넌트 사이를 연결하는 규칙.</li>
 <li><strong>동적 import:</strong> 필요한 시점에 코드 모듈을 가져와 번들을 나누는 방법.</li>
 <li><strong>대리 지표:</strong> 직접 측정하려는 대상을 간접적으로 나타내는 값.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/150498392">원문 150498392 — Code996 웹 애플리케이션 프런트엔드 문서</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../mythical-man-month-project-engineering/">← 이전 글<span>소프트웨어 프로젝트는 왜 늪이 되는가: 『맨먼스 미신』 읽기</span></a><a href="../cpp-constructor-initialization/">다음 글 →<span>C++ 생성자 초기화: 초기화 목록과 explicit</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-화면-라우터-입력의-책임">1. 화면·라우터·입력의 책임</a><a href="#2-차트는-원자료와-해석을-분리한다">2. 차트는 원자료와 해석을 분리한다</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

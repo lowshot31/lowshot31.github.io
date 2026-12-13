@@ -4,15 +4,15 @@
 <span class="line"><span>          → Theme 선택 → 토큰 강조 → 터미널 출력</span></span></code></pre></div><p><code>OnceCell</code>이나 지연 테마 저장소는 같은 프로세스에서 비싼 초기화를 한 번만 수행할 때 유용하다. 자산 목록 확인 기능은 지원 문법과 테마를 사용자에게 탐색 가능하게 만든다.</p>
 <h2 id="2-성능과-정확성의-균형">2. 성능과 정확성의 균형</h2><p>미리 내장된 바이너리 자산은 설치 파일 하나로 빠르게 시작할 수 있다. 사용자 테마를 읽어야 할 때만 파일 시스템으로 fallback하면 초기 비용을 줄일 수 있지만, 경로 오류·손상된 파일·미지원 문법을 설명하는 오류 처리가 필요하다. 캐시는 첫 호출 이후의 성능을 개선하지만, 자산 업데이트 시 재시작 또는 무효화 정책이 필요하다.</p>
 <h3 id="연습">연습</h3><p><code>deploy</code> 파일에 확장자가 없고 첫 줄이 <code>#!/usr/bin/env bash</code>다. 구문을 선택하는 유력한 단서는?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>첫 줄의 shebang을 Bash 언어 식별 힌트로 쓸 수 있다. 파일명 규칙이나 명시적 사용자의 override가 있다면 우선순위를 문서화해야 한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>첫 줄의 shebang을 Bash 언어 식별 힌트로 쓸 수 있다. 파일명 규칙이나 명시적 사용자의 override가 있다면 우선순위를 문서화해야 한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>Syntax set:</strong> 언어별 토큰·문법 규칙 모음.</li>
 <li><strong>Theme:</strong> 토큰 종류마다 적용할 색상 규칙.</li>
 <li><strong>지연 초기화:</strong> 처음 사용할 때 필요한 자원을 만드는 방식.</li>
 <li><strong>shebang:</strong> 스크립트 첫 줄에서 실행 인터프리터를 지정하는 표기.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/151228831">원문 151228831 — bat CLI의 코드 강조 자산</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../awesome-nlp-catalog/">← 이전 글<span>awesome-nlp식 학습 자료 카탈로그 만들기</span></a><a href="../json-data-contracts/">다음 글 →<span>JSON 데이터 계약: 객체·배열·직렬화의 경계</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-파일을-어떤-언어로-볼까">1. 파일을 어떤 언어로 볼까</a><a href="#2-성능과-정확성의-균형">2. 성능과 정확성의 균형</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

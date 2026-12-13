@@ -119,6 +119,6 @@ int main() {
 
 ## 출처
 
-- [1.C++入门（上）](https://lvynote.blog.csdn.net/article/details/138090254) — C++ 소개, 네임스페이스와 표준 입출력 내용을 직접 읽고 재구성했다.
-- [0.什么是C++（专栏前言）](https://lvynote.blog.csdn.net/article/details/138085394) — 언어의 배경, 사용 분야, 학습 제안과 자료 목록을 직접 읽고 학습 순서에 반영했다.
+- [C++ 입문 (상)](https://lvynote.blog.csdn.net/article/details/138090254) — C++ 소개, 네임스페이스와 표준 입출력 내용을 직접 읽고 재구성했다.
+- [C++란 무엇인가 — 연재 머리말](https://lvynote.blog.csdn.net/article/details/138085394) — 언어의 배경, 사용 분야, 학습 제안과 자료 목록을 직접 읽고 학습 순서에 반영했다.
 - 실습 예제는 원문 코드와 별도로 작성했다.

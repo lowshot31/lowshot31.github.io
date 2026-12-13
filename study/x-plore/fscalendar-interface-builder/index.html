@@ -15,15 +15,15 @@
 <span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre></div><h2 id="2-달력은-컨테이너-크기를-자동으로-책임지지-않는다">2. 달력은 컨테이너 크기를 자동으로 책임지지 않는다</h2><p>원문에서 특히 강조하는 실무 포인트는 달력의 내용이 바뀌어도 바깥 뷰의 Auto Layout 제약이 저절로 맞춰지는 것은 아니라는 점이다. 월 보기와 주 보기 전환에 맞춰 <code>boundingRectWillChange</code> 같은 크기 변경 콜백을 구현하고 높이 제약을 갱신한다. 최신 릴리스의 메서드 시그니처는 공식 저장소에서 확인한다.</p>
 <p>날짜 비교는 시·분·초가 다른 <code>Date</code> 두 개를 그대로 비교하기보다 달력 캘린더에서 같은 날짜인지 확인한다. 주말 판정, 월 이동, 날짜 간격도 시스템 <code>Calendar</code>/<code>NSCalendar</code> 기능을 사용하면 윤년과 로케일을 직접 처리할 실수를 줄일 수 있다.</p>
 <h3 id="연습">연습</h3><p>같은 날 오전 9시와 오후 5시에 만들어진 <code>Date</code>가 서로 다른 값으로 판단되는 문제를 어떻게 줄일까?</p>
-&lt;details&gt;&lt;summary&gt;정답&lt;/summary&gt;<p>날짜를 적절한 <code>Calendar</code>로 정규화하거나 <code>isDate(_:inSameDayAs:)</code>와 같은 날짜 단위 비교 API를 사용한다. 타임존과 달력 설정이 앱의 요구와 맞는지도 확인한다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>정답</summary><p>날짜를 적절한 <code>Calendar</code>로 정규화하거나 <code>isDate(_:inSameDayAs:)</code>와 같은 날짜 단위 비교 API를 사용한다. 타임존과 달력 설정이 앱의 요구와 맞는지도 확인한다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>Data source:</strong> 달력이 표시할 데이터의 출처.</li>
 <li><strong>Delegate:</strong> 날짜 선택·스크롤 등 사용자 상호작용을 전달받는 객체.</li>
 <li><strong>Auto Layout 제약:</strong> 뷰의 위치와 크기 관계를 정의하는 규칙.</li>
 <li><strong>로케일:</strong> 날짜·요일·표기 관습에 영향을 주는 사용자 지역 설정.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/153417846">원문 153417846 — FSCalendar 인터페이스 빌더 문서</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../stack-string-hash-foundations/">← 이전 글<span>배열·문자열 처리 도구: 스택, 해시, 공통 prefix</span></a><a href="../c-rust-ffi-integration/">다음 글 →<span>C 저장소에 Rust 도구를 점진적으로 붙이기</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-스토리보드의-연결-관계">1. 스토리보드의 연결 관계</a><a href="#2-달력은-컨테이너-크기를-자동으로-책임지지-않는다">2. 달력은 컨테이너 크기를 자동으로 책임지지 않는다</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

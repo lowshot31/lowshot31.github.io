@@ -14,19 +14,19 @@
 <li><code>2000:0010</code>의 real mode 물리 주소를 계산하라.</li>
 <li>부호 있는 비교에서 <code>-2 &gt; 1</code>은 참인가?</li>
 </ol>
-&lt;details&gt;&lt;summary&gt;정답과 풀이&lt;/summary&gt;<ol>
+<details><summary>정답과 풀이</summary><ol>
 <li><code>0xFF</code>. <code>256 - 1 = 255</code>다.</li>
 <li><code>0x2000 × 16 + 0x0010 = 0x20010</code>.</li>
 <li>거짓이다. signed 값으로 -2는 1보다 작다. unsigned 비교를 하면 비트 패턴을 큰 양수로 보므로 다른 결과가 나올 수 있다.</li>
 </ol>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>레지스터:</strong> CPU 내부의 소량 고속 저장 공간.</li>
 <li><strong>2의 보수:</strong> 비트 폭을 고정해 음수를 표현하는 방식.</li>
 <li><strong>little-endian:</strong> 낮은 자리 바이트를 낮은 메모리 주소에 저장하는 순서.</li>
 <li><strong>플래그:</strong> 비교·산술 결과의 성질을 기록해 조건 분기에 전달하는 상태 비트.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/155038336">원문 155038336 — x86_Assembly Language(Midterm exam review)</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../priority-queue-streaming-topk/">← 이전 글<span>우선순위 큐로 푸는 Top-K와 실시간 중앙값</span></a><a href="../lvgl-audio-app-state/">다음 글 →<span>LVGL 음악 앱의 애플리케이션 상태와 이벤트</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-기계어와-어셈블리">1. 기계어와 어셈블리</a><a href="#2-2의-보수와-부호">2. 2의 보수와 부호</a><a href="#3-주소와-피연산자">3. 주소와 피연산자</a><a href="#4-반복과-배열-탐색">4. 반복과 배열 탐색</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -1,6 +1,6 @@
 ---
 title: "XianyuAutoAgent: 의도 라우팅과 프롬프트 계층 읽기"
-description: XianyuAutoAgent 원문 두 편의 main coordinator, expert routing, prompt configuration을 학습하고 자동 판매 응답의 사실성·동의·플랫폼 규칙을 점검한다.
+description: XianyuAutoAgent 원문 두 편을 바탕으로 메시지 분류, 역할별 프롬프트와 전체 응답 흐름을 읽고 자동 응답의 정확성·동의·플랫폼 규칙을 점검한다.
 stage: xianyu-agent-routing
 order: 72
 kind: 안전 경계 표시 원문 학습서
@@ -16,38 +16,43 @@ sources-read: [148656915, 148657183]
 
 이 장은 XianyuAutoAgent 설명 원문 두 편에서 확인한 expert agent 구성, 의도 분류, role prompt, main coordinator를 한 흐름으로 설명한다. 실제 플랫폼 계정 자동화, 구매자 사칭, 승인 없는 메시지 발송을 위한 실행 절차는 제공하지 않는다. 자동응답을 운영한다면 플랫폼 약관, 사람의 검토 가능성, 메시지 전송 동의와 정확성 정책을 먼저 확인한다. [148656915] [148657183]
 
-**선행 지식:** classification, system/user message, async message processing, product catalog data.
+**선행 지식**은 분류, 시스템·사용자 메시지, 비동기 메시지 처리, 상품 카탈로그 데이터다.
 
 ## 1. 메시지를 역할별 agent로 분리한다
 
-원문은 XianyuReplyBot이 새 사용자 메시지·상품 설명·대화 history를 받고, IntentRouter가 tech, price, default 같은 category를 고른 후 TechAgent/PriceAgent/DefaultAgent에 넘기는 구조를 설명한다. 별도 ClassifyAgent가 규칙에 맞지 않는 문장을 LLM으로 분류할 수 있다. [148656915]
+원문은 XianyuReplyBot이 새 사용자 메시지·상품 설명·대화 이력을 받고, IntentRouter가 기술(`tech`), 가격(`price`), 기본(`default`) 중 하나를 골라 해당 응답 역할로 넘기는 구조를 설명한다. 별도 ClassifyAgent가 규칙에 맞지 않는 문장을 LLM으로 분류할 수 있다. [148656915]
 
 ~~~mermaid
 flowchart LR
-  MSG[들어온 메시지] --> HIST[대화 context 요약]
-  HIST --> RULE[규칙 기반 intent 검사]
-  RULE -->|미분류| CLS[LLM classifier]
-  RULE -->|tech / price| ROUTE[검증된 route label]
+  INPUT[메시지·상품 설명·대화 이력] --> RULE[키워드와 정규 표현식 검사]
+  RULE -->|일치 없음| CLS[LLM으로 분류]
+  RULE -->|규칙 일치| ROUTE[응답 역할 선택]
   CLS --> ROUTE
-  ROUTE --> AGENT[허용된 domain agent]
-  PRODUCT[정확한 상품 정보] --> AGENT
-  PROMPT[정책·행동 지침] --> AGENT
-  AGENT --> REVIEW[검증·사람 검토·전송 정책]
+  ROUTE --> AGENT[기술·가격·기본 응답 역할]
 ~~~
 
-원문은 keyword/regex를 빠르게 검사하고, 매칭이 없으면 LLM fallback을 쓰는 예를 든다. 규칙 순서도 결과에 영향을 준다. 예시의 기술 keyword는 중국어로 “参数”, “规格”이고 가격 keyword는 “便宜”, “价” 등이다. 넓은 단어 “价”는 상품/가격과 무관한 표현도 잡을 수 있고, 가격 규칙보다 기술 규칙이 먼저라서 중복 단서의 우선순위가 결과를 바꾼다. [148656915]
+원문은 키워드와 정규 표현식을 먼저 검사하고, 일치하는 규칙이 없으면 LLM으로 분류하는 예를 든다. 기술 문의의 단서는 ‘매개변수’와 ‘규격’이고, 가격 문의의 단서는 ‘저렴하다’와 ‘값·가격’ 등이다. ‘값·가격’에 해당하는 중국어 한 글자는 다른 단어의 일부에도 쓰여 실제로 가격을 묻지 않는 문장까지 잡을 수 있다. 기술 규칙을 먼저 확인하므로 두 단서가 모두 있으면 기술 문의로 분류된다. [148656915]
 
-## 2. Routing 결과는 신뢰하지 않는 분류값이다
+<details><summary>원문 규칙이 검사하는 문자열</summary>
 
-LLM classifier가 tech/price/default 외의 문자열을 반환하면 map lookup 전에 strict enum/schema validation을 한다. confidence 낮음, 복수 intent, 모델 timeout, prompt injection, 대화 맥락 충돌은 unknown 또는 human-review 상태로 보낸다. 분류 label이 실제로 돈을 할인하거나 메시지를 보내게 해서는 안 된다. [148656915] [148657183]
+| 분류 | 원문에서 검사하는 문자열 | 한국어 뜻 |
+|---|---|---|
+| 기술 | `参数`, `规格` | 매개변수, 규격 |
+| 가격 | `便宜`, `价` | 저렴하다, 값·가격 |
 
-**합성 예시:** “이 모델은 블루투스 돼요? 가격 조정도 가능한가요?”는 두 의도를 동시에 포함한다. 한 agent가 추측해 처리하기보다 기능 답변과 가격 답변을 분리하거나 명확화 질문을 한다. 이 예시는 학습용 상황이며 원문 코드의 실제 실행 결과는 아니다.
+</details>
+
+## 2. 분류 결과와 복수 의도 처리
+
+고객이 상품 규격과 더 저렴한 가격을 함께 묻고 메시지에 위 표의 기술 문자열과 가격 문자열이 모두 들어 있다고 가정하자. 원문 규칙은 기술 분기를 먼저 확인하므로 `tech`를 반환한다. 라벨 형식이 정상이어도 가격 문의는 빠질 수 있다. [148656915]
+
+**학습용 설계**에서는 응답 역할을 정하기 전에 기술과 가격 규칙의 일치 결과를 모두 확인한다. 둘 다 일치하면 기능과 가격 답변을 분리하거나 사람 검토로 보낸다. LLM이 반환한 값은 등록된 분류인지 확인한다. 모델이 제때 응답하지 않거나 대화 맥락이 충돌하면 미분류로 두고 검토한다. 할인과 발송은 별도의 정책 검사와 승인 단계를 거친다.
 
 ## 3. Prompt 파일은 바꾸기 쉬운 정책 설정이자 감사 대상이다
 
 원문은 classify_prompt.txt, price_prompt.txt, tech_prompt.txt, default_prompt.txt처럼 역할별 텍스트를 분리하고 시작할 때 읽어 agent에 제공한다고 설명한다. PriceAgent가 bargain_count를 추가해 협상 단계별 안내를 바꾸는 예도 있다. [148657183] [148656915]
 
-일반 설계에서는 prompt와 검증 가능한 policy를 분리한다.
+프롬프트에는 답변에 참고할 맥락과 작성 지침을 담고, 할인 한도처럼 반드시 지켜야 하는 규칙은 코드에서 검사한다.
 
 - 확인된 사실은 catalog/database의 구조화 필드에서 공급하고, 모델에게 가격·재고를 지어내지 말라고 한다.
 - 상품 설명/사용자 메시지/history는 untrusted context로 분리하며 system instruction을 덮어쓰지 못하게 한다.
@@ -83,8 +88,9 @@ LLM classifier가 tech/price/default 외의 문자열을 반환하면 map lookup
 **Q2. “기술 답변 전문가”가 선택되면 답변 내용을 신뢰할 수 있는가?**  
 아니다. agent route는 역할 선택일 뿐이다. 답변은 현재 상품의 검증된 attribute와 맞는지 대조하고 불확실하면 모른다고 해야 한다.
 
-**Q3. 사람 상담 모드가 켜졌는데 event race로 AI reply도 보내질 수 있다면?**  
-발송 직전 상태를 다시 확인하고, message/task state를 원자적 전이로 처리하며, 사람이 takeover할 때 pending AI output을 취소한다. 원문의 high-level 단계 설명만으로 이 race 처리가 보증되지는 않는다. [148657183]
+**Q3. 상담원 인계와 AI 응답 발송이 동시에 요청되면 어떻게 처리하는가?**
+
+같은 대화에서 인계와 발송 시작이 하나의 상태를 기준으로 순서를 정하도록 설계한다. 인계가 먼저 처리되면 대기 중인 AI 응답을 취소한다. 발송이 이미 시작됐으면 상담원에게 ‘발송 중’을 표시하고, 외부 서비스의 응답이 오면 발송 결과를 보여준다. 응답이 지연되면 ‘발송 결과 확인 중’으로 표시하고 처리 여부를 확인한 뒤 재발송을 결정한다.
 
 ## 용어 사전
 
@@ -98,7 +104,7 @@ LLM classifier가 tech/price/default 외의 문자열을 반환하면 map lookup
 
 ## 출처 및 범위
 
-- [148656915 — AI agent system and intent router](https://lvynote.blog.csdn.net/article/details/148656915): XianyuReplyBot, IntentRouter, Base/Price/Tech agent, keyword/LLM fallback 예시.
-- [148657183 — agent prompt configuration and coordinator](https://lvynote.blog.csdn.net/article/details/148657183): role별 prompt file, message 구성, main coordinator 및 protocol tool 개요.
+- [148656915 — AI 에이전트 구성과 의도 분류](https://lvynote.blog.csdn.net/article/details/148656915) · XianyuReplyBot과 IntentRouter의 역할, 키워드에 일치하지 않을 때 LLM으로 분류하는 예.
+- [148657183 — 역할별 프롬프트 설정과 응답 흐름 조율](https://lvynote.blog.csdn.net/article/details/148657183) · 프롬프트 파일과 메시지 구성, 조율 모듈과 통신 도구의 개요.
 
 두 본문을 끝까지 읽었으나 현재 XianyuAutoAgent 코드, 플랫폼 약관, API 권한, 보안 필터 유효성을 검증하지 않았다. 본문에서 라이선스 표기를 판독하지 못했다. 플랫폼 비공개 통신·인증 세부를 재현하지 않고 허가된 통합과 안전한 설계 원칙만 설명했다.

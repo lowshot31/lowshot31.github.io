@@ -15,14 +15,18 @@ coverage_status: authored_from_read_bodies
 
 ## 1. 먼저 GEMM의 모양을 확인한다
 
-GEMM은 일반 행렬 곱 누적 연산이다. 입력 `A`의 모양이 `M×K`, `B`가 `K×N`이면 결과 `C`의 모양은 `M×N`이다. 각 출력 원소는 A의 한 행과 B의 한 열의 내적이다.
+전치가 없는 일반 GEMM은 `C ← αAB + βC`를 계산한다. `A`가 `M×K`, `B`가 `K×N`이면 `C`는 `M×N`이다. 이 장에서는 `α=1`, `β=0`으로 두므로 출력 원소는 A의 한 행과 B의 한 열의 내적이다. [BLAS GEMM 명세](https://www.netlib.org/lapack/explore-html/d7/d2b/dgemm_8f_source.html)
 
-예를 들어 아래 행렬은
+두 행렬을 곱하는 예를 보자.
 
-\[
-A=\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix},\qquad
-B=\begin{bmatrix}1&2\\3&4\\5&6\end{bmatrix}
-\]
+```text
+A = [[1, 2, 3],
+     [4, 5, 6]]
+
+B = [[1, 2],
+     [3, 4],
+     [5, 6]]
+```
 
 `(2×3) × (3×2)` 연산이므로 C는 `2×2`다. 첫 원소는 `1×1 + 2×3 + 3×5 = 22`이고, 전체 결과는 `[[22, 28], [49, 64]]`다. 커널을 짤 때는 이 차원 관계를 먼저 검산해야 잘못된 축이나 출력 크기를 빠르게 찾는다.
 
@@ -30,7 +34,7 @@ B=\begin{bmatrix}1&2\\3&4\\5&6\end{bmatrix}
 
 원문은 `@tilelang.jit`을 바깥쪽 커널 빌더에, `@T.prim_func`를 내부 저수준 함수에 붙이는 구조를 설명한다. 내부 함수의 입력은 `T.Tensor(shape, dtype)` 형태로 기술한다. `T.Kernel`은 GPU 작업의 격자와 스레드 수를 정하고, `T.alloc_shared`와 `T.alloc_fragment`는 각각 공유 메모리와 레지스터 계열의 타일 저장 공간을 나타낸다. `T.copy`, `T.clear`, `T.Parallel`, `T.gemm` 등 DSL 연산으로 타일을 옮기거나 계산한다.
 
-아래는 원문의 구성을 단순화한 **구조 의사 코드**다. import, 세부 layout, edge tile 처리, 버전별 인자 등이 생략되어 있어 그대로 실행되는 완성 코드가 아니다.
+아래 **구조 의사 코드**는 출력 타일을 구하는 순서를 보여준다. 각 GPU 블록은 하나의 출력 타일을 맡고, K축 구간마다 계산한 부분합을 모두 더한 다음 결과를 기록한다. 예시에는 import, 타일 배치, 경계 처리 구현이 생략되어 있다. [TileLang 행렬 곱 가이드](https://tilelang.tile-ai.cn/deeplearning_operators/matmul.html)
 
 ```python
 @tilelang.jit
@@ -41,19 +45,22 @@ def make_gemm(M, N, K, block_M, block_N, block_K):
                C: T.Tensor((M, N), "float16")):
         with T.Kernel(T.ceildiv(N, block_N),
                       T.ceildiv(M, block_M), threads=128) as (bx, by):
-            # A와 B의 현재 타일을 shared memory로 복사
-            # fragment에서 타일 GEMM을 계산하고 C의 해당 영역에 기록
-            ...
+            # (by, bx)가 맡은 출력 타일의 fragment 누산기를 한 번 0으로 초기화한다.
+            for k_tile in T.serial(T.ceildiv(K, block_K)):
+                # A의 (by, k_tile) 타일과 B의 (k_tile, bx) 타일을 공유 메모리에 복사한다.
+                # 두 타일의 곱을 출력 타일의 누산기에 더한다.
+                ...
+            # K축 반복이 끝나면 누산기를 C의 (by, bx) 타일에 한 번 기록한다.
     return kernel
 ```
 
-`ceildiv(M, block_M)`은 M축 타일이 모자라는 마지막 조각까지 포함하도록 격자 크기를 올림 계산한다. 예를 들어 `M=130`, `block_M=64`이면 `ceildiv=3`이므로 세 블록이 필요하다. 마지막 블록은 유효한 행이 2개뿐이므로, 실제 커널은 경계 접근을 안전하게 처리해야 한다. 원문 예시의 구체적인 edge 처리 코드는 이 의사 코드에 포함하지 않았다.
+`ceildiv(M, block_M)`은 M축 타일이 모자라는 마지막 조각까지 포함하도록 격자 크기를 올림 계산한다. 예를 들어 `M=130`, `block_M=64`이면 M축에 블록 3개가 필요하며 마지막 타일 행에는 유효한 행이 2개뿐이다. 공유 메모리로 옮길 때는 A의 M·K축과 B의 K·N축 범위를 검사하고, 범위 밖의 입력은 메모리에서 읽지 않고 타일의 해당 칸을 0으로 채운다. C를 기록할 때는 유효한 행과 열에만 쓴다.
 
-### 확인 문제
+### 자체 실습 · 출력 타일과 K축 반복 횟수
 
-`M=96`, `N=70`, `block_M=32`, `block_N=32`일 때 격자에는 몇 개의 타일이 필요한가?
+`M=70`, `N=95`, `K=100`이고 `block_M=32`, `block_N=64`, `block_K=32`다. 출력 타일은 몇 개이며, 각 출력 타일은 K축을 몇 번 순회하는가?
 
-**정답:** M 방향은 `ceildiv(96,32)=3`, N 방향은 `ceildiv(70,32)=3`이므로 총 `3×3=9`개다. N의 마지막 타일에는 유효 열 6개만 있다.
+**정답** M 방향은 `ceildiv(70, 32) = 3`, N 방향은 `ceildiv(95, 64) = 2`이므로 출력 타일은 `3×2 = 6`개다. 각 타일은 K축에서 `ceildiv(100, 32) = 4`번 곱을 누적한다. 마지막 K축 구간의 유효 길이는 `100 − 3×32 = 4`다.
 
 ## 3. Layout과 Fragment가 메모리·스레드 배치를 잇는다
 
@@ -71,7 +78,7 @@ TileLang은 `T.alloc_shared`나 `T.alloc_fragment`를 통해 배치를 추론하
 
 ## 5. JIT 호출에서 TIR Pass까지
 
-원문에서 `@tilelang.jit`으로 만든 함수는 커널 빌더이자 컴파일 결과를 다루는 JITKernel 객체를 반환하는 구조로 설명된다. 호출 인자에 따라 커널을 낮추고 컴파일하며, 프레임워크 텐서와 연결하고, 생성 결과나 프로파일 정보를 얻는 역할이 포함된다. 원문은 컴파일 산출물 캐시와 특수화된 인자에 따른 재사용도 다룬다. 이 세부 동작은 버전에 따라 달라질 수 있으므로 사용 중인 버전의 공개 인터페이스를 기준으로 확인한다.
+2절의 지연 컴파일 방식에서 빌더 본문의 `return kernel`은 `@T.prim_func`로 만든 `PrimFunc`를 JIT 래퍼에 넘긴다. 호출자가 데코레이터가 적용된 `make_gemm(...)`에 행렬의 차원과 타일 크기를 전달하면 JIT 래퍼가 그 설정에 맞는 `JITKernel` 객체를 반환한다. 실제 텐서는 커널을 실행할 때 전달한다. 이 객체로 생성 코드와 프로파일 정보도 확인할 수 있다. 원문은 특수화 인자가 같을 때 컴파일 산출물을 재사용하는 캐시도 다룬다. [TileLang JIT API 문서](https://tilelang.tile-ai.cn/autoapi/tilelang/jit/index.html)
 
 내부 표현인 TIR(Tensor Intermediate Representation)은 고수준 DSL과 기계별 코드 생성 사이에서 컴파일러가 변환·최적화하는 중간 표현이다. 원문은 여러 Pass가 차례로 TIR을 다듬는 과정을 설명하며, 예시로 단순화, 레이아웃 추론, Tile 연산 낮추기, fence proxy 삽입, 공유 메모리 할당 병합, 타깃별 최적화를 언급한다. 각 Pass는 앞선 변환 결과를 입력으로 받으므로 **순서가 의미를 가진다**. 예컨대 고수준 타일 연산을 하드웨어 수준으로 낮춘 다음에는 더 구체적인 메모리·동기화 최적화를 수행할 수 있다.
 
@@ -97,15 +104,15 @@ Pass 이름은 원문에서 든 사례이지 모든 버전에 공통인 고정 �
 
 원문 예시는 `@tilelang.autotune(configs=..., warmup=3, rep=20, ref_prog=...)`와 JIT 커널을 결합한다. 이는 원문에 나온 사용 형태이며 실제 인자명과 지원 여부는 버전 문서에서 확인해야 한다. 검색 공간이 커질수록 컴파일·측정 시간이 증가한다. 그러므로 먼저 타일 크기와 스레드 수처럼 영향이 큰 변수를 소수 후보로 좁힌 뒤, 정확성 검사를 통과한 후보끼리 비교하는 것이 합리적이다.
 
-**작은 검색 공간 예:** `block_M ∈ {64,128}`, `block_N ∈ {64}`, `thread_num ∈ {128,256}`이면 조합은 `2×1×2=4`개다. 이를 측정해 최고값을 고르더라도 결과는 그 네 후보 중의 승자다. 검색 공간에 더 나은 구성이 빠져 있으면 전체 최적해라고 말할 수 없다.
+`block_M ∈ {64,128}`, `block_N ∈ {64}`, `thread_num ∈ {128,256}`이면 조합은 `2×1×2=4`개다. 같은 조건에서 실행 시간을 밀리초로 측정하고, 정확성 검사를 통과한 후보 중 실행 시간이 가장 짧은 설정을 고른다. 이 결과는 시험한 네 가지 조합에 한정된다. [TileLang 자동 튜닝 가이드](https://tilelang.tile-ai.cn/programming_guides/autotuning.html)
 
 측정 비교에서는 입력 크기, 데이터형, GPU, 소프트웨어 버전, 워밍업/반복 횟수와 정확성 기준을 함께 기록한다. 캐시는 같은 조건의 재실행 비용을 줄이는 데 유용하지만, 장치나 컴파일 설정이 달라졌을 때 이전 결과가 여전히 적절한지는 따로 확인해야 한다. 숫자 하나만 남기기보다 후보 설정과 측정 조건을 남기면 나중에 결과를 재현하고 해석하기 쉽다.
 
-### 연습: 후보 수와 결과 해석
+### 자체 실습 · 후보 수와 결과 해석
 
-`block_M` 3개, `block_N` 2개, `thread_num` 2개 후보를 전부 조합하면 몇 개를 측정해야 하는가? 최고 성능 설정 하나를 찾았다면 그것을 모든 GPU에 최적이라고 말해도 되는가?
+`block_M` 값 3개, `block_N` 값 2개, `thread_num` 값 3개를 전부 조합하면 후보는 몇 개인가? 같은 장치에서 정확성 검사를 통과한 두 설정의 실행 시간이 각각 `0.42 ms`, `0.36 ms`라면 어느 쪽을 고르는가?
 
-**정답:** `3×2×2=12`개다. 모든 조합을 측정했다 해도 그 입력·장치·버전·측정 조건에서 검색한 후보 중 가장 빠르다는 뜻이다. 다른 GPU나 행렬 모양까지 최적이라고 일반화하지 않는다.
+**정답** 조합은 `3×2×3 = 18`개이며, 두 후보 중에서는 `0.36 ms` 설정을 고른다. 측정 결과의 적용 범위는 사용한 입력, 장치, 소프트웨어 버전과 반복 측정 조건이다.
 
 ## 7. 공부·디버깅 순서
 
@@ -118,7 +125,7 @@ Pass 이름은 원문에서 든 사례이지 모든 버전에 공통인 고정 �
 
 ## 핵심 용어
 
-- **GEMM:** 행렬 곱을 누적하는 연산. `M×K`와 `K×N`을 곱해 `M×N`을 만든다.
+- **GEMM:** 행렬 곱에 스칼라를 곱해 기존 출력에 누적하는 연산. 전치 없이 계산할 때는 `C ← αAB + βC`다.
 - **Tile(타일):** 큰 행렬을 나눠 처리하는 작은 블록.
 - **Layout:** 논리 인덱스를 메모리 배치에 대응시키는 규칙.
 - **Fragment:** 스레드별 레지스터 작업과 연산 배치를 나타내는 타일 조각.
@@ -143,14 +150,14 @@ Pass 이름은 원문에서 든 사례이지 모든 버전에 공통인 고정 �
 - [ID 153343755 — 자동 튜닝기](https://lvynote.blog.csdn.net/article/details/153343755)
 
 <details>
-<summary>중국어 원문 제목과 출처 정보</summary>
+<summary>원문 제목의 한국어 번역과 출처</summary>
 
-- `[tile-lang] docs | 基准测试 | GEMM示例` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153323843)
-- `[tile-lang] 语言接口 | T.prim_func & @tilelang.jit | 底层原理` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153336915)
-- `[tile-lang] 张量核心 | 传统MMA-＞WGMMA | 底层自动选择优化` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153337754)
-- `[tile-lang] 布局与分块管理 | Layout | Fragment` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153341911)
-- `[tile-lang] JITKernel | 编译程序的智能封装` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153342438)
-- `[tile-lang] JITKernel内部 | Pass流水线链式转换TIR(中间表示)` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153342984)
-- `[tile-lang] 自动调优器 | 遍历-编译-测试 | 记忆最优解 | @autotune装饰器` — [CSDN 원문](https://lvynote.blog.csdn.net/article/details/153343755)
+- [TileLang 문서, 벤치마크와 GEMM 예제](https://lvynote.blog.csdn.net/article/details/153323843)
+- [TileLang의 언어 인터페이스와 `T.prim_func`, `@tilelang.jit`의 내부 동작](https://lvynote.blog.csdn.net/article/details/153336915)
+- [텐서 코어의 MMA와 WGMMA, 연산 경로 자동 선택](https://lvynote.blog.csdn.net/article/details/153337754)
+- [TileLang의 레이아웃과 타일 관리, `Layout`과 `Fragment`](https://lvynote.blog.csdn.net/article/details/153341911)
+- [`JITKernel`이 감싸는 컴파일 절차](https://lvynote.blog.csdn.net/article/details/153342438)
+- [`JITKernel` 내부에서 컴파일 패스를 거치며 TIR(중간 표현) 변환하기](https://lvynote.blog.csdn.net/article/details/153342984)
+- [자동 튜너의 후보 탐색·컴파일·테스트, 최적 설정의 재사용과 `@autotune` 데코레이터](https://lvynote.blog.csdn.net/article/details/153343755)
 
 </details>

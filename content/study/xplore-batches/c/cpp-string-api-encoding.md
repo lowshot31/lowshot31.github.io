@@ -128,6 +128,6 @@ std::string queryValue(const std::string& url, const std::string& key) {
 
 ## 출처
 
-- [7.学习STL和string类：版本、组件、构造、操作及应用](https://lvynote.blog.csdn.net/article/details/138376613) — STL/string 개요, 용량, 반복과 수정, 문자열 처리 예제를 직접 읽었다.
-- [7.C++中string的一些超常用函数 (附习题)](https://lvynote.blog.csdn.net/article/details/138758068) — 검색, 변환, 줄 입력과 연습 문맥을 직접 읽었다.
+- [STL과 string 클래스 — 버전, 구성 요소, 생성, 연산과 활용](https://lvynote.blog.csdn.net/article/details/138376613) — STL/string 개요, 용량, 반복과 수정, 문자열 처리 예제를 직접 읽었다.
+- [C++ string의 자주 쓰는 함수와 연습 문제](https://lvynote.blog.csdn.net/article/details/138758068) — 검색, 변환, 줄 입력과 연습 문맥을 직접 읽었다.
 - 설명·예제는 원문을 복사하지 않고 학습용으로 다시 작성했다.

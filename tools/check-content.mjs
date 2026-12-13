@@ -5,6 +5,7 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {Marked} from 'marked';
 import {studyEntries} from '../_journal/study-book.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const data=JSON.parse(readFileSync(resolve(root,'_journal/xplore-catalog.json')));
@@ -12,6 +13,9 @@ const translated=JSON.parse(readFileSync(resolve(root,'_journal/xplore-korean.js
 assert.equal(Object.keys(translated).length,data.resources.length,'Every source title needs a Korean title');
 for(const item of data.resources){const t=translated[item.id];assert.ok(t?.ko);assert.ok(!/[\u3400-\u9fff]/.test(t.ko),'Chinese remains '+item.id);assert.equal(t.sourceHash,createHash('sha256').update(item.title).digest('hex'),'Stale translation '+item.id);}
 const entries=await studyEntries();
+const markdown=new Marked({gfm:true});
+const xianyuKeywords=new Set(['参数','规格','便宜','价']);
+const han=/\p{Script=Han}/u;
 const publishedFiles=[];
 async function collectPublishedFiles(folder,prefix=''){
  for(const item of (await readdir(folder,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
@@ -38,6 +42,24 @@ const uv=spawnSync('uv',['--cache-dir',resolve(root,'.pipeline/uv-cache'),'pytho
 const python=process.env.PYTHON_FOR_CHECKS|| (uv.status===0?uv.stdout.trim():null);
 for(const entry of entries){
  const page=readFileSync(resolve(root,'study/x-plore',entry.stage,'index.html'),'utf8');assert.ok(page.includes(entry.title)||page.includes(entry.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')),`Generated title mismatch: ${entry.stage} ${entry.title}`);assert.ok(page.includes('book-prose'));
+ for(const text of [entry.title,entry.description,entry.kind]){
+  assert.ok(!han.test(text),`Untranslated study metadata in ${entry.file}: ${text}`);
+ }
+ if(entry.source_titles){
+  assert.deepEqual(entry.source_titles,entry.source_ids.map(id=>translated[id].ko),`Outdated Korean source titles in ${entry.file}`);
+ }
+ let disclosures=0;
+ markdown.walkTokens(markdown.lexer(entry.body),token=>{
+  if(token.type==='html')disclosures+=(token.text.match(/<details>/g)??[]).length;
+  if(token.type==='link'&&token.title){
+   assert.ok(!han.test(token.title),`Untranslated link title in ${entry.file}: ${token.title}`);
+  }
+  if(!['text','codespan','html'].includes(token.type)||token.tokens?.length)return;
+  // These are exact inputs to the source classifier and have Korean glosses in the same table.
+  if(entry.stage==='xianyu-agent-routing'&&token.type==='codespan'&&xianyuKeywords.has(token.text))return;
+  assert.ok(!han.test(token.text),`Untranslated study text in ${entry.file}: ${token.text}`);
+ });
+ assert.equal((page.match(/<details>/g)??[]).length,disclosures,`Missing study disclosures in ${entry.file}`);
  const ids=[...page.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);
  for(const m of page.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),'Missing article anchor '+entry.stage+' '+m[1]);
  for(const [i,block] of [...entry.body.matchAll(/^```(javascript|js|python)\r?\n([\s\S]*?)^```/gm)].entries()){
@@ -59,4 +81,4 @@ for(const entry of entries){
   if(result.status===0)examples++;
  }
 }
-console.log(`PASS: ${data.resources.length} Korean titles and source hashes; ${entries.length} Markdown articles; ${examples} examples executed end-to-end; ${syntaxOnly} dependency/non-self-contained Python snippets, ${pseudocode} marked pseudocode, and ${jsFragments} JavaScript fragments syntax-checked; article anchors.`);
+console.log(`PASS: ${data.resources.length} Korean titles and source hashes; ${entries.length} Markdown articles checked for untranslated prose; ${examples} examples executed end-to-end; ${syntaxOnly} dependency/non-self-contained Python snippets, ${pseudocode} marked pseudocode, and ${jsFragments} JavaScript fragments syntax-checked; article anchors.`);

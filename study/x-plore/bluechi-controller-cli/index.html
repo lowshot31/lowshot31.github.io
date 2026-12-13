@@ -11,15 +11,15 @@
 <span class="line"><span>bluechictl status node-a</span></span>
 <span class="line"><span>bluechictl list-units node-a</span></span></code></pre></div><p>조회가 성공하면 “컨트롤러가 응답했다”만 알 수 있다. 특정 유닛의 시작을 요청한 뒤에는 대상 노드, 요청 ID, 결과 코드, 최종 유닛 상태를 연결해 기록해야 문제를 추적할 수 있다.</p>
 <h3 id="연습">연습</h3><p>노드 <code>edge-2</code>의 <code>api.service</code>가 inactive일 때, 어디부터 확인할지 3단계로 적어 보자.</p>
-&lt;details&gt;&lt;summary&gt;예시 답안&lt;/summary&gt;<p>먼저 컨트롤러와 노드가 등록·통신 가능한지 확인한다. 다음으로 조회 명령으로 <code>api.service</code>의 이름과 현재 상태를 확인한다. 시작 명령을 실행했다면 노드 에이전트의 처리 결과와 로컬 systemd 로그를 비교한다. CLI의 “요청 접수”를 서비스의 “정상 동작”과 혼동하지 않는다.</p>
-&lt;/details&gt;<h3 id="용어">용어</h3><ul>
+<details><summary>예시 답안</summary><p>먼저 컨트롤러와 노드가 등록·통신 가능한지 확인한다. 다음으로 조회 명령으로 <code>api.service</code>의 이름과 현재 상태를 확인한다. 시작 명령을 실행했다면 노드 에이전트의 처리 결과와 로컬 systemd 로그를 비교한다. CLI의 “요청 접수”를 서비스의 “정상 동작”과 혼동하지 않는다.</p>
+</details><h3 id="용어">용어</h3><ul>
 <li><strong>컨트롤러:</strong> 원격 관리 요청을 조정하는 중앙 구성요소.</li>
 <li><strong>에이전트:</strong> 노드에서 컨트롤러 요청을 받아 로컬 작업을 수행하는 프로세스.</li>
 <li><strong>systemd 유닛:</strong> 서비스·소켓 등 systemd가 관리하는 리소스 단위.</li>
 <li><strong>D-Bus:</strong> 프로세스 사이의 메시지 기반 인터페이스.</li>
 </ul>
-&lt;details&gt;&lt;summary&gt;원문 출처&lt;/summary&gt;<ul>
+<details><summary>원문 출처</summary><ul>
 <li><a href="https://lvynote.blog.csdn.net/article/details/149257238">원문 149257238 — BlueChiCtl 명령줄 도구 문서</a></li>
 </ul>
-&lt;/details&gt;
+</details>
 </div><nav class="book-next" aria-label="이어서 읽기"><a href="../tree-level-and-recursive-invariants/">← 이전 글<span>트리 탐색: 레벨 BFS에서 BST 검증까지</span></a><a href="../vroom-routing-problem/">다음 글 →<span>VROOM 차량 경로 문제: 위치·비용행렬·제약과 탐색</span></a></nav></article><aside class="book-toc"><details open><summary>이 글의 목차</summary><nav aria-label="본문 목차"><a href="#1-요청이-오가는-세-단계">1. 요청이 오가는 세 단계</a><a href="#2-상태-조회와-변경-명령-구분">2. 상태 조회와 변경 명령 구분</a></nav></details><a class="toc-home" href="../#book">전체 367편 보기 ↗</a></aside></main><div class="sr-only" role="status" id="copy-status"></div><footer class="wrap"><a class="brand" href="../../../">lowshot Journal</a><a href="../">학습실로 돌아가기</a></footer></body></html>

@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, linux, gcc, make, vim]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [139837077, 139856443]
-source_titles: ["Linux YUM package manager and Vim editor", "Linux Makefile automated build tool"]
+source_titles: ["【Linux 도구】yum 패키지 관리자와 Vim 편집기의 효율적인 활용","【Linux 필수 도구】자동 빌드 도구 makefile 사용법 상세 해설"]
 created: 2026-12-07
 ---
 

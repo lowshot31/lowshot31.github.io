@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, linux, operating-systems, c, buffering]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [139869351, 139899213]
-source_titles: ["Linux buffers, progress bar, and Git upload", "Von Neumann architecture, OS design, and Pintos syscalls"]
+source_titles: ["【Linux 상세 해설】버퍼 최적화 | 진행률 표시줄 구현 | Linux에서 git으로 업로드","【Linux 상세 해설】폰 노이만 아키텍처 | 운영체제 설계 | 스탠퍼드의 대표 프로젝트 Pintos"]
 created: 2026-12-07
 ---
 

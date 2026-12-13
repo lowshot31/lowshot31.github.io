@@ -126,5 +126,5 @@ for (const int& score : scores) {
 
 ## 출처
 
-- [1.C++入门（下）](https://lvynote.blog.csdn.net/article/details/138116957) — 참조·포인터, inline, auto, 범위 기반 for와 nullptr 본문을 직접 읽고 재구성했다.
+- [C++ 입문 (하)](https://lvynote.blog.csdn.net/article/details/138116957) — 참조·포인터, inline, auto, 범위 기반 for와 nullptr 본문을 직접 읽고 재구성했다.
 - 예제는 학습용으로 새로 작성하고 최신 문법 주의점을 덧붙였다.

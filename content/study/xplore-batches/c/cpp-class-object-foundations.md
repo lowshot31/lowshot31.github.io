@@ -138,4 +138,4 @@ private:
 
 ## 출처
 
-- [2.C++类和对象（上）](https://lvynote.blog.csdn.net/article/details/138174527) — 본문을 직접 읽고 개념을 재구성했다. 예제는 학습용으로 새로 작성했다.
+- [C++ 클래스와 객체 ①](https://lvynote.blog.csdn.net/article/details/138174527) — 본문을 직접 읽고 개념을 재구성했다. 예제는 학습용으로 새로 작성했다.

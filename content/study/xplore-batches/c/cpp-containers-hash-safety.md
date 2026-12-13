@@ -128,5 +128,5 @@ if (it != frequency.end()) {
 ## 출처
 
 - [set, map, unordered_map 비교](https://lvynote.blog.csdn.net/article/details/145951166) — 연관 컨테이너의 구현 차이와 선택 기준을 직접 읽었다.
-- [hash 去重, find/count와 heap-buffer-overflow 사례](https://lvynote.blog.csdn.net/article/details/146002207) — 중복 제거, 문자열 순회와 경계 오류 및 sanitizer 설명을 직접 읽었다.
+- [해시 중복 제거, find/count와 힙 버퍼 범위 오류 사례](https://lvynote.blog.csdn.net/article/details/146002207) — 중복 제거, 문자열 순회와 경계 오류 및 sanitizer 설명을 직접 읽었다.
 - 코드와 안정성 설명은 원문 예제를 검토해 학습용으로 다시 작성했다.

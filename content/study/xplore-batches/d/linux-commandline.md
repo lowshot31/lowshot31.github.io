@@ -9,7 +9,7 @@ cssclasses: [blog-reader]
 tags: [x-plore, study, linux, shell, command-line]
 parent: "[[01. Projects/X-Plore/X-Plore MOC]]"
 source_ids: [139645777, 139706097, 139739336, 139767569]
-source_titles: ["Linux basic commands and operating-system interface", "Linux command line and pipes", "Linux date, search, and compression commands", "Linux permissions and shell"]
+source_titles: ["상호작용의 본질 탐구: 명령어에서 인터페이스로의 발전과 Linux 기본 명령어 심층 분석","【Linux 명령줄 탐구】기본 명령어부터 고급 파이프 작업까지 소개와 실습","【Linux 명령줄】시간 관리부터 파일 검색·압축까지 명령어 상세 해설","Linux 권한 관리 심층 분석: 기본 원리부터 활용까지"]
 created: 2026-12-07
 ---
 

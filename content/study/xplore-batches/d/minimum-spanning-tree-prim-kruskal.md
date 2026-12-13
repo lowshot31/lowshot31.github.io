@@ -112,4 +112,4 @@ std::optional<long long> kruskal(int n, vector<tuple<int,int,int>> edges) {
 
 ## 원문 출처
 
-- [149296103 — dijk | floyd | 最小生成树](https://lvynote.blog.csdn.net/article/details/149296103)
+- [149296103 — 다익스트라·플로이드 알고리즘과 최소 신장 트리](https://lvynote.blog.csdn.net/article/details/149296103)

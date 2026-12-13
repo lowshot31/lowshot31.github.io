@@ -90,8 +90,8 @@ console.assert(normalizeName("  Ada ") === "ada");
 ## 출처
 
 - [151149612 — Interesting comment](https://lvynote.blog.csdn.net/article/details/151149612)
-- [149723664 — 哲学_书摘](https://lvynote.blog.csdn.net/article/details/149723664)
-- [149464505 — 计算机科学之美 독서 기록](https://lvynote.blog.csdn.net/article/details/149464505)
-- [145898530 — 阅读英文文档_常见单词](https://lvynote.blog.csdn.net/article/details/145898530)
-- [151693998 — 为什么伟大不能被计划](https://lvynote.blog.csdn.net/article/details/151693998)
+- [149723664 — 철학 책 발췌 노트](https://lvynote.blog.csdn.net/article/details/149723664)
+- [149464505 — 『컴퓨터 과학의 아름다움』 독서 기록](https://lvynote.blog.csdn.net/article/details/149464505)
+- [145898530 — 영어 기술 문서에서 자주 나오는 단어](https://lvynote.blog.csdn.net/article/details/145898530)
+- [151693998 — 위대한 발견은 왜 계획할 수 없는가](https://lvynote.blog.csdn.net/article/details/151693998)
 - [151123132 — think](https://lvynote.blog.csdn.net/article/details/151123132)

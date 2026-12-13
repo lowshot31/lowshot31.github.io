@@ -72,6 +72,6 @@ int32_t distance_squared(Point a, Point b);
 
 ## 출처
 
-- [147637384 — 内存分配、分段分页与系统接口](https://lvynote.blog.csdn.net/article/details/147637384)
-- [146600587 — 内存映射与写时拷贝机制](https://lvynote.blog.csdn.net/article/details/146600587)
+- [147637384 — 메모리 할당, 세그먼테이션·페이징, 시스템 인터페이스](https://lvynote.blog.csdn.net/article/details/147637384)
+- [146600587 — 메모리 매핑과 쓰기 시 복사(Copy-on-Write)](https://lvynote.blog.csdn.net/article/details/146600587)
 - [154878425 — Foreign Function Interface](https://lvynote.blog.csdn.net/article/details/154878425)

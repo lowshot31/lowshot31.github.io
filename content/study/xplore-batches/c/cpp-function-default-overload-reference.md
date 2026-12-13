@@ -120,6 +120,6 @@ void search(const std::string& query, int pageSize) {
 
 ## 출처
 
-- [1.C++入门（中）](https://lvynote.blog.csdn.net/article/details/138105440) — 기본 인자, 오버로딩, 참조 특성과 전달 효율을 직접 읽고 재구성했다.
-- [C++ 문법 복습: namespace·默认参数·overload·reference](https://lvynote.blog.csdn.net/article/details/146977243) — 중첩 네임스페이스, 기본 인자와 참조 전달 사례를 추가로 확인했다.
+- [C++ 입문 (중)](https://lvynote.blog.csdn.net/article/details/138105440) — 기본 인자, 오버로딩, 참조 특성과 전달 효율을 직접 읽고 재구성했다.
+- [C++ 문법 복습 · 네임스페이스, 기본 인자, 오버로딩, 참조](https://lvynote.blog.csdn.net/article/details/146977243) — 중첩 네임스페이스, 기본 인자와 참조 전달 사례를 추가로 확인했다.
 - 연습 코드와 설명은 학습용으로 새로 작성했다.

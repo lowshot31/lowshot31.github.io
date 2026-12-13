@@ -108,6 +108,6 @@ Task<int> load_limit() {
 
 ## 출처
 
-- [C++20 协程：语义、调度与异步](https://lvynote.blog.csdn.net/article/details/150022622) — 코루틴 키워드, promise/awaiter와 Reactor 연계를 설명하는 본문을 직접 읽었다.
+- [C++20 코루틴의 의미, 스케줄링, 비동기 처리](https://lvynote.blog.csdn.net/article/details/150022622) — 코루틴 키워드, promise/awaiter와 Reactor 연계를 설명하는 본문을 직접 읽었다.
 - 성능 수치와 표준 로드맵 주장은 일반 보장으로 취급하지 않고, 안정적인 언어 메커니즘 중심으로 재구성했다.
 - 예제는 개념 설명용이며 완성 비동기 라이브러리 코드는 아니다.

@@ -131,12 +131,12 @@ struct Sample { char tag; int value; };
 
 ## 출처
 
-- [146281266 — 数据存储与 IEEE754](https://lvynote.blog.csdn.net/article/details/146281266)
-- [138570193 — 函数栈帧](https://lvynote.blog.csdn.net/article/details/138570193)
-- [136834259 — C 与指针总结](https://lvynote.blog.csdn.net/article/details/136834259)
-- [136965040 — 字符串函数使用与模拟实现](https://lvynote.blog.csdn.net/article/details/136965040)
-- [137048022 — C 语言内存函数](https://lvynote.blog.csdn.net/article/details/137048022)
-- [137246202 — 数据在内存中的存储](https://lvynote.blog.csdn.net/article/details/137246202)
-- [137275226 — C 结构体](https://lvynote.blog.csdn.net/article/details/137275226)
-- [137350203 — 联合与枚举](https://lvynote.blog.csdn.net/article/details/137350203)
-- [137438082 — 动态内存管理](https://lvynote.blog.csdn.net/article/details/137438082)
+- [146281266 — 데이터 저장 방식과 IEEE 754](https://lvynote.blog.csdn.net/article/details/146281266)
+- [138570193 — 함수 호출의 스택 프레임](https://lvynote.blog.csdn.net/article/details/138570193)
+- [136834259 — C와 포인터 정리](https://lvynote.blog.csdn.net/article/details/136834259)
+- [136965040 — 문자열 함수 사용법과 직접 구현](https://lvynote.blog.csdn.net/article/details/136965040)
+- [137048022 — C의 메모리 조작 함수](https://lvynote.blog.csdn.net/article/details/137048022)
+- [137246202 — 데이터가 메모리에 저장되는 방식](https://lvynote.blog.csdn.net/article/details/137246202)
+- [137275226 — C의 구조체](https://lvynote.blog.csdn.net/article/details/137275226)
+- [137350203 — 공용체와 열거형](https://lvynote.blog.csdn.net/article/details/137350203)
+- [137438082 — 동적 메모리 관리](https://lvynote.blog.csdn.net/article/details/137438082)

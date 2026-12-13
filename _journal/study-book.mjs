@@ -51,7 +51,11 @@ export async function buildStudyBook(){
   const headings=[],seen=new Map();
   const sourcePath=new URL(entry.file,articleRoot);
   const parser=new Marked({gfm:true,breaks:false,renderer:{
-   html({text}){return esc(text);},
+   html({text}){
+    // Existing study notes use plain disclosure tags for exercises and citations.
+    const parts=text.split(/(<\/?(?:details|summary)>)/g);
+    return parts.map((part,index)=>index%2===0?esc(part):part).join('');
+   },
    heading({tokens,depth}){const text=this.parser.parseInline(tokens);if(depth===1)return '';const slug=studyHeadingId(text);const count=seen.get(slug)||0;seen.set(slug,count+1);const id=slug+(count?'-'+count:'');headings.push({depth,id,text});return `<h${depth} id="${id}">${text}</h${depth}>`;},
    code({text,lang}){const language=languageId(lang);return `<div class="code-block"><div class="code-toolbar"><span>${esc(language)}</span><button class="copy-code" type="button" hidden>코드 복사</button></div>${highlighter.codeToHtml(text,{lang:languages.has(language)?language:'text',themes:{light:'github-light',dark:'github-dark'}})}</div>`;},
    link({href,title,tokens}){
