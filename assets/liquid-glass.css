@@ -1,0 +1,232 @@
+/* Web material for controls. Apple Design Resources and UIKit WWDC25/284:
+   use standard glass for navigation and tint prominent, primary actions. */
+:root {
+  --liquid-ink: #25212a;
+  --liquid-solid: #f5f1f2;
+  --liquid-top: rgb(255 255 255 / 69%);
+  --liquid-bottom: rgb(242 232 235 / 63%);
+  --liquid-rim: rgb(86 65 76 / 27%);
+  --liquid-highlight: rgb(255 255 255 / 91%);
+  --liquid-shade: rgb(74 44 57 / 16%);
+  --liquid-gleam: rgb(255 255 255 / 48%);
+  --liquid-shadow: rgb(53 34 44 / 13%);
+  --liquid-tint-solid: #863d34;
+  --liquid-tint-top: rgb(151 69 56 / 96%);
+  --liquid-tint-bottom: rgb(114 44 43 / 98%);
+  --liquid-tint-ink: #fff8f3;
+  --liquid-focus: #7241af;
+}
+
+:root[data-mode="dark"] {
+  --liquid-ink: #fcf5f6;
+  --liquid-solid: #302831;
+  --liquid-top: rgb(77 62 73 / 75%);
+  --liquid-bottom: rgb(41 34 43 / 74%);
+  --liquid-rim: rgb(248 228 239 / 29%);
+  --liquid-highlight: rgb(255 239 244 / 45%);
+  --liquid-shade: rgb(10 5 20 / 62%);
+  --liquid-gleam: rgb(255 231 237 / 14%);
+  --liquid-shadow: rgb(7 4 14 / 36%);
+  --liquid-tint-solid: #a94b3a;
+  --liquid-tint-top: rgb(173 76 58 / 97%);
+  --liquid-tint-bottom: rgb(127 51 48 / 98%);
+  --liquid-focus: #e0c7ff;
+}
+
+/* Keep existing layout and native form semantics. The material and its tokens
+   also work when a new button or link opts in using data-liquid. */
+:is(
+  [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+  .rd-deep, .rd-picker > summary, .lead-controls button, .folio-nav .theme-picker,
+  .mast .theme-picker select, .primary, .secondary, .chapter-read, .save,
+  .pagination button, .journey-bar button, .book-actions button, .copy-code,
+  .media-dialog header button
+) {
+  --liquid-reflection: radial-gradient(
+    ellipse 105% 85% at var(--liquid-light-x, 30%) -22%,
+    var(--liquid-gleam),
+    transparent 75%
+  );
+  --liquid-lens: var(--liquid-reflection), linear-gradient(157deg, var(--control-top, var(--liquid-top)), var(--control-bottom, var(--liquid-bottom)));
+  --liquid-edge-shadow:
+    inset 0 1px 1px var(--liquid-highlight),
+    inset 0 -1px 2px var(--liquid-shade),
+    0 4px 13px var(--liquid-shadow);
+
+  color: var(--control-ink, var(--liquid-ink));
+  background: var(--control-solid, var(--liquid-solid));
+  border: 1px solid var(--liquid-rim);
+  border-radius: 999px;
+  box-shadow: var(--liquid-edge-shadow);
+}
+
+:is([data-liquid="prominent"], .primary, .chapter-read, .design-link) {
+  --control-ink: var(--liquid-tint-ink);
+  --control-solid: var(--liquid-tint-solid);
+  --control-top: var(--liquid-tint-top);
+  --control-bottom: var(--liquid-tint-bottom);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(
+    [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+    .rd-deep, .rd-picker > summary, .lead-controls button, .folio-nav .theme-picker,
+    .mast .theme-picker select, .primary, .secondary, .chapter-read, .save,
+    .pagination button, .journey-bar button, .book-actions button, .copy-code,
+    .media-dialog header button
+  ) {
+    background: var(--liquid-lens);
+    -webkit-backdrop-filter: blur(15px) saturate(150%);
+    backdrop-filter: blur(15px) saturate(150%);
+  }
+}
+
+.rd-deep { padding-inline: 14px; }
+.copy-code { padding-inline: 12px; }
+.lead-controls button { width: 44px; min-height: 44px; }
+.journey-bar button { padding-inline: 14px; }
+.rd-picker > summary { margin: 4px 0; padding-inline: 10px; }
+
+/* A single material per group. Segment labels stay clear on top of the
+   material, while the active segment reads as a shallow glass thumb. */
+:is(.folio-nav nav, .mast nav, .rd-tabs) {
+  background: var(--liquid-solid);
+  border: 1px solid var(--liquid-rim);
+  box-shadow: inset 0 1px 1px var(--liquid-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports (background: color-mix(in srgb, white, transparent)) {
+  :is(.folio-nav nav, .mast nav, .rd-tabs) {
+    background: color-mix(in srgb, var(--liquid-solid) 51%, transparent);
+  }
+}
+
+:is(.folio-nav nav > a, .mast nav > a, .rd-tabs button) {
+  border-radius: 999px;
+  color: var(--liquid-ink);
+}
+
+:is(.folio-nav nav > a, .mast nav > a, .rd-tabs button):is([aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+  background: linear-gradient(155deg, var(--liquid-top), var(--liquid-bottom)), var(--liquid-solid);
+  box-shadow: inset 0 1px 1px var(--liquid-highlight), inset 0 0 0 1px var(--liquid-rim), 0 2px 6px var(--liquid-shadow);
+  color: var(--liquid-ink);
+}
+
+:is(
+  [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+  .rd-deep, .rd-picker > summary, .lead-controls button, .folio-nav nav > a,
+  .folio-nav .theme-picker select, .mast nav > a, .mast .theme-picker select,
+  .rd-tabs button, .primary, .secondary, .chapter-read, .save, .pagination button,
+  .journey-bar button, .book-actions button, .copy-code, .media-dialog header button
+):focus-visible {
+  outline: 2px solid var(--liquid-focus);
+  outline-offset: 3px;
+}
+
+.folio-nav .theme-picker select:focus-visible { outline-offset: 1px; }
+
+@media (hover: hover) {
+  :is(
+    [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+    .rd-deep, .rd-picker > summary, .lead-controls button, .primary, .secondary,
+    .chapter-read, .save, .pagination button, .journey-bar button, .book-actions button,
+    .copy-code, .media-dialog header button
+  ):hover:not(:disabled, [aria-disabled="true"]) {
+    color: var(--control-ink, var(--liquid-ink));
+    box-shadow: inset 0 2px 2px var(--liquid-highlight), inset 0 -1px 2px var(--liquid-shade), 0 5px 16px var(--liquid-shadow);
+  }
+}
+
+.save[aria-pressed="true"] {
+  color: var(--control-ink, var(--liquid-ink));
+  border-color: var(--liquid-focus);
+}
+
+.save[aria-pressed="true"] svg { fill: currentColor; }
+
+:is([data-liquid], .lead-controls button, .save, .pagination button, .book-actions button, .copy-code):is(:disabled, [aria-disabled="true"]) {
+  opacity: .55;
+  box-shadow: none;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  :is(
+    [data-liquid], .folio-nav nav > a, .mast nav > a, .theme-picker select,
+    .rd-tabs button, .copy-code, .save, .book-actions button, .media-dialog header button
+  ) { min-height: 44px; }
+  :is(.lead-controls button, .save) { min-width: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-liquid], .archive-link, .lead-controls button, .primary, .secondary, .save, .copy-code) {
+    transition: scale .16s cubic-bezier(.2, .8, .2, 1);
+  }
+  :is([data-liquid], .archive-link, .lead-controls button, .primary, .secondary, .copy-code):active:not(:disabled, [aria-disabled="true"]) {
+    scale: .97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-liquid], .archive-link, .lead-controls button, .primary, .secondary, .save, .copy-code) {
+    transition: none;
+    scale: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(
+    [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+    .rd-deep, .rd-picker > summary, .lead-controls button, .folio-nav .theme-picker,
+    .mast .theme-picker select, .primary, .secondary, .chapter-read, .save,
+    .pagination button, .journey-bar button, .book-actions button, .copy-code,
+    .media-dialog header button
+  ) {
+    background: var(--control-solid, var(--liquid-solid));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  :is(.folio-nav nav, .mast nav, .rd-tabs) { background: var(--liquid-solid); }
+}
+
+@media (forced-colors: active) {
+  :is(
+    [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+    .rd-deep, .rd-picker > summary, .lead-controls button, .theme-picker,
+    .mast .theme-picker select, .primary, .secondary, .chapter-read, .save,
+    .pagination button, .journey-bar button, .book-actions button, .copy-code,
+    .media-dialog header button
+  ) {
+    color: ButtonText;
+    background: ButtonFace;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :is(.folio-nav nav, .mast nav, .rd-tabs) {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  :is(.rd-tabs button[aria-selected="true"], .save[aria-pressed="true"]) {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  :is([data-liquid], .lead-controls button, .save, .pagination button, .book-actions button, .copy-code):is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+  :is(
+    [data-liquid], .archive-link, .enterprise-invite > a, .design-link, .tech-jump,
+    .rd-deep, .rd-picker > summary, .lead-controls button, .folio-nav nav > a,
+    .folio-nav .theme-picker select, .mast nav > a, .mast .theme-picker select,
+    .rd-tabs button, .primary, .secondary, .chapter-read, .save, .pagination button,
+    .journey-bar button, .book-actions button, .copy-code, .media-dialog header button
+  ):focus-visible { outline-color: Highlight; }
+}

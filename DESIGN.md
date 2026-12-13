@@ -1,5 +1,14 @@
 # lowshot Journal 디자인 기준
 
+## 홈페이지 개편 · 2026-12-13
+
+- [Voyager](https://voyager-template.modulify.website/)의 실제 첫 화면과 섹션 이동을 확인했다. 종이 바탕, 판화, 인쇄 제목의 외곽선과 그림자, 검정색 가로 띠, 스크롤에 맞춰 드러나는 섹션을 블로그 홈에 반영했다. 홈의 검정 띠는 프로젝트·개발 노트·실험실 탐색에 사용한다.
+- 홈 삽화는 ImageGen으로 새로 만들었다. 프롬프트는 글자가 없는 따뜻한 종이 바탕, 가장자리의 CRT 단말기와 분해된 반도체, 가운데 제목을 위한 여백을 지정했다. 자산은 `assets/covers/journal-engraving.webp`에 저장했다.
+- [Figma의 Apple iOS 및 iPadOS UI 키트](https://www.figma.com/community/file/1527721578857867021)와 [Apple Materials](https://developer.apple.com/design/human-interface-guidelines/materials)를 버튼의 재질 기준으로 사용했다. Figma 도구에서 공개 커뮤니티 ID로 개별 버튼을 열 수 없어 `assets/liquid-glass.css`에서 반투명 바탕, 테두리 반사, 강조 상태, 누름 피드백을 웹으로 구현했다. 글과 코드 영역은 읽기용 기존 표면을 사용한다.
+- `assets/journal-voyager.css`는 홈 전용이다. 모션 줄이기를 켜면 첫 화면 전환과 스크롤 효과가 정지하고, 투명도 줄이기에서는 버튼을 불투명하게 그린다.
+
+## 기존 열람실 기준
+
 2026-12-06 사용자가 지정한 실제 기준: https://lowshot31.github.io/lab/
 
 ## 화면과 내용

@@ -9,5 +9,22 @@
  // The highlight follows actual pointer position, without continuous render loops.
  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.querySelectorAll('.mast.glass').forEach(el=>{let frame;el.addEventListener('pointermove',event=>{if(reduced.matches)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const r=el.getBoundingClientRect();el.style.setProperty('--light-x',((event.clientX-r.left)/r.width*100)+'%');});});el.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);el.style.removeProperty('--light-x');});});
+  for (const control of document.querySelectorAll('[data-liquid]')) {
+   let frame;
+   const resetHighlight = () => {
+    cancelAnimationFrame(frame);
+    control.style.removeProperty('--liquid-light-x');
+   };
+   control.addEventListener('pointermove', event => {
+    if (reduced.matches || event.pointerType !== 'mouse') return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+     const bounds = control.getBoundingClientRect();
+     if (bounds.width) control.style.setProperty('--liquid-light-x', `${(event.clientX - bounds.left) / bounds.width * 100}%`);
+    });
+   }, {passive:true});
+   control.addEventListener('pointerleave', resetHighlight);
+   reduced.addEventListener('change', resetHighlight);
+  }
  }
 })();
